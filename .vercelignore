@@ -1,0 +1,11 @@
+# Never uploaded to Vercel, even by a deploy from a local folder: keys, local
+# state and build leftovers. (Git deploys only see committed files anyway.)
+node_modules/
+.env
+.env.*
+!.env.example
+litellm/.env.litellm
+data/
+output/
+.vercel/
+*.log

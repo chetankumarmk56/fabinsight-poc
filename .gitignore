@@ -5,3 +5,7 @@ data/
 output/
 .vercel/
 *.log
+
+.vercel
+.env*
+!.env.example

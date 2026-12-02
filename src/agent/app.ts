@@ -58,11 +58,20 @@ function sendBody(res: ServerResponse, body: Buffer, type: string, extraHeaders:
 /**
  * With APP_PASSWORD set (e.g. on Vercel), every page and API asks for it once
  * (HTTP Basic: any user name, that password); the browser then sends it itself.
- * Without it, as locally, nothing is asked.
+ * Without it, nothing is asked locally, but a Vercel deployment stays locked, so
+ * a fresh deployment is never open to anyone with the link (APP_PUBLIC=1 opens it).
  */
 function authorised(req: IncomingMessage, res: ServerResponse): boolean {
   const password = process.env.APP_PASSWORD;
-  if (!password) return true;
+  if (!password) {
+    if (!process.env.VERCEL || process.env.APP_PUBLIC === '1') return true;
+    res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(
+      'FabInsight is deployed but locked. In the Vercel project, set APP_PASSWORD (and ANTHROPIC_API_KEY) under Settings → Environment Variables, then redeploy.\n' +
+        'To open it to anyone with the link instead, set APP_PUBLIC=1.',
+    );
+    return false;
+  }
   const header = req.headers.authorization ?? '';
   const given = header.startsWith('Basic ') ? Buffer.from(header.slice(6), 'base64').toString('utf8').split(':').slice(1).join(':') : '';
   const a = Buffer.from(given);
