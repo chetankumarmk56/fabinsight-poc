@@ -55,15 +55,16 @@ function cookieHeader(req: IncomingMessage, value: string, maxAge: number): stri
   return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${https ? '; Secure' : ''}`;
 }
 
+/**
+ * Only the session cookie counts. HTTP Basic auth is deliberately NOT accepted: a
+ * browser that once answered a password prompt keeps sending those credentials on
+ * every request, which made Sign out sign the person straight back in. Scripts sign
+ * in the way the page does: POST /api/login, then send the cookie it sets.
+ */
 export function signedIn(req: IncomingMessage): boolean {
   const password = process.env.APP_PASSWORD;
   if (!password) return true;
-  if (validToken(readCookie(req), password)) return true;
-  // Scripts (curl, monitors) may still send the password with HTTP Basic auth.
-  const header = req.headers.authorization ?? '';
-  if (!header.startsWith('Basic ')) return false;
-  const given = Buffer.from(header.slice(6), 'base64').toString('utf8').split(':').slice(1).join(':');
-  return samePassword(given, password);
+  return validToken(readCookie(req), password);
 }
 
 /** Where to go after signing in: only a path on this site, never another site or the sign-in page itself. */
