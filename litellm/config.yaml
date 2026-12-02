@@ -1,0 +1,21 @@
+# LiteLLM 1.106.2 for the FabInsight POC only.
+#
+# The POC calls LiteLLM's Anthropic pass-through (http://127.0.0.1:4100/anthropic/...),
+# which forwards each request UNCHANGED to api.anthropic.com with ANTHROPIC_API_KEY
+# and records tokens, cost, tags and the request/response in its own Postgres.
+# Claude models therefore need no entry in model_list.
+#
+# The POC authenticates with its own virtual key (alias "fabinsight-poc-app"),
+# created by `npm run gateway`. Each call carries two tags: agent:fabinsight-poc and
+# conversation:<chat id>; filter Logs by the second to see one conversation's calls.
+# (The pass-through ignores x-litellm-session-id, so LiteLLM's own session grouping
+# does not apply here; tags are what it keeps.)
+#
+# Secrets are NOT in this file: docker-compose.yml passes them in as environment variables.
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/LITELLM_DATABASE_URL
+  # Keep prompt and answer text in the spend log (Logs -> a request -> Request & Response).
+  # This POC only holds synthetic fab data; decide separately for real data.
+  store_prompts_in_spend_logs: true

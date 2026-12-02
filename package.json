@@ -1,0 +1,37 @@
+{
+  "name": "fabinsight-poc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "POC: an Insights agent that reaches a fab database only through an MCP server, answers questions, and builds dashboards, PowerPoint decks and Excel exports.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "seed": "node src/db/seed.ts",
+    "mcp": "node src/mcp/server.ts",
+    "agent": "node src/agent/server.ts",
+    "dev": "node scripts/dev.ts",
+    "smoke": "node scripts/smoke.ts",
+    "gateway": "node scripts/gateway.ts up",
+    "gateway:status": "node scripts/gateway.ts status",
+    "gateway:down": "node scripts/gateway.ts down",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "chart.js": "^4.6.2",
+    "dompurify": "^3.5.0",
+    "exceljs": "^4.4.0",
+    "marked": "^18.4.0",
+    "pptxgenjs": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

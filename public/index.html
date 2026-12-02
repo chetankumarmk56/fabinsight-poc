@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FabInsight</title>
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Workspace">
+      <div class="brand">
+        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">FabInsight</div>
+          <div class="brand-sub">Insights agent for FAB-7</div>
+        </div>
+      </div>
+      <button id="new-chat" class="btn-new" type="button">New chat</button>
+
+      <section class="panel">
+        <h2 class="panel-title">Connection</h2>
+        <div id="mcp-status" class="conn"><span class="lamp"></span><span>Checking…</span></div>
+        <details id="tool-list" class="tool-list">
+          <summary>Tools</summary>
+          <ul></ul>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Model</h2>
+        <div id="model-info" class="model-info">…</div>
+      </section>
+
+      <section class="panel chats">
+        <h2 class="panel-title">Recent chats</h2>
+        <ul id="chat-list" class="list chat-list"><li class="empty">None yet</li></ul>
+      </section>
+
+      <section class="panel grow">
+        <h2 class="panel-title">Files</h2>
+        <ul id="artifact-list" class="list"><li class="empty">None yet</li></ul>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div id="scroller" class="scroller">
+        <div id="messages" class="messages" aria-live="polite"></div>
+      </div>
+      <form id="composer" class="composer">
+        <label class="sr-only" for="input">Message</label>
+        <textarea id="input" rows="1" placeholder="Ask about WIP, holds, tools or yield, or ask for a dashboard, deck or export" autocomplete="off"></textarea>
+        <label class="sr-only" for="mode">Model for the next answer</label>
+        <select id="mode" class="mode" title="Which model answers the next question">
+          <option value="auto">Auto</option>
+          <option value="lookup">Fast</option>
+          <option value="standard">Balanced</option>
+          <option value="deep">Deep</option>
+        </select>
+        <button type="submit" id="send" class="send">Send</button>
+      </form>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

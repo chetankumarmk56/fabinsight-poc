@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fabinsight-poc",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/dev.ts"],
+      "port": 3100
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+// The agent loop (Messages API, streamed). Each turn: send the conversation with
+// the MCP server's tools + three artifact tools; run whatever tools Claude asks
+// for (in parallel), feed the results back, and repeat until Claude answers.
+
+import Anthropic from '@anthropic-ai/sdk';
+import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
+import type { McpConnection } from './mcp-client.ts';
+import { supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
+import { assessQuestion } from './model-select.ts';
+import {
+  budgetFromCost, callCost, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
+  type Dimensions, type Scenario, type Workload,
+} from './budget.ts';
+import { systemPrompt } from './prompt.ts';
+import { DashboardSpec, ExcelSpec, PresentationSpec, toolInputSchema } from '../artifacts/spec.ts';
+import { createArtifact, parseSpec, type ArtifactKind, type ArtifactMeta } from '../artifacts/store.ts';
+
+type MessageParam = Anthropic.Beta.BetaMessageParam;
+type ToolParam = Anthropic.Beta.BetaTool;
+type ToolUseBlock = Anthropic.Beta.BetaToolUseBlock;
+type ToolResultParam = Anthropic.Beta.BetaToolResultBlockParam;
+
+/** How the user asked for the model to be chosen: automatically, or a fixed tier. */
+export type ModelMode = 'auto' | Tier;
+
+export type AgentEvent =
+  | {
+      type: 'model'; tier: Tier | 'default'; label: string; model: string; effort: Effort; reason: string; auto: boolean; ms: number;
+      dims: Dimensions; score: number; scenario: Scenario; scenarioLabel: string; budget: number; budgetSet: boolean; contextTokens: number;
+      /** What the answer should cost on the chosen model; the tier the prompt itself calls for. */
+      expected: number; sizedFor: { tier: Tier; label: string; model: string };
+    }
+  | {
+      /** The chosen model would cost more than the prompt's budget: nothing was sent. */
+      type: 'model_over_budget'; budget: number; expected: number; tier: Tier | 'default'; label: string; model: string;
+      scenarioLabel: string; score: number; suggest: { tier: Tier; label: string; model: string; expected: number };
+    }
+  | { type: 'text'; delta: string }
+  | { type: 'status'; text: string }
+  | { type: 'tool_start'; id: string; name: string; input: unknown; kind: 'mcp' | 'artifact' }
+  | { type: 'tool_end'; id: string; name: string; ok: boolean; summary: string; ms: number }
+  | { type: 'artifact'; artifact: ArtifactMeta & { url: string } }
+  | { type: 'error'; message: string }
+  | {
+      /** The answer needed more than its budget: no further call was made and no partial answer is given. */
+      type: 'budget_exceeded'; budget: number; spent: number; next: number; steps: number;
+      tier: Tier | 'default'; label: string; model: string; retryBudget: number; suggestDeep: boolean;
+    }
+  | { type: 'done'; steps: number; usage: Usage; spent?: number; budget?: number };
+
+export interface Usage { input: number; output: number; cacheRead: number; cacheWrite: number }
+
+/** What the page showed for one question: the question and every event of its answer. */
+export interface TurnRecord { user: string; at: string; events: AgentEvent[] }
+
+export class Conversation {
+  readonly id: string;
+  title = '';
+  createdAt: string;
+  updatedAt: string;
+  /** What the model sees (thinking blocks included, kept unchanged). */
+  messages: MessageParam[] = [];
+  /** What the page shows, so a reload can redraw the chat exactly. */
+  turns: TurnRecord[] = [];
+  /** Size of the chat as the model last saw it (tokens), and which model / when, for cache-aware budgets. */
+  contextTokens?: number;
+  lastModel?: string;
+  lastCallAt?: number;
+  busy = false;
+  abort: AbortController | null = null;
+
+  constructor(id: string) {
+    this.id = id;
+    this.createdAt = this.updatedAt = new Date().toISOString();
+  }
+}
+
+export interface AgentDeps { llm: LlmConfig; mcp: McpConnection }
+
+const MAX_STEPS = 24;
+const MAX_RESULT_CHARS = 12_000;
+
+const ARTIFACT_TOOLS: Record<string, { kind: ArtifactKind; description: string; schema: Parameters<typeof toolInputSchema>[0]; status: string }> = {
+  create_dashboard: {
+    kind: 'dashboard',
+    status: 'Building the dashboard…',
+    schema: DashboardSpec,
+    description:
+      'Build an interactive HTML dashboard (KPI cards, charts, tables, insights). Bind each element to an MCP tool call so the server reads the numbers ' +
+      'from the database itself; the dashboard can be refreshed later. Returns the artifact id and link.',
+  },
+  create_presentation: {
+    kind: 'presentation',
+    status: 'Building the presentation…',
+    schema: PresentationSpec,
+    description:
+      'Build a PowerPoint deck (.pptx) with native, editable charts and tables. Each slide can have a title, bullets, up to 4 KPIs, one chart and/or one table, ' +
+      'and speaker notes. Bind data to MCP tool calls. A title slide and a sources slide are added automatically.',
+  },
+  export_excel: {
+    kind: 'excel',
+    status: 'Writing the Excel workbook…',
+    schema: ExcelSpec,
+    description: 'Export one or more MCP query results to an Excel workbook (.xlsx), one sheet per query, with all rows (not capped like chat results).',
+  },
+};
+
+function buildTools(mcpTools: McpTool[]): ToolParam[] {
+  const fromMcp: ToolParam[] = mcpTools.map((t) => ({
+    name: t.name,
+    description: t.description ?? t.title ?? t.name,
+    input_schema: t.inputSchema as ToolParam['input_schema'],
+    eager_input_streaming: true,
+  }));
+  const local: ToolParam[] = Object.entries(ARTIFACT_TOOLS).map(([name, t]) => ({
+    name,
+    description: t.description,
+    input_schema: toolInputSchema(t.schema) as ToolParam['input_schema'],
+    eager_input_streaming: true,
+  }));
+  return [...fromMcp, ...local];
+}
+
+/** Keeps a big MCP result from flooding the context: trims rows, says so. */
+function compactForModel(text: string): string {
+  if (text.length <= MAX_RESULT_CHARS) return text;
+  try {
+    const j = JSON.parse(text) as { rows?: unknown[]; rowCount?: number };
+    if (Array.isArray(j.rows)) {
+      let n = j.rows.length;
+      let out = text;
+      while (n > 5 && out.length > MAX_RESULT_CHARS) {
+        n = Math.floor(n * 0.7);
+        out = JSON.stringify({ ...j, rows: j.rows.slice(0, n), rows_shown: n, note: `Showing ${n} of ${j.rowCount ?? j.rows.length} rows to save space. Filter the query, or bind it in an artifact to use every row.` });
+      }
+      if (out.length <= MAX_RESULT_CHARS * 1.5) return out;
+    }
+  } catch {
+    /* not JSON */
+  }
+  return `${text.slice(0, MAX_RESULT_CHARS)}\n…[truncated]`;
+}
+
+function summarize(text: string): string {
+  try {
+    const j = JSON.parse(text) as { rowCount?: number; capped?: boolean };
+    if (typeof j.rowCount === 'number') return `${j.rowCount} row${j.rowCount === 1 ? '' : 's'}${j.capped ? ' (capped)' : ''}`;
+  } catch {
+    /* not JSON */
+  }
+  return text.length > 90 ? `${text.slice(0, 90)}…` : text;
+}
+
+/** The agent's fixed prompt (instructions + tool definitions), in tokens; learned from real calls. */
+let basePromptTokens = 9_100;
+const CACHE_TTL_MS = 4.5 * 60_000; // Anthropic's default cache lasts 5 minutes; a little margin
+
+interface AnswerPlan {
+  choice: ModelChoice; reason: string; auto: boolean; ms: number;
+  dims: Dimensions; score: number; scenario: Scenario; work: Workload;
+  budget: number; budgetSet: boolean; warm: boolean;
+  /** The tier the prompt calls for, what the work costs there, and what it would cost on the chosen model. */
+  sized: ModelChoice & { tier: Tier }; sizedCost: number; expected: number; fits: boolean;
+}
+
+/**
+ * Sizes up the question and sets its budget from the PROMPT ONLY:
+ * the five scores and the scenario give the work (model calls, tokens), the chat's
+ * real size adds context, and the budget is what that work costs on the tier the
+ * prompt calls for, times the safety margin. The model picked in the menu never
+ * changes the budget; it is then checked against it (`fits`).
+ */
+async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, mode: ModelMode, budgetOverride?: number): Promise<AnswerPlan> {
+  // The question being answered is already the last turn; the ones before it help score follow-ups.
+  const earlier = conv.turns.slice(0, -1).slice(-3).map((t) => t.user);
+  const a = await assessQuestion(llm, userText, earlier, conv.id);
+  const score = weightedScore(a.dims);
+  const sizedTier = tierFor(score);
+  const sized = llm.tiers[sizedTier] as ModelChoice & { tier: Tier };
+  const contextTokens = (conv.contextTokens ?? basePromptTokens) + estimateTokens(userText);
+  const work = workloadFor(a.dims, a.scenario, contextTokens);
+  const isWarm = (model: string) => conv.lastModel === model && Date.now() - (conv.lastCallAt ?? 0) < CACHE_TTL_MS;
+
+  const fallbackChoice: ModelChoice = { tier: 'default', model: llm.model, effort: llm.effort, label: 'Default' };
+  let choice: ModelChoice;
+  let reason: string;
+  let auto = false;
+  if (mode !== 'auto') { choice = llm.tiers[mode]; reason = 'as you chose'; }
+  else if (!llm.autoSelect) { choice = fallbackChoice; reason = 'automatic selection is off'; }
+  else if (a.failed) { choice = fallbackChoice; reason = a.failed; auto = true; }
+  else { choice = sized; reason = a.reason; auto = true; }
+
+  const sizedCost = costOn(sized.model, sized.effort, work, isWarm(sized.model));
+  const expected = costOn(choice.model, choice.effort, work, isWarm(choice.model));
+  const budgetSet = budgetOverride !== undefined;
+  // If scoring failed, size the budget for the chosen model: our own failure must never block a question.
+  const budget = budgetSet ? budgetOverride : a.failed ? budgetFromCost(expected) : budgetFromCost(sizedCost);
+  return {
+    choice, reason, auto, ms: a.ms, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
+    warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
+  };
+}
+
+export async function* runTurn(
+  deps: AgentDeps, conv: Conversation, userText: string, signal?: AbortSignal, mode: ModelMode = 'auto', budgetOverride?: number,
+): AsyncGenerator<AgentEvent> {
+  const { llm, mcp } = deps;
+  try {
+    await mcp.connect();
+  } catch (err) {
+    yield { type: 'error', message: (err as Error).message };
+    return;
+  }
+  const tools = buildTools(mcp.tools);
+  const system = systemPrompt(mcp.serverName, mcp.instructions);
+  const callRows = (name: string, args: Record<string, unknown>) => mcp.callRows(name, args);
+  const usage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+
+  // One model for the whole answer: switching mid-answer would drop its earlier
+  // reasoning (thinking blocks belong to the model that wrote them) and restart the cache.
+  yield { type: 'status', text: 'Sizing up the question…' };
+  const plan = await planAnswer(llm, conv, userText, mode, budgetOverride);
+  const { choice, budget } = plan;
+  const scenarioLabel = SCENARIOS[plan.scenario].label;
+  yield {
+    type: 'model', tier: choice.tier, label: choice.label, model: choice.model, effort: choice.effort, reason: plan.reason, auto: plan.auto, ms: plan.ms,
+    dims: plan.dims, score: plan.score, scenario: plan.scenario, scenarioLabel, budget, budgetSet: plan.budgetSet,
+    contextTokens: plan.work.contextTokens, expected: plan.expected,
+    sizedFor: { tier: plan.sized.tier, label: plan.sized.label, model: plan.sized.model },
+  };
+
+  // The chosen model would cost more than this prompt is worth: send nothing, say why, offer what fits.
+  if (!plan.fits) {
+    yield {
+      type: 'model_over_budget', budget, expected: plan.expected, tier: choice.tier, label: choice.label, model: choice.model,
+      scenarioLabel, score: plan.score,
+      suggest: { tier: plan.sized.tier, label: plan.sized.label, model: plan.sized.model, expected: plan.sizedCost },
+    };
+    yield { type: 'done', steps: 0, usage, spent: 0, budget };
+    return;
+  }
+  const fallback = supportsServerFallback(choice.model);
+  const questionId = `${conv.id.slice(0, 8)}-${conv.turns.length}`;
+  const tags = ['agent:fabinsight-poc', `conversation:${conv.id}`, `tier:${choice.tier}`, `question:${questionId}`, `budget:${budget.toFixed(2)}`].join(',');
+  const firstOfChat = conv.contextTokens === undefined;
+
+  conv.messages.push({ role: 'user', content: userText });
+
+  // Budget bookkeeping: what is spent so far, and what the next call will send
+  // (tokens it can read from cache vs. tokens it must write).
+  let spent = 0;
+  let cachedTokens = plan.warm ? (conv.contextTokens ?? 0) : 0;
+  let freshTokens = plan.warm ? estimateTokens(userText) : plan.work.contextTokens;
+
+  let step = 0;
+  let parseRetries = 0;
+  let ended = false;
+  while (step < MAX_STEPS) {
+    // Before EVERY call: if it would not fit in what is left, stop with an error.
+    // The answer is never shortened to fit (no lower output limit, no "finish quickly").
+    const next = nextCallEstimate(choice.model, choice.effort, cachedTokens, freshTokens);
+    if (spent + next > budget) {
+      yield {
+        type: 'budget_exceeded', budget, spent, next, steps: step, tier: choice.tier, label: choice.label, model: choice.model,
+        retryBudget: retryBudget(budget, spent, next), suggestDeep: choice.tier !== 'deep',
+      };
+      ended = true;
+      break;
+    }
+    step++;
+    const stream = llm.client.beta.messages.stream(
+      {
+        model: choice.model,
+        max_tokens: 32_000,
+        system: [{ type: 'text', text: system }],
+        tools,
+        messages: conv.messages,
+        output_config: { effort: choice.effort },
+        cache_control: { type: 'ephemeral' },
+        // Server-side fallback: if a safety classifier declines, the API retries on a fallback
+        // model. Haiku has none, so it is only requested where the model supports it.
+        ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
+      },
+      // Through LiteLLM, tags let its Logs show one chat's calls (conversation:<id>) and each tier's cost.
+      // (LiteLLM 1.106's Anthropic pass-through ignores x-litellm-session-id; tags it keeps.)
+      { signal, headers: llm.viaGateway ? { 'x-litellm-tags': tags } : undefined },
+    );
+
+    let message: Anthropic.Beta.BetaMessage;
+    try {
+      for await (const ev of stream) {
+        if (ev.type === 'content_block_start' && ev.content_block.type === 'tool_use') {
+          const a = ARTIFACT_TOOLS[ev.content_block.name];
+          yield { type: 'status', text: a ? a.status : `Querying ${ev.content_block.name}…` };
+        } else if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
+          yield { type: 'text', delta: ev.delta.text };
+        }
+      }
+      message = await stream.finalMessage();
+      parseRetries = 0;
+    } catch (err) {
+      if (signal?.aborted) {
+        yield { type: 'error', message: 'Stopped.' };
+        ended = true;
+        break;
+      }
+      if (err instanceof Anthropic.AuthenticationError) {
+        const reason = (err.error as { error?: { message?: string } } | undefined)?.error?.message ?? err.message;
+        yield {
+          type: 'error',
+          message: `The model call was not authorised (${llm.via}: "${reason}"). Check LLM_GATEWAY_KEY, or ANTHROPIC_API_KEY, in .env (or the file POC_ENV_FILE points at), then restart. ` +
+            'Through the gateway, "invalid x-api-key" means the Anthropic key configured in LiteLLM was rejected.',
+        };
+        ended = true;
+        break;
+      }
+      if (err instanceof Anthropic.APIError && llm.viaGateway && /budget/i.test(err.message)) {
+        // LiteLLM's own hard stop: the POC key's daily spending limit (npm run gateway sets it).
+        yield {
+          type: 'error',
+          message: 'LiteLLM refused this call because the POC’s daily spending limit is used up, so no answer was produced. ' +
+            'The limit resets a day after it started counting. To raise it, set POC_DAILY_BUDGET in .env and run npm run gateway.',
+        };
+        ended = true;
+        break;
+      }
+      if (err instanceof Anthropic.APIError) {
+        yield { type: 'error', message: `Model call failed (${err.status ?? 'network'}): ${err.message}` };
+        ended = true;
+        break;
+      }
+      // A tool input that could not be parsed, or a dropped stream: re-issue the step (twice at most).
+      if (parseRetries++ < 2) {
+        yield { type: 'status', text: 'Retrying the last step…' };
+        step--;
+        continue;
+      }
+      yield { type: 'error', message: `The model's reply could not be read: ${(err as Error).message}` };
+      ended = true;
+      break;
+    }
+
+    usage.input += message.usage.input_tokens ?? 0;
+    usage.output += message.usage.output_tokens ?? 0;
+    usage.cacheRead += message.usage.cache_read_input_tokens ?? 0;
+    usage.cacheWrite += message.usage.cache_creation_input_tokens ?? 0;
+
+    // What this call really cost, and what the next one will send: everything so far
+    // is read from cache; this reply plus the tool results (added below) are new.
+    spent += callCost(choice.model, message.usage);
+    const sent = (message.usage.input_tokens ?? 0) + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0);
+    if (step === 1 && firstOfChat) basePromptTokens = Math.max(1000, sent - estimateTokens(userText));
+    cachedTokens = sent;
+    freshTokens = message.usage.output_tokens ?? 0;
+    conv.contextTokens = sent + freshTokens;
+    conv.lastModel = choice.model;
+    conv.lastCallAt = Date.now();
+
+    // The full content (thinking blocks included) goes back unchanged.
+    conv.messages.push({ role: 'assistant', content: message.content });
+
+    if (message.stop_reason === 'refusal') {
+      yield { type: 'error', message: 'The model declined to answer this request.' };
+      ended = true;
+      break;
+    }
+    if (message.stop_reason === 'pause_turn') continue;
+
+    const toolUses = message.content.filter((b): b is ToolUseBlock => b.type === 'tool_use');
+    if (toolUses.length === 0) {
+      if (message.stop_reason === 'max_tokens') yield { type: 'error', message: 'The reply hit the output limit and was cut off.' };
+      ended = true;
+      break;
+    }
+
+    const truncated = message.stop_reason === 'max_tokens';
+    for (const tu of toolUses) yield { type: 'tool_start', id: tu.id, name: tu.name, input: tu.input, kind: ARTIFACT_TOOLS[tu.name] ? 'artifact' : 'mcp' };
+
+    // Run every tool call of this step in parallel; all results go back in ONE user message.
+    const runs = toolUses.map(async (tu): Promise<{ result: ToolResultParam; end: AgentEvent; artifact?: AgentEvent }> => {
+      const started = Date.now();
+      const fail = (msg: string) => ({
+        result: { type: 'tool_result' as const, tool_use_id: tu.id, is_error: true, content: msg },
+        end: { type: 'tool_end' as const, id: tu.id, name: tu.name, ok: false, summary: msg.split('\n')[0]!.slice(0, 140), ms: Date.now() - started },
+      });
+      if (truncated) return fail('Your tool input was cut off by the output limit. Send a smaller input (fewer elements) and try again.');
+      if (typeof tu.input !== 'object' || tu.input === null || Array.isArray(tu.input)) return fail('Tool input must be a JSON object.');
+      const art = ARTIFACT_TOOLS[tu.name];
+      try {
+        if (art) {
+          const spec = parseSpec(art.kind, tu.input);
+          const meta = await createArtifact(art.kind, spec, callRows, mcp.serverName);
+          const url = `/artifacts/${meta.id}/${meta.file}`;
+          return {
+            result: {
+              type: 'tool_result', tool_use_id: tu.id,
+              content: JSON.stringify({ ok: true, id: meta.id, kind: meta.kind, title: meta.title, data_as_of: meta.asOf, mcp_calls: meta.calls.length, shown_to_user: true }),
+            },
+            end: { type: 'tool_end', id: tu.id, name: tu.name, ok: true, summary: `${meta.kind} built from ${meta.calls.length} MCP calls`, ms: Date.now() - started },
+            artifact: { type: 'artifact', artifact: { ...meta, url } },
+          };
+        }
+        const r = await mcp.call(tu.name, tu.input as Record<string, unknown>);
+        return {
+          result: { type: 'tool_result', tool_use_id: tu.id, is_error: r.isError, content: compactForModel(r.text) },
+          end: { type: 'tool_end', id: tu.id, name: tu.name, ok: !r.isError, summary: summarize(r.text), ms: r.ms },
+        };
+      } catch (err) {
+        return fail((err as Error).message);
+      }
+    });
+
+    const results: ToolResultParam[] = [];
+    for (const run of runs) {
+      const r = await run;
+      results.push(r.result);
+      yield r.end;
+      if (r.artifact) yield r.artifact;
+    }
+    conv.messages.push({ role: 'user', content: results });
+    const resultTokens = results.reduce((s, r) => s + estimateTokens(typeof r.content === 'string' ? r.content : JSON.stringify(r.content ?? '')), 0);
+    freshTokens += resultTokens;
+    conv.contextTokens = (conv.contextTokens ?? 0) + resultTokens;
+    if (signal?.aborted) {
+      yield { type: 'error', message: 'Stopped.' };
+      ended = true;
+      break;
+    }
+  }
+  if (!ended) yield { type: 'error', message: `Stopped after ${MAX_STEPS} steps without a final answer.` };
+  if (spent > budget) console.log(`question ${questionId}: spent ${usd(spent)} of ${usd(budget)} (the last call ran over)`);
+  yield { type: 'done', steps: step, usage, spent, budget };
+}
