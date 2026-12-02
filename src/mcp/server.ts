@@ -11,10 +11,9 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOOLS, validateArgs } from './tools.ts';
-import { ToolError } from './guard.ts';
+import { TOOLS } from './tools.ts';
+import { INSTRUCTIONS, SERVER_INFO, UnknownToolError, callTool, listTools } from './catalog.ts';
 
-const SERVER_INFO = { name: 'fab-mes-mcp', title: 'Fab MES (read-only)', version: '0.1.0' };
 const SUPPORTED_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const RPC = { PARSE: -32700, INVALID_REQUEST: -32600, METHOD_NOT_FOUND: -32601, INVALID_PARAMS: -32602, INTERNAL: -32603 };
 const MAX_BODY_BYTES = 1_000_000;
@@ -43,30 +42,20 @@ export function createMcpServer({ dbPath, bearerToken, log = console.log }: McpS
           protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : SUPPORTED_VERSIONS[1],
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
-          instructions:
-            'Read-only access to a wafer fab MES database (lots, route steps, tools, holds, tool states, probe yield, defects). ' +
-            'Prefer the curated get_* tools; use describe_schema then run_sql for anything else. "Now" is fab_meta.as_of (UTC).',
+          instructions: INSTRUCTIONS,
         };
       }
       case 'ping':
         return {};
       case 'tools/list':
-        return { tools: TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: { readOnlyHint: true, openWorldHint: false } })) };
+        return { tools: listTools() };
       case 'tools/call': {
-        const name = String(params?.name ?? '');
-        const tool = TOOLS.find((t) => t.name === name);
-        if (!tool) throw new RpcError(RPC.INVALID_PARAMS, `Unknown tool: ${name}`);
-        const started = Date.now();
+        // Tool failures come back as results the agent can read and fix; only an unknown tool is a protocol error.
         try {
-          const args = validateArgs(tool, params?.arguments);
-          const out = tool.run(db, args);
-          log(`tools/call ${name} ok ${out.rowCount} rows${out.capped ? ' (capped)' : ''} ${Date.now() - started}ms`);
-          return { content: [{ type: 'text', text: JSON.stringify({ tool: name, ...out }) }], isError: false };
+          return callTool(db, String(params?.name ?? ''), params?.arguments, log);
         } catch (err) {
-          // Tool failures are results the agent can read and fix, not protocol errors.
-          const message = err instanceof ToolError ? err.message : `Query failed: ${(err as Error).message}`;
-          log(`tools/call ${name} error ${Date.now() - started}ms: ${message}`);
-          return { content: [{ type: 'text', text: message }], isError: true };
+          if (err instanceof UnknownToolError) throw new RpcError(RPC.INVALID_PARAMS, err.message);
+          throw err;
         }
       }
       default:

@@ -1,16 +1,23 @@
 // Renders a resolved dashboard into ONE self-contained HTML file (Chart.js is
 // inlined), so it opens from disk, in the chat, or as an email attachment.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { ResolvedChart, ResolvedKpi, ResolvedTable } from './spec.ts';
 import { FONT, INK, SERIES, STATUS } from './theme.ts';
+import { paths } from '../paths.ts';
 
 const require = createRequire(import.meta.url);
 let chartJs: string | null = null;
-// The package's exports hide dist/ files, so locate dist/ from its main entry.
-const chartJsSource = () => (chartJs ??= readFileSync(join(dirname(require.resolve('chart.js')), 'chart.umd.min.js'), 'utf8'));
+/** The Vercel function ships Chart.js beside itself (vendor/); locally it comes from node_modules. */
+function chartJsPath(): string {
+  const shipped = resolve(paths.root, 'vendor/chart.umd.min.js');
+  if (existsSync(shipped)) return shipped;
+  // The package's exports hide dist/ files, so locate dist/ from its main entry.
+  return join(dirname(require.resolve('chart.js')), 'chart.umd.min.js');
+}
+const chartJsSource = () => (chartJs ??= readFileSync(chartJsPath(), 'utf8'));
 
 export interface DashboardModel {
   id: string;

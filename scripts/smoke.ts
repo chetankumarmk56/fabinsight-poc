@@ -1,14 +1,15 @@
 // End-to-end check WITHOUT the model: start the MCP server, connect the agent's
-// MCP client, call every tool, then build a dashboard, a deck and a workbook from
-// specs bound to MCP queries. Run: npm run smoke
+// MCP client, call every tool, check the built-in tools (the Vercel mode) answer
+// exactly the same, then build a dashboard, a deck and a workbook from specs bound
+// to MCP queries. Run: npm run smoke (APP_DATABASE_URL=... to store them in Postgres)
 
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { statSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { createMcpServer } from '../src/mcp/server.ts';
 import { McpConnection } from '../src/agent/mcp-client.ts';
-import { createArtifact, OUTPUT_DIR } from '../src/artifacts/store.ts';
+import { BuiltinFabSource } from '../src/agent/fab-source.ts';
+import { createArtifact, readArtifactFile } from '../src/artifacts/store.ts';
 import { ArtifactError } from '../src/artifacts/spec.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,6 +27,20 @@ const check = (ok: boolean, label: string, detail = '') => {
 try {
   await mcp.connect();
   check(mcp.tools.length === 12, 'MCP connect + tools/list', `${mcp.serverName}, ${mcp.tools.length} tools`);
+
+  // The built-in tools (Vercel) must answer exactly like the MCP server.
+  const builtin = new BuiltinFabSource(resolve(root, 'data/fab.db'));
+  await builtin.connect();
+  check(JSON.stringify(builtin.tools) === JSON.stringify(mcp.tools) && builtin.serverName === mcp.serverName && builtin.instructions === mcp.instructions,
+    'built-in tools list matches the MCP server', `${builtin.tools.length} tools`);
+  const probes: [string, Record<string, unknown>][] = [
+    ['get_fab_overview', {}], ['get_holds', {}], ['get_yield_trend', { days: 7 }],
+    ['run_sql', { sql: 'SELECT COUNT(*) AS n FROM lots' }], ['run_sql', { sql: 'DELETE FROM lots' }], ['no_such_tool', {}],
+  ];
+  for (const [name, args] of probes) {
+    const [a, b] = await Promise.all([mcp.call(name, args).catch((e: Error) => ({ isError: true, text: e.message })), builtin.call(name, args)]);
+    check(a.isError === b.isError && (a.text === b.text || name === 'no_such_tool'), `built-in ${name} matches MCP`, b.isError ? b.text.slice(0, 70) : `${b.text.length} chars`);
+  }
 
   const overview = await mcp.callRows('get_fab_overview', {});
   check(overview.rows.length === 1 && Number(overview.rows[0]!.wip_lots) > 0, 'get_fab_overview', JSON.stringify(overview.rows[0]).slice(0, 120));
@@ -52,8 +67,8 @@ try {
     tables: [{ title: 'Open holds', query: { tool: 'get_holds' }, columns: ['lot_id', 'product_id', 'step_name', 'hold_reason', 'hold_hours'] }],
     insights: ['Smoke test insight line.'],
   }, callTool, mcp.serverName);
-  const dashFile = resolve(OUTPUT_DIR, dash.id, dash.file);
-  check(statSync(dashFile).size > 150_000, 'dashboard built', `${dash.calls.length} MCP calls → ${dashFile}`);
+  const dashSize = (await readArtifactFile(dash.id, dash.file))?.body.length ?? 0;
+  check(dashSize > 150_000, 'dashboard built', `${dash.calls.length} MCP calls → ${dash.id}, ${dashSize} bytes`);
 
   const deck = await createArtifact('presentation', {
     title: 'Smoke Test Deck',
@@ -68,8 +83,8 @@ try {
       { title: 'Yield by product', chart: { title: 'Yield by product (14 d)', type: 'bar', query: { tool: 'get_yield_trend', arguments: { group_by: 'product', days: 14 } }, x: 'product_id', y: ['yield_pct', 'target_yield_pct'] }, bullets: ['RF-65 lowest vs target'] },
     ],
   }, callTool, mcp.serverName);
-  const deckFile = resolve(OUTPUT_DIR, deck.id, deck.file);
-  check(statSync(deckFile).size > 20_000, 'presentation built', deckFile);
+  const deckSize = (await readArtifactFile(deck.id, deck.file))?.body.length ?? 0;
+  check(deckSize > 20_000, 'presentation built', `${deck.id}, ${deckSize} bytes`);
 
   const xlsx = await createArtifact('excel', {
     title: 'Smoke Test Export',
@@ -78,8 +93,8 @@ try {
       { name: 'Equipment', query: { tool: 'get_equipment_status', arguments: { days: 7 } } },
     ],
   }, callTool, mcp.serverName);
-  const xlsxFile = resolve(OUTPUT_DIR, xlsx.id, xlsx.file);
-  check(statSync(xlsxFile).size > 5_000, 'excel built', xlsxFile);
+  const xlsxSize = (await readArtifactFile(xlsx.id, xlsx.file))?.body.length ?? 0;
+  check(xlsxSize > 5_000, 'excel built', `${xlsx.id}, ${xlsxSize} bytes`);
 
   try {
     await createArtifact('dashboard', { title: 'Bad', charts: [{ title: 'Oops', type: 'bar', query: { tool: 'get_wip_by_step' }, x: 'nope', y: ['lots'] }] }, callTool, mcp.serverName);

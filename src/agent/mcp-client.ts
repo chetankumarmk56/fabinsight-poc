@@ -8,7 +8,21 @@ import type { ToolRows } from '../artifacts/spec.ts';
 
 export interface McpCallResult { isError: boolean; text: string; ms: number }
 
+/** Reads a tool's { columns, rows } JSON; throws with the tool's own message on error. */
+export function rowsFromResult(name: string, r: McpCallResult): ToolRows {
+  if (r.isError) throw new Error(`${name} failed: ${r.text}`);
+  let parsed: { columns?: string[]; rows?: Record<string, unknown>[] };
+  try {
+    parsed = JSON.parse(r.text);
+  } catch {
+    throw new Error(`${name} did not return JSON rows`);
+  }
+  if (!Array.isArray(parsed.rows)) throw new Error(`${name} returned no "rows" array`);
+  return { columns: parsed.columns ?? Object.keys(parsed.rows[0] ?? {}), rows: parsed.rows };
+}
+
 export class McpConnection {
+  readonly kind = 'mcp' as const;
   readonly url: string;
   private readonly bearer?: string;
   private client: Client | null = null;
@@ -73,16 +87,7 @@ export class McpConnection {
 
   /** Calls a tool that returns { columns, rows } JSON; throws with the server's message on error. */
   async callRows(name: string, args: Record<string, unknown>): Promise<ToolRows> {
-    const r = await this.call(name, args);
-    if (r.isError) throw new Error(`${name} failed: ${r.text}`);
-    let parsed: { columns?: string[]; rows?: Record<string, unknown>[] };
-    try {
-      parsed = JSON.parse(r.text);
-    } catch {
-      throw new Error(`${name} did not return JSON rows`);
-    }
-    if (!Array.isArray(parsed.rows)) throw new Error(`${name} returned no "rows" array`);
-    return { columns: parsed.columns ?? Object.keys(parsed.rows[0] ?? {}), rows: parsed.rows };
+    return rowsFromResult(name, await this.call(name, args));
   }
 
   async close() {

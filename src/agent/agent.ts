@@ -4,7 +4,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
-import type { McpConnection } from './mcp-client.ts';
+import type { FabSource } from './fab-source.ts';
 import { supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion } from './model-select.ts';
 import {
@@ -75,7 +75,7 @@ export class Conversation {
   }
 }
 
-export interface AgentDeps { llm: LlmConfig; mcp: McpConnection }
+export interface AgentDeps { llm: LlmConfig; mcp: FabSource }
 
 const MAX_STEPS = 24;
 const MAX_RESULT_CHARS = 12_000;

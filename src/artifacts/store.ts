@@ -1,10 +1,10 @@
-// Builds artifacts (resolve data through MCP -> render -> save) and keeps them
-// under output/<id>/ with the spec, so any artifact can be rebuilt later from
-// fresh data ("Refresh data").
+// Builds artifacts (resolve data through the fab tools -> render -> save) and
+// keeps each with its spec, so any artifact can be rebuilt later from fresh data
+// ("Refresh data"). Kept under output/<id>/ locally, or in Postgres when one is
+// configured (db/pg.ts), because a Vercel function can't keep files.
 
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import {
   ArtifactError, DashboardSpec, DataResolver, ExcelSpec, PresentationSpec, describeQuery,
@@ -13,9 +13,8 @@ import {
 import { renderDashboardHtml } from './dashboard.ts';
 import { renderDeck } from './pptx.ts';
 import { renderWorkbook } from './excel.ts';
-
-const here = dirname(fileURLToPath(import.meta.url));
-export const OUTPUT_DIR = resolve(here, '../../output');
+import { databaseUrl, query } from '../db/pg.ts';
+import { paths } from '../paths.ts';
 
 export type ArtifactKind = 'dashboard' | 'presentation' | 'excel';
 export interface ArtifactMeta {
@@ -101,39 +100,110 @@ export async function createArtifact(kind: ArtifactKind, spec: unknown, callTool
 async function build(kind: ArtifactKind, spec: unknown, callTool: CallTool, serverName: string, id: string, createdAt: string): Promise<ArtifactMeta> {
   const resolver = new DataResolver(callTool);
   const out = await render(kind, spec, resolver, id, serverName);
-  const dir = resolve(OUTPUT_DIR, id);
-  mkdirSync(dir, { recursive: true });
   const { file, contentType } = FILES[kind];
-  writeFileSync(resolve(dir, file), out.body);
   const meta: ArtifactMeta = { id, kind, title: out.title, file, contentType, createdAt, refreshedAt: nowText(), asOf: out.asOf, calls: resolver.calls };
-  writeFileSync(resolve(dir, 'spec.json'), JSON.stringify({ kind, spec }, null, 2));
-  writeFileSync(resolve(dir, 'meta.json'), JSON.stringify(meta, null, 2));
+  await backend().save(meta, { kind, spec }, Buffer.isBuffer(out.body) ? out.body : Buffer.from(out.body, 'utf8'));
   return meta;
 }
 
 export async function refreshArtifact(id: string, callTool: CallTool, serverName: string): Promise<ArtifactMeta> {
-  const dir = artifactDir(id);
-  if (!dir) throw new ArtifactError(`No artifact ${id}`);
-  const { kind, spec } = JSON.parse(readFileSync(resolve(dir, 'spec.json'), 'utf8')) as { kind: ArtifactKind; spec: unknown };
-  const meta = JSON.parse(readFileSync(resolve(dir, 'meta.json'), 'utf8')) as ArtifactMeta;
-  return build(kind, spec, callTool, serverName, id, meta.createdAt);
+  const b = backend();
+  const [meta, stored] = validId(id) ? await Promise.all([b.meta(id), b.spec(id)]) : [null, null];
+  if (!meta || !stored) throw new ArtifactError(`No artifact ${id}`);
+  return build(stored.kind, stored.spec, callTool, serverName, id, meta.createdAt);
 }
 
-export function artifactDir(id: string): string | null {
-  if (!/^[a-z0-9-]{1,64}$/.test(id)) return null;
-  const dir = resolve(OUTPUT_DIR, id);
-  return dir.startsWith(OUTPUT_DIR + sep) && existsSync(resolve(dir, 'meta.json')) ? dir : null;
+const validId = (id: string) => /^[a-z0-9-]{1,64}$/.test(id);
+
+export async function readMeta(id: string): Promise<ArtifactMeta | null> {
+  return validId(id) ? backend().meta(id) : null;
 }
 
-export function readMeta(id: string): ArtifactMeta | null {
-  const dir = artifactDir(id);
-  return dir ? (JSON.parse(readFileSync(resolve(dir, 'meta.json'), 'utf8')) as ArtifactMeta) : null;
+/** The artifact's file, when `file` is its file name (dashboard.html, presentation.pptx, data.xlsx). */
+export async function readArtifactFile(id: string, file: string): Promise<{ meta: ArtifactMeta; body: Buffer } | null> {
+  if (!validId(id)) return null;
+  const b = backend();
+  const meta = await b.meta(id);
+  if (!meta || meta.file !== file) return null;
+  const body = await b.body(id, meta);
+  return body ? { meta, body } : null;
 }
 
-export function listArtifacts(): ArtifactMeta[] {
-  if (!existsSync(OUTPUT_DIR)) return [];
-  return readdirSync(OUTPUT_DIR)
-    .map((id) => readMeta(id))
-    .filter((m): m is ArtifactMeta => m !== null)
-    .sort((a, b) => b.refreshedAt.localeCompare(a.refreshedAt));
+export async function listArtifacts(): Promise<ArtifactMeta[]> {
+  return (await backend().list()).sort((a, b) => b.refreshedAt.localeCompare(a.refreshedAt));
 }
+
+// ── where artifacts are kept ────────────────────────────────────────────────
+
+interface StoredSpec { kind: ArtifactKind; spec: unknown }
+interface Backend {
+  save(meta: ArtifactMeta, spec: StoredSpec, body: Buffer): Promise<void>;
+  meta(id: string): Promise<ArtifactMeta | null>;
+  spec(id: string): Promise<StoredSpec | null>;
+  body(id: string, meta: ArtifactMeta): Promise<Buffer | null>;
+  list(): Promise<ArtifactMeta[]>;
+}
+
+function fileDir(id: string): string | null {
+  const root = paths.outputDir;
+  const dir = resolve(root, id);
+  return validId(id) && dir.startsWith(root + sep) && existsSync(resolve(dir, 'meta.json')) ? dir : null;
+}
+
+const fileBackend: Backend = {
+  async save(meta, spec, body) {
+    const dir = resolve(paths.outputDir, meta.id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(resolve(dir, meta.file), body);
+    writeFileSync(resolve(dir, 'spec.json'), JSON.stringify(spec, null, 2));
+    writeFileSync(resolve(dir, 'meta.json'), JSON.stringify(meta, null, 2));
+  },
+  async meta(id) {
+    const dir = fileDir(id);
+    return dir ? (JSON.parse(readFileSync(resolve(dir, 'meta.json'), 'utf8')) as ArtifactMeta) : null;
+  },
+  async spec(id) {
+    const dir = fileDir(id);
+    return dir ? (JSON.parse(readFileSync(resolve(dir, 'spec.json'), 'utf8')) as StoredSpec) : null;
+  },
+  async body(id, meta) {
+    const dir = fileDir(id);
+    if (!dir) return null;
+    const file = resolve(dir, meta.file);
+    return file.startsWith(dir + sep) && existsSync(file) ? readFileSync(file) : null;
+  },
+  async list() {
+    const root = paths.outputDir;
+    if (!existsSync(root)) return [];
+    const metas = await Promise.all(readdirSync(root).map((id) => fileBackend.meta(id)));
+    return metas.filter((m): m is ArtifactMeta => m !== null);
+  },
+};
+
+const pgBackend: Backend = {
+  async save(meta, spec, body) {
+    await query(
+      `INSERT INTO fabinsight_artifacts (id, meta, spec, body, refreshed_at) VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (id) DO UPDATE SET meta = EXCLUDED.meta, spec = EXCLUDED.spec, body = EXCLUDED.body, refreshed_at = EXCLUDED.refreshed_at`,
+      [meta.id, JSON.stringify(meta), JSON.stringify(spec), body, meta.refreshedAt],
+    );
+  },
+  async meta(id) {
+    const r = await query<{ meta: string }>('SELECT meta FROM fabinsight_artifacts WHERE id = $1', [id]);
+    return r.rows[0] ? (JSON.parse(r.rows[0].meta) as ArtifactMeta) : null;
+  },
+  async spec(id) {
+    const r = await query<{ spec: string }>('SELECT spec FROM fabinsight_artifacts WHERE id = $1', [id]);
+    return r.rows[0] ? (JSON.parse(r.rows[0].spec) as StoredSpec) : null;
+  },
+  async body(id) {
+    const r = await query<{ body: Buffer }>('SELECT body FROM fabinsight_artifacts WHERE id = $1', [id]);
+    return r.rows[0]?.body ?? null;
+  },
+  async list() {
+    const r = await query<{ meta: string }>('SELECT meta FROM fabinsight_artifacts ORDER BY refreshed_at DESC LIMIT 200');
+    return r.rows.map((x) => JSON.parse(x.meta) as ArtifactMeta);
+  },
+};
+
+const backend = (): Backend => (databaseUrl() ? pgBackend : fileBackend);

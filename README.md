@@ -72,8 +72,35 @@ Other scripts:
 |---|---|
 | `npm run seed` | Rebuild `data/fab.db`, re-anchored to the current hour |
 | `npm run mcp` / `npm run agent` | Start one process on its own |
-| `npm run smoke` | End-to-end check **without** the model: MCP tools, read-only guard, and a dashboard, deck and workbook built from MCP-bound specs |
-| `npm run typecheck` | TypeScript check (the code runs directly on Node's type stripping, with no build step) |
+| `npm run smoke` | End-to-end check **without** the model: MCP tools, the built-in tools giving identical answers, read-only guard, and a dashboard, deck and workbook built from MCP-bound specs. With `APP_DATABASE_URL` set, the files are stored in that Postgres |
+| `npm run typecheck` | TypeScript check (the code runs directly on Node's type stripping; locally there is no build step) |
+| `npm run build` | The Vercel build (see below). Writes only `.vercel/output` |
+
+## Deploy on Vercel
+
+Vercel runs the app as one function rather than two servers, so the deployment differs from
+`npm run dev` in three ways, and the app works the same:
+
+| Locally | On Vercel |
+|---|---|
+| Fab tools through the MCP server (:3333) | The same tools, SQL and results, run inside the function on the same read-only SQLite database (`FAB_SOURCE=builtin`). The database is seeded at each build, so "now" is the deploy time |
+| Chats in `data/conversations/`, files in `output/` | In Postgres when one is connected (`DATABASE_URL`); otherwise in the function's temporary disk, lost when it stops |
+| Stop and "still answering" live in memory | In Postgres too, because Stop may reach a different machine from the one answering |
+
+Steps:
+
+1. In Vercel: **Add New → Project → Import** the GitHub repo `fabinsight-poc` (let Vercel's GitHub app see it, since it is private). Framework preset **Other**; leave the build command and output directory at their defaults. `npm run build` writes Vercel's final output itself.
+2. **Settings → Environment Variables:**
+   - `ANTHROPIC_API_KEY`: required. The LiteLLM gateway doesn't run on Vercel, so calls go straight to Anthropic. To keep using a gateway hosted elsewhere, set `LLM_GATEWAY_URL` and `LLM_GATEWAY_KEY` instead.
+   - `APP_PASSWORD`: strongly recommended. Every page then asks for it once (any user name). Without it, anyone with the link can chat and spend the API key.
+   - Optional: the `POC_*` model and budget settings from `.env.example`. Set `FUNCTION_MAX_DURATION=800` on a Pro plan to let one answer run up to 800 s (Hobby allows 300).
+3. **Storage → Create → Neon (Postgres) → connect it to the project.** This adds `DATABASE_URL`. The app creates its two tables (`fabinsight_conversations`, `fabinsight_artifacts`) on first use.
+4. **Deploy** (or redeploy after steps 2–3), then open the URL. `/api/status` shows `"storage": "postgres"` and the 12 tools.
+
+To check a build locally: `npm run build`, then look in `.vercel/output` (the function in
+`functions/api.func/`, the static files in `static/`, the routes in `config.json`). To run the app
+locally the way Vercel does, with Postgres:
+`$env:FAB_SOURCE="builtin"; $env:APP_DATABASE_URL="postgres://…"; npm run agent`.
 
 ## Things to ask
 
@@ -184,16 +211,19 @@ rewrite the curated SQL for the Opcenter schema.
 | Path | What lives there |
 |---|---|
 | `src/db/` | Schema with column descriptions, and the deterministic synthetic-data seed |
-| `src/mcp/` | MCP server, curated tools and the read-only SQL guard |
-| `src/agent/` | Web app, agent loop, MCP client, LLM client (same gateway switch as FO's `llm-gateway.ts`), system prompt, conversation store |
+| `src/mcp/` | MCP server, the tool catalogue both modes share (`catalog.ts`), curated tools and the read-only SQL guard |
+| `src/agent/` | Request handler (`app.ts`), local server, agent loop, fab tool sources (MCP client or built-in, `fab-source.ts`), LLM client (same gateway switch as FO's `llm-gateway.ts`), system prompt, conversation store |
+| `src/db/pg.ts` | Postgres for chats, files and Stop when deployed; creates its tables on first use |
+| `src/vercel/entry.ts`, `scripts/build-vercel.ts` | The Vercel function and the build that bundles it with the database and static files |
 | `data/conversations/` | One JSON file per chat: what the model sees (`messages`, thinking blocks kept) and what the page drew (`turns`). A reload, a click away to a dashboard, or a server restart brings the chat back; the chat id is in the URL (`?c=…`) |
-| `src/artifacts/` | Spec schemas and MCP data resolver; renderers for the dashboard (Chart.js, inlined), PPTX (pptxgenjs, native charts) and XLSX (exceljs); artifact store and refresh |
+| `src/artifacts/` | Spec schemas and data resolver; renderers for the dashboard (Chart.js, inlined), PPTX (pptxgenjs, native charts) and XLSX (exceljs); artifact store (files or Postgres) and refresh |
 | `public/` | Chat page |
 | `output/<id>/` | Each artifact: the file, `spec.json` (to rebuild it) and `meta.json` (the MCP calls it used) |
 
 ## Not in this POC (yet)
 
-No login or roles (every chat is visible to anyone who can reach the app), one MCP server, no
+No login or roles (every chat is visible to anyone who can reach the app; on Vercel,
+`APP_PASSWORD` keeps out people without the password), one MCP server, no
 scheduled refresh, alerts or approval flow, and no KPI verification step like FabInsight's
 compiler. Bound queries make most of that unnecessary for numbers, but insights text is still
 written by the model.
