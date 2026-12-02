@@ -92,7 +92,7 @@ Steps:
 1. In Vercel: **Add New → Project → Import** the GitHub repo `fabinsight-poc` (let Vercel's GitHub app see it, since it is private). Framework preset **Other**; leave the build command and output directory at their defaults. `npm run build` writes Vercel's final output itself.
 2. **Settings → Environment Variables:**
    - `ANTHROPIC_API_KEY`: required. The LiteLLM gateway doesn't run on Vercel, so calls go straight to Anthropic. To keep using a gateway hosted elsewhere, set `LLM_GATEWAY_URL` and `LLM_GATEWAY_KEY` instead.
-   - `APP_PASSWORD`: required. Every page then asks for it once (any user name). Until it is set, the deployment answers only "locked", so a fresh deployment is never open to anyone with the link (`APP_PUBLIC=1` opens it without a password).
+   - `APP_PASSWORD`: required. The team password: people enter it on the sign-in page (`/login`) and stay signed in on that browser for 7 days (an HttpOnly cookie; Sign out is at the foot of the sidebar). Changing it signs everyone out. Until it is set, the deployment answers only "locked", so a fresh deployment is never open to anyone with the link (`APP_PUBLIC=1` opens it without a password). Scripts can still send it with HTTP Basic auth (any user name).
    - Optional: the `POC_*` model and budget settings from `.env.example`. Set `FUNCTION_MAX_DURATION=800` on a Pro plan to let one answer run up to 800 s (Hobby allows 300).
 3. **Storage → Create → Neon (Postgres) → connect it to the project.** This adds `DATABASE_URL`. The app creates its two tables (`fabinsight_conversations`, `fabinsight_artifacts`) on first use.
 4. **Deploy** (or redeploy after steps 2–3), then open the URL. `/api/status` shows `"storage": "postgres"` and the 12 tools.
@@ -223,7 +223,7 @@ rewrite the curated SQL for the Opcenter schema.
 ## Not in this POC (yet)
 
 No login or roles (every chat is visible to anyone who can reach the app; on Vercel,
-`APP_PASSWORD` keeps out people without the password), one MCP server, no
+the sign-in page with the team password `APP_PASSWORD` keeps out people without it; there are no per-person accounts), one MCP server, no
 scheduled refresh, alerts or approval flow, and no KPI verification step like FabInsight's
 compiler. Bound queries make most of that unnecessary for numbers, but insights text is still
 written by the model.

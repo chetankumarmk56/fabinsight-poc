@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in to FabInsight</title>
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="signin">
+    <div class="brand">
+      <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-name">FabInsight</div>
+        <div class="brand-sub">Insights agent for FAB-7</div>
+      </div>
+    </div>
+
+    <section class="signin-hero">
+      <div>
+        <h1>Sign in to ask the fab.</h1>
+        <p class="lede">FabInsight answers questions from FAB-7's MES, and builds dashboards, decks and Excel exports from the same live data.</p>
+
+        <form id="signin-form" class="signin-form" novalidate>
+          <!-- Lets password managers file the password under this app. -->
+          <input type="text" name="username" autocomplete="username" value="FabInsight team" hidden>
+          <label for="password" class="signin-label">Team password</label>
+          <div class="signin-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" required autofocus aria-describedby="signin-error signin-help">
+            <button type="button" id="show-password" class="signin-show" aria-controls="password" aria-pressed="false">Show</button>
+          </div>
+          <p id="signin-error" class="signin-error" role="alert" hidden></p>
+          <button type="submit" id="signin-submit" class="send signin-submit">Sign in</button>
+          <p id="signin-help" class="signin-help">No password? Ask the person who shared this link. You stay signed in on this browser for 7 days.</p>
+        </form>
+      </div>
+      <div class="hero-wafer signin-wafer" id="signin-wafer" aria-hidden="true"></div>
+    </section>
+  </main>
+  <script type="module" src="/login.js"></script>
+</body>
+</html>

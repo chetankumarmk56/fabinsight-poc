@@ -5,7 +5,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
-import { timingSafeEqual } from 'node:crypto';
+import { authEnabled, gate, login, logout, safeNext, signedIn } from './auth.ts';
 import { createLlm, modelName, type LlmConfig } from './llm.ts';
 import { runTurn, type AgentEvent, type ModelMode, type TurnRecord } from './agent.ts';
 import { createFabSource, type FabSource } from './fab-source.ts';
@@ -22,10 +22,13 @@ export function appContext() {
   return ctx;
 }
 
-// Locally the server sends these itself; on Vercel the CDN sends all but "/".
+// Locally the server sends these itself; on Vercel the CDN sends all but "/"
+// (the sign-in page, /login, is always sent by the function: see handleRequest).
 const STATIC: Record<string, { file: string; type: string }> = {
   '/': { file: 'public/index.html', type: 'text/html; charset=utf-8' },
   '/app.js': { file: 'public/app.js', type: 'text/javascript; charset=utf-8' },
+  '/wafer.js': { file: 'public/wafer.js', type: 'text/javascript; charset=utf-8' },
+  '/login.js': { file: 'public/login.js', type: 'text/javascript; charset=utf-8' },
   '/styles.css': { file: 'public/styles.css', type: 'text/css; charset=utf-8' },
   '/vendor/marked.js': { file: 'node_modules/marked/lib/marked.esm.js', type: 'text/javascript; charset=utf-8' },
   '/vendor/purify.js': { file: 'node_modules/dompurify/dist/purify.es.mjs', type: 'text/javascript; charset=utf-8' },
@@ -55,32 +58,6 @@ function sendBody(res: ServerResponse, body: Buffer, type: string, extraHeaders:
   res.end(body);
 }
 
-/**
- * With APP_PASSWORD set (e.g. on Vercel), every page and API asks for it once
- * (HTTP Basic: any user name, that password); the browser then sends it itself.
- * Without it, nothing is asked locally, but a Vercel deployment stays locked, so
- * a fresh deployment is never open to anyone with the link (APP_PUBLIC=1 opens it).
- */
-function authorised(req: IncomingMessage, res: ServerResponse): boolean {
-  const password = process.env.APP_PASSWORD;
-  if (!password) {
-    if (!process.env.VERCEL || process.env.APP_PUBLIC === '1') return true;
-    res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
-    res.end(
-      'FabInsight is deployed but locked. In the Vercel project, set APP_PASSWORD (and ANTHROPIC_API_KEY) under Settings → Environment Variables, then redeploy.\n' +
-        'To open it to anyone with the link instead, set APP_PUBLIC=1.',
-    );
-    return false;
-  }
-  const header = req.headers.authorization ?? '';
-  const given = header.startsWith('Basic ') ? Buffer.from(header.slice(6), 'base64').toString('utf8').split(':').slice(1).join(':') : '';
-  const a = Buffer.from(given);
-  const b = Buffer.from(password);
-  if (a.length === b.length && timingSafeEqual(a, b)) return true;
-  res.writeHead(401, { 'www-authenticate': 'Basic realm="FabInsight", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
-  res.end('Enter the FabInsight password (any user name).');
-  return false;
-}
 
 async function handleChat(req: IncomingMessage, res: ServerResponse) {
   const { llm, fab } = appContext();
@@ -158,9 +135,22 @@ function requestUrl(req: IncomingMessage): URL {
 
 export async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
-    if (!authorised(req, res)) return;
     const url = requestUrl(req);
     const path = url.pathname;
+    if (!gate(req, res, url)) return;
+
+    // The sign-in page: straight on to where the link pointed when there is
+    // nothing to sign in to, or the visitor already is.
+    if (req.method === 'GET' && path === '/login') {
+      if (!authEnabled() || signedIn(req)) {
+        res.writeHead(302, { location: safeNext(url.searchParams.get('next')), 'cache-control': 'no-store' });
+        res.end();
+        return;
+      }
+      return sendBody(res, readFileSync(resolve(paths.root, 'public/login.html')), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'POST' && path === '/api/login') return await login(req, res, await readJson(req));
+    if (req.method === 'POST' && path === '/api/logout') return logout(req, res);
 
     if (req.method === 'GET' && STATIC[path]) {
       const s = STATIC[path];
@@ -177,6 +167,7 @@ export async function handleRequest(req: IncomingMessage, res: ServerResponse): 
         autoSelect: llm.autoSelect,
         tiers: Object.values(llm.tiers).map((t) => ({ tier: t.tier, label: t.label, model: t.model, name: modelName(t.model), effort: t.effort })),
         storage: storageKind(),
+        auth: authEnabled(),
         mcp: {
           url: fab.url, kind: fab.kind, status: fab.status, error: fab.error, serverName: fab.serverName,
           tools: fab.tools.map((t) => ({ name: t.name, title: t.title ?? t.name, description: t.description ?? '' })),

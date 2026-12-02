@@ -61,6 +61,7 @@ await build({
 //    Chart.js, which every dashboard file embeds (read at run time, not bundled).
 const { lots, asOf } = seed(resolve(FUNC, 'data/fab.db'));
 copy('public/index.html', resolve(FUNC, 'public/index.html'));
+copy('public/login.html', resolve(FUNC, 'public/login.html'));
 copy('node_modules/chart.js/dist/chart.umd.min.js', resolve(FUNC, 'vendor/chart.umd.min.js'));
 writeFileSync(
   resolve(FUNC, '.vc-config.json'),
@@ -78,9 +79,11 @@ writeFileSync(
   ),
 );
 
-// 3. Static files for the CDN. The page itself (/) is sent by the function.
+// 3. Static files for the CDN. The pages (/ and /login) are sent by the function.
 copy('public/app.js', resolve(STATIC, 'app.js'));
 copy('public/styles.css', resolve(STATIC, 'styles.css'));
+copy('public/wafer.js', resolve(STATIC, 'wafer.js'));
+copy('public/login.js', resolve(STATIC, 'login.js'));
 copy('node_modules/marked/lib/marked.esm.js', resolve(STATIC, 'vendor/marked.js'));
 copy('node_modules/dompurify/dist/purify.es.mjs', resolve(STATIC, 'vendor/purify.js'));
 copy('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2', resolve(STATIC, 'fonts/archivo.woff2'));

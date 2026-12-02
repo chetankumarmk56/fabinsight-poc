@@ -3,7 +3,7 @@
 //
 //   index.mjs               this file, bundled
 //   data/fab.db             the fab database, opened read-only
-//   public/index.html       the page (sent by the function so APP_PASSWORD covers it)
+//   public/*.html           the app and sign-in pages (sent by the function, so sign-in covers them)
 //   vendor/chart.umd.min.js Chart.js, embedded in every dashboard file
 //
 // The fab tools run in this process ("builtin"): Vercel can't run the MCP server.
