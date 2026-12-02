@@ -237,11 +237,9 @@ function assistantView(live) {
   messages.append(row);
   const status = el('div', 'status-line', 'Reading the question…');
   body.append(status);
-  const steps = new Map();
   let textEl = null;
   let raw = '';
   let pending = false;
-  let stepsEl = null;
 
   const place = (node) => { body.insertBefore(node, status); };
   const flush = () => {
@@ -325,37 +323,23 @@ function assistantView(live) {
         textEl = el('div', 'md');
         raw = '';
         place(textEl);
-        stepsEl = null;
       }
       raw += delta;
       status.textContent = 'Writing the answer…';
       if (now) flush();
       else if (!pending) { pending = true; requestAnimationFrame(flush); }
     },
-    status(text) { status.textContent = text; },
-    toolStart(ev, replay) {
+    // Tool calls are not drawn: the status line says in plain words what is
+    // happening, and the calls stay recorded with the chat on the server.
+    status(text) { status.textContent = /^Querying /.test(text) ? 'Looking up the fab data…' : text; },
+    toolStart(ev) {
       if (textEl) flush();
-      textEl = null;
-      if (!stepsEl) { stepsEl = el('div', 'steps'); place(stepsEl); }
-      const d = el('details', `step running${replay ? '' : ' arrive'}`);
-      const s = el('summary');
-      const args = ev.kind === 'mcp' ? JSON.stringify(ev.input ?? {}) : 'building the file from bound MCP queries';
-      s.append(el('span', 'step-die'), el('span', 'step-name', ev.name), el('span', 'step-args', args === '{}' ? '' : args), el('span', 'step-meta', 'running'));
-      d.append(s, el('pre', '', JSON.stringify(ev.input ?? {}, null, 2)));
-      stepsEl.append(d);
-      steps.set(ev.id, d);
-      toBottom();
+      textEl = null; // text after the lookup starts a new paragraph
+      status.textContent = ev.kind === 'artifact' ? 'Building the file…' : 'Looking up the fab data…';
     },
-    toolEnd(ev) {
-      const d = steps.get(ev.id);
-      if (!d) return;
-      d.className = `step ${ev.ok ? 'ok' : 'fail'}`;
-      d.querySelector('.step-meta').textContent = `${ev.summary}, ${num(ev.ms)} ms`;
-      if (!ev.ok) d.querySelector('pre').textContent += `\n\n${ev.summary}`;
-    },
+    toolEnd() {},
     artifact(a, replay) {
       textEl = null;
-      stepsEl = null;
       const kind = KIND[a.kind];
       const card = el('div', 'artifact');
       const head = el('div', 'artifact-head');
