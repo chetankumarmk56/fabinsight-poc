@@ -43,10 +43,16 @@
         <ul id="artifact-list" class="list"><li class="empty">None yet</li></ul>
       </section>
 
-      <button id="sign-out" class="sign-out" type="button" hidden>Sign out</button>
+      <button class="sign-out" type="button" hidden>Sign out</button>
     </aside>
 
     <main class="main">
+      <!-- Phones only: the sidebar is hidden there, so the brand and Sign out live in this bar. -->
+      <header class="mobile-bar">
+        <span class="brand-mark" id="brand-mark-mobile" aria-hidden="true"></span>
+        <span class="brand-name">FabInsight</span>
+        <button class="sign-out" type="button" hidden>Sign out</button>
+      </header>
       <div id="scroller" class="scroller">
         <div id="messages" class="messages" aria-live="polite"></div>
       </div>

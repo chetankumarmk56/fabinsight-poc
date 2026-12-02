@@ -103,7 +103,7 @@ async function loadStatus() {
   const box = $('#mcp-status');
   try {
     const s = await (await fetch('/api/status')).json();
-    $('#sign-out').hidden = !s.auth;
+    for (const b of document.querySelectorAll('.sign-out')) b.hidden = !s.auth; // sidebar and phone bar
     const ok = s.mcp.status === 'connected';
     box.className = `conn ${ok ? 'ok' : 'err'}`;
     box.innerHTML = '';
@@ -124,8 +124,9 @@ async function loadStatus() {
     const tiers = s.tiers ?? [];
     for (const t of tiers) {
       const opt = modeSelect.querySelector(`option[value="${t.tier}"]`);
-      if (opt) opt.textContent = `${t.label} (${t.name})`;
+      if (opt) Object.assign(opt.dataset, { full: `${t.label} (${t.name})`, short: t.label });
     }
+    labelModes();
     info.append(
       el('span', '', s.autoSelect ? 'Chosen per question' : `${modelName(s.model)}, ${s.effort} effort`),
       el('span', 'sub', s.autoSelect ? tiers.map((t) => `${t.label}: ${t.name}`).join(', ') : ''),
@@ -571,14 +572,25 @@ const narrow = window.matchMedia('(max-width: 860px)');
 const setPlaceholder = () => {
   input.placeholder = narrow.matches ? 'Ask about the fab' : 'Ask about WIP, holds, tools or yield, or ask for a dashboard, deck or export';
 };
-narrow.addEventListener('change', setPlaceholder);
+// The model menu names the model on wide screens ("Balanced (Sonnet 5.5)"); on a
+// phone only the tier, or the menu crowds out the message box.
+const labelModes = () => {
+  for (const o of modeSelect.options) o.textContent = (narrow.matches ? o.dataset.short : o.dataset.full) ?? o.textContent;
+};
+narrow.addEventListener('change', () => {
+  setPlaceholder();
+  labelModes();
+});
 setPlaceholder();
 autosize();
 $('#brand-mark').append(wafer({ cells: 7 }));
-$('#sign-out').addEventListener('click', async () => {
-  await fetch('/api/logout', { method: 'POST' }).catch(() => undefined);
-  location.href = '/login';
-});
+$('#brand-mark-mobile').append(wafer({ cells: 7 }));
+for (const b of document.querySelectorAll('.sign-out')) {
+  b.addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' }).catch(() => undefined);
+    location.href = '/login';
+  });
+}
 loadStatus();
 loadArtifacts();
 loadChats();
