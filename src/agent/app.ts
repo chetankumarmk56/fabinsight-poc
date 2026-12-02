@@ -64,7 +64,7 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
   const body = await readJson(req);
   const conversationId = String(body.conversationId ?? '');
   const message = String(body.message ?? '').trim();
-  const mode = (['auto', 'lookup', 'standard', 'deep'].includes(String(body.mode)) ? String(body.mode) : 'auto') as ModelMode;
+  const mode = (['auto', 'lookup', 'standard', 'deep', 'fable'].includes(String(body.mode)) ? String(body.mode) : 'auto') as ModelMode;
   // A budget set by "Retry with $X" (USD); otherwise the answer's budget is planned from the question.
   const budgetIn = Number(body.budget);
   const budgetOverride = Number.isFinite(budgetIn) && budgetIn > 0 ? Math.min(budgetIn, 25) : undefined;

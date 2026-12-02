@@ -31,7 +31,7 @@ const KIND = {
 };
 const STORE_KEY = 'fabinsight-poc.conversation';
 const MODE_KEY = 'fabinsight-poc.mode';
-const TIER_LEVEL = { lookup: 1, standard: 2, deep: 3, default: 3 };
+const TIER_LEVEL = { lookup: 1, standard: 2, deep: 3, fable: 3, default: 3 };
 /** "claude-sonnet-5-5" -> "Sonnet 5.5" */
 const modelName = (id) => {
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?$/.exec(id);
@@ -124,12 +124,13 @@ async function loadStatus() {
     const tiers = s.tiers ?? [];
     for (const t of tiers) {
       const opt = modeSelect.querySelector(`option[value="${t.tier}"]`);
-      if (opt) Object.assign(opt.dataset, { full: `${t.label} (${t.name})`, short: t.label });
+      if (opt) Object.assign(opt.dataset, { full: t.tier === 'fable' ? t.name : `${t.label} (${t.name})`, short: t.label });
     }
     labelModes();
     info.append(
       el('span', '', s.autoSelect ? 'Chosen per question' : `${modelName(s.model)}, ${s.effort} effort`),
-      el('span', 'sub', s.autoSelect ? tiers.map((t) => `${t.label}: ${t.name}`).join(', ') : ''),
+      el('span', 'sub', s.autoSelect ? tiers.filter((t) => t.tier !== 'fable').map((t) => `${t.label}: ${t.name}`).join(', ') : ''),
+      el('span', 'sub', tiers.some((t) => t.tier === 'fable') ? `${tiers.find((t) => t.tier === 'fable').name} when you pick it` : ''),
       el('span', 'sub', s.via.replace('http://', '')),
     );
   } catch {

@@ -126,11 +126,12 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
 | Fast (`lookup`) | Haiku 5.5, medium | One fact or a short list: "how many lots are on hold", "which tools are down" |
 | Balanced (`standard`) | Sonnet 5.5, medium | Comparisons, a few tools combined, the bottleneck, an Excel export |
 | Deep (`deep`) | Opus 5.5, high | Why / root cause, custom SQL, dashboards, decks, anything unclear |
+| Fable (`fable`) | Fable 5.2, high | Only when you pick it: Auto never does. Anthropic's most capable model, at about twice Opus 5.5's price |
 
-- The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section).
+- The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section). Fable is the exception: picking it sets the budget from what the question costs on Fable, because against a budget sized for Fast, Balanced or Deep it would nearly always be blocked.
 - If the choosing call fails or takes longer than 8 seconds, the default model answers (`POC_MODEL` / `POC_EFFORT`).
-- In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep`, and the choosing call carries `purpose:model-select`. Spend per tier is visible there.
-- Settings: `POC_AUTO_MODEL=off` disables automatic choice. `POC_MODEL_LOOKUP|STANDARD|DEEP` and `POC_EFFORT_LOOKUP|STANDARD|DEEP` change a tier. `POC_SELECTOR_MODEL` changes the model that chooses.
+- In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, and the choosing call carries `purpose:model-select`. Spend per tier is visible there.
+- Settings: `POC_AUTO_MODEL=off` disables automatic choice. `POC_MODEL_LOOKUP|STANDARD|DEEP|FABLE` and `POC_EFFORT_LOOKUP|STANDARD|DEEP|FABLE` change a tier. `POC_SELECTOR_MODEL` changes the model that chooses.
 
 ## Budget per question
 

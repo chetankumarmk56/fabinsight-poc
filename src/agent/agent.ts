@@ -5,7 +5,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
-import { supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
+import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion } from './model-select.ts';
 import {
   budgetFromCost, callCost, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
@@ -161,6 +161,8 @@ interface AnswerPlan {
   budget: number; budgetSet: boolean; warm: boolean;
   /** The tier the prompt calls for, what the work costs there, and what it would cost on the chosen model. */
   sized: ModelChoice & { tier: Tier }; sizedCost: number; expected: number; fits: boolean;
+  /** The model the budget was priced on: the prompt's tier, or Fable when the person picked it. */
+  budgetOn: ModelChoice & { tier: Tier };
 }
 
 /**
@@ -168,7 +170,10 @@ interface AnswerPlan {
  * the five scores and the scenario give the work (model calls, tokens), the chat's
  * real size adds context, and the budget is what that work costs on the tier the
  * prompt calls for, times the safety margin. The model picked in the menu never
- * changes the budget; it is then checked against it (`fits`).
+ * changes the budget; it is then checked against it (`fits`). The one exception
+ * is Fable: it costs about twice Opus, so against a budget sized for the prompt's
+ * tier it would nearly always be blocked. Picking it is choosing to pay for it,
+ * so its budget is priced on Fable itself.
  */
 async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, mode: ModelMode, budgetOverride?: number): Promise<AnswerPlan> {
   // The question being answered is already the last turn; the ones before it help score follow-ups.
@@ -193,11 +198,13 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const sizedCost = costOn(sized.model, sized.effort, work, isWarm(sized.model));
   const expected = costOn(choice.model, choice.effort, work, isWarm(choice.model));
   const budgetSet = budgetOverride !== undefined;
+  const pickedFable = mode === 'fable';
   // If scoring failed, size the budget for the chosen model: our own failure must never block a question.
-  const budget = budgetSet ? budgetOverride : a.failed ? budgetFromCost(expected) : budgetFromCost(sizedCost);
+  const budget = budgetSet ? budgetOverride : a.failed || pickedFable ? budgetFromCost(expected) : budgetFromCost(sizedCost);
   return {
     choice, reason, auto, ms: a.ms, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
     warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
+    budgetOn: pickedFable ? (choice as ModelChoice & { tier: Tier }) : sized,
   };
 }
 
@@ -226,7 +233,7 @@ export async function* runTurn(
     type: 'model', tier: choice.tier, label: choice.label, model: choice.model, effort: choice.effort, reason: plan.reason, auto: plan.auto, ms: plan.ms,
     dims: plan.dims, score: plan.score, scenario: plan.scenario, scenarioLabel, budget, budgetSet: plan.budgetSet,
     contextTokens: plan.work.contextTokens, expected: plan.expected,
-    sizedFor: { tier: plan.sized.tier, label: plan.sized.label, model: plan.sized.model },
+    sizedFor: { tier: plan.budgetOn.tier, label: plan.budgetOn.label, model: plan.budgetOn.model },
   };
 
   // The chosen model would cost more than this prompt is worth: send nothing, say why, offer what fits.
@@ -262,7 +269,7 @@ export async function* runTurn(
     if (spent + next > budget) {
       yield {
         type: 'budget_exceeded', budget, spent, next, steps: step, tier: choice.tier, label: choice.label, model: choice.model,
-        retryBudget: retryBudget(budget, spent, next), suggestDeep: choice.tier !== 'deep',
+        retryBudget: retryBudget(budget, spent, next), suggestDeep: choice.tier !== 'deep' && choice.tier !== 'fable',
       };
       ended = true;
       break;
@@ -310,6 +317,24 @@ export async function* runTurn(
           type: 'error',
           message: `The model call was not authorised (${llm.via}: "${reason}"). Check LLM_GATEWAY_KEY, or ANTHROPIC_API_KEY, in .env (or the file POC_ENV_FILE points at), then restart. ` +
             'Through the gateway, "invalid x-api-key" means the Anthropic key configured in LiteLLM was rejected.',
+        };
+        ended = true;
+        break;
+      }
+      // A rate limit set in the Anthropic Console for the workspace the key belongs to.
+      // At 0 the model can't be used at all, which no wait fixes: say where to change it.
+      const ws = err instanceof Anthropic.APIError && err.status === 429
+        ? /rate limit you configured in workspace (.+?) of ([\d,]+) (input|output) tokens per minute/i.exec(err.message)
+        : null;
+      if (ws) {
+        const name = modelName(choice.model);
+        yield {
+          type: 'error',
+          message: ws[2] === '0'
+            ? `Anthropic turned this away: the API key's workspace ("${ws[1]}") allows ${name} 0 ${ws[3]} tokens per minute, so ${name} can't be used yet. ` +
+              'Someone with admin access can raise that limit in the Anthropic Console (Settings, then Limits). Until then, pick another model.'
+            : `Anthropic turned this away: it would go over the ${ws[2]} ${ws[3]} tokens per minute that the key's workspace ("${ws[1]}") allows ${name}. ` +
+              'Wait a minute and try again, or pick another model.',
         };
         ended = true;
         break;

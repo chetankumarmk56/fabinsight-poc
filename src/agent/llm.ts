@@ -4,12 +4,13 @@
 // Anthropic API with ANTHROPIC_API_KEY.
 //
 // Models are chosen per question (src/agent/model-select.ts): three tiers, each
-// a model + effort. Every tier can be overridden with an env var.
+// a model + effort. A fourth, Fable, is never picked automatically: it is there for
+// whoever chooses it in the menu. Every tier can be overridden with an env var.
 
 import Anthropic from '@anthropic-ai/sdk';
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
-export type Tier = 'lookup' | 'standard' | 'deep';
+export type Tier = 'lookup' | 'standard' | 'deep' | 'fable';
 
 export interface ModelChoice { tier: Tier | 'default'; model: string; effort: Effort; label: string }
 
@@ -35,6 +36,9 @@ export function createLlm(): LlmConfig {
     lookup: { tier: 'lookup', model: env('POC_MODEL_LOOKUP', 'claude-haiku-5-5'), effort: env('POC_EFFORT_LOOKUP', 'medium') as Effort, label: 'Fast' },
     standard: { tier: 'standard', model: env('POC_MODEL_STANDARD', 'claude-sonnet-5-5'), effort: env('POC_EFFORT_STANDARD', 'medium') as Effort, label: 'Balanced' },
     deep: { tier: 'deep', model: env('POC_MODEL_DEEP', 'claude-opus-5-5'), effort: env('POC_EFFORT_DEEP', 'high') as Effort, label: 'Deep' },
+    // Anthropic's most capable widely released model, at about twice Opus 5.5's price.
+    // Thinking is always on; high effort is the recommended starting point.
+    fable: { tier: 'fable', model: env('POC_MODEL_FABLE', 'claude-fable-5-2'), effort: env('POC_EFFORT_FABLE', 'high') as Effort, label: 'Fable' },
   };
   const common = {
     model, effort, tiers,
