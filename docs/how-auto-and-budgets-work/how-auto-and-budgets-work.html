@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How FabInsight picks a model and sets a budget</title>
+<link rel="stylesheet" href="claude-style.css">
+<style>
+  @page {
+    @bottom-left {
+      content: "How FabInsight picks a model and sets a budget";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #8A8984;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="cover-top"><span class="tag">Technical explainer</span><span>2 December 2026</span></div>
+
+  <div class="cover-art">
+    <svg viewBox="0 0 360 360" aria-hidden="true">
+      <g transform="rotate(-9 180 186)"><rect x="76" y="40" width="208" height="284" rx="18" fill="#EEF1E8" stroke="#D6DDC9" stroke-width="1.2"/></g>
+      <g transform="rotate(6 180 186)"><rect x="76" y="40" width="208" height="284" rx="18" fill="#EAF1F8" stroke="#CFDDEC" stroke-width="1.2"/></g>
+      <path d="M94 34 H236 L284 82 V312 Q284 328 268 328 H94 Q78 328 78 312 V50 Q78 34 94 34 Z" fill="#FFFFFF" stroke="#E3E0D5" stroke-width="1.3"/>
+      <path d="M236 34 V70 Q236 82 248 82 H284 Z" fill="#D97757"/>
+      <rect x="100" y="60" width="108" height="12" rx="6" fill="#141413"/>
+      <rect x="100" y="84" width="70" height="7" rx="3.5" fill="#B0AEA5"/>
+      <rect x="100" y="108" width="162" height="7" rx="3.5" fill="#E8E6DC"/>
+      <rect x="100" y="122" width="150" height="7" rx="3.5" fill="#E8E6DC"/>
+      <rect x="100" y="136" width="118" height="7" rx="3.5" fill="#E8E6DC"/>
+      <rect x="100" y="158" width="162" height="46" rx="10" fill="#FBEEE8" stroke="#F0D3C6"/>
+      <rect x="114" y="173" width="98" height="6" rx="3" fill="#E9BBA8"/>
+      <rect x="114" y="186" width="124" height="6" rx="3" fill="#F0D3C6"/>
+      <rect x="102" y="272" width="16" height="28" rx="4" fill="#CFDDEC"/>
+      <rect x="126" y="256" width="16" height="44" rx="4" fill="#CFDDEC"/>
+      <rect x="150" y="264" width="16" height="36" rx="4" fill="#CFDDEC"/>
+      <rect x="174" y="236" width="16" height="64" rx="4" fill="#D97757"/>
+      <rect x="198" y="250" width="16" height="50" rx="4" fill="#CFDDEC"/>
+      <circle cx="246" cy="262" r="20" fill="none" stroke="#D6DDC9" stroke-width="8"/>
+      <path d="M246 242 A20 20 0 0 1 265 268" fill="none" stroke="#788C5D" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="cover-title">
+    <div class="cover-rule"></div>
+    <div class="cover-h1">How FabInsight picks a model and sets a budget</div>
+    <p class="subtitle">A complete walk-through of automatic model selection and per-question budgets in the FabInsight POC: what happens to every question, why, and the code that does it.</p>
+  </div>
+
+  <div class="cover-foot">
+    <span>Prepared with Claude</span>
+    <span>Code: fabinsight-poc, commit 937e91d</span>
+  </div>
+</section>
+
+<!-- ============================ OVERVIEW ============================ -->
+<section class="chapter">
+  <header class="chapter-head">
+    <div class="chapter-num">Overview</div>
+    <h2>The short answer</h2>
+  </header>
+
+  <div class="callout clay">
+    <span class="label">In five points</span>
+    <ul class="points">
+      <li><strong>Every question is scored first.</strong> Haiku 5.5 rates it from 1 to 5 on reasoning, data lookups, output size and how much it leans on earlier questions. The app measures its length itself.</li>
+      <li><strong>The score picks the model.</strong> Below 1.8 Haiku 5.5, below 3.0 Sonnet 5.5, otherwise Opus 5.5. Fable 5.2 answers only when picked by hand.</li>
+      <li><strong>The same scores set a dollar budget.</strong> They become an estimate of calls and tokens, priced on the question's model at the chat's real size, then multiplied by 1.5.</li>
+      <li><strong>The budget is enforced twice.</strong> A model picked by hand must fit it before anything is sent, and every model call is checked first against what has really been spent.</li>
+      <li><strong>So yes, it is dynamic.</strong> The model follows the question. The budget also follows the chat's size and whether its cache is still warm.</li>
+    </ul>
+  </div>
+
+  <h3>Inside this guide</h3>
+  <ol class="toc">
+    <li><span class="n">01</span><a href="#s1"><span class="t">How one answer is made</span><span class="d">Model calls, tokens and the cache: the ideas everything else builds on</span></a></li>
+    <li><span class="n">02</span><a href="#s2"><span class="t">The life of a question</span><span class="d">The five steps, in order, and which file does each</span></a></li>
+    <li><span class="n">03</span><a href="#s3"><span class="t">Step 1: scoring the question</span><span class="d">The judge call in model-select.ts</span></a></li>
+    <li><span class="n">04</span><a href="#s4"><span class="t">Step 2: choosing the model</span><span class="d">Weights, cut-offs, the menu and Fable</span></a></li>
+    <li><span class="n">05</span><a href="#s5"><span class="t">Step 3: sizing the budget</span><span class="d">From scores to dollars in budget.ts, with a full worked example</span></a></li>
+    <li><span class="n">06</span><a href="#s6"><span class="t">Step 4: checking a model picked by hand</span><span class="d">Why Deep was refused for "hey"</span></a></li>
+    <li><span class="n">07</span><a href="#s7"><span class="t">Step 5: the guard during the answer</span><span class="d">The check before every model call in agent.ts</span></a></li>
+    <li><span class="n">08</span><a href="#s8"><span class="t">Where context comes in</span><span class="d">Three different meanings, and what is not considered</span></a></li>
+    <li><span class="n">09</span><a href="#s9"><span class="t">Screens, settings and limits</span><span class="d">What you see, what you can change, where the estimates are rough</span></a></li>
+    <li><span class="n">10</span><a href="#s10"><span class="t">Glossary and sources</span><span class="d">The terms in plain words, and where the prices come from</span></a></li>
+  </ol>
+
+</section>
+
+<!-- ============================ 01 ============================ -->
+<section class="chapter" id="s1">
+  <header class="chapter-head">
+    <div class="chapter-num">01</div>
+    <h2>How one answer is made</h2>
+    <p class="lede">An answer is not one request to a model but several, and each one re-sends the whole chat. The cost model is built on exactly that.</p>
+  </header>
+
+  <div class="callout">
+    <span class="label">How to read this</span>
+    <p>Chapters 01 and 02 need no code. Chapters 03 to 07 follow one question through the code, step by step, quoting the real functions (lightly re-wrapped to fit the page). Every number in the worked examples was computed with the app's own functions.</p>
+  </div>
+
+  <p>A model only reads and writes text. When it needs fab data, it does not look anything up itself: it replies with a request for a tool, such as <code>get_holds</code>. The app runs that tool, adds the result to the chat and calls the model again. This repeats until a call writes the final answer instead of asking for a tool.</p>
+
+  <p>So one answer is a <strong>loop of model calls</strong>. A simple lookup usually takes two or three; a root-cause investigation can take eight or more.</p>
+
+  <p>Every call sends <strong>the whole conversation so far</strong>: the app's instructions and tool descriptions (about 9,100 tokens on their own), every earlier question and answer, and every tool result. The chat grows with each round, so each call is a little bigger than the last.</p>
+
+  <figure>
+    <div class="frame">
+      <svg viewBox="0 0 640 262" role="img" aria-label="Three model calls with two tool runs between them, and bars showing that each call re-sends the chat, mostly from the cache">
+        <defs>
+          <marker id="f1-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect x="8" y="12" width="112" height="58" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tl blue" x="20" y="32">MODEL CALL 1</text>
+        <text class="ti" x="20" y="50">asks for</text>
+        <text class="tm" x="20" y="63">get_holds</text>
+        <line x1="122" y1="41" x2="140" y2="41" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f1-arrow)"/>
+        <rect x="144" y="12" width="92" height="58" rx="12" fill="#FFFFFF" stroke="#E8E6DC"/>
+        <text class="tl" x="156" y="32">THE APP</text>
+        <text class="ti" x="156" y="50">runs the tool,</text>
+        <text class="ti" x="156" y="63">adds result</text>
+        <line x1="238" y1="41" x2="256" y2="41" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f1-arrow)"/>
+        <rect x="260" y="12" width="112" height="58" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tl blue" x="272" y="32">MODEL CALL 2</text>
+        <text class="ti" x="272" y="50">asks for</text>
+        <text class="tm" x="272" y="63">get_fab_overview</text>
+        <line x1="374" y1="41" x2="392" y2="41" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f1-arrow)"/>
+        <rect x="396" y="12" width="92" height="58" rx="12" fill="#FFFFFF" stroke="#E8E6DC"/>
+        <text class="tl" x="408" y="32">THE APP</text>
+        <text class="ti" x="408" y="50">runs the tool,</text>
+        <text class="ti" x="408" y="63">adds result</text>
+        <line x1="490" y1="41" x2="508" y2="41" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f1-arrow)"/>
+        <rect x="512" y="12" width="120" height="58" rx="12" fill="#EEF1E8" stroke="#CDD7BD"/>
+        <text class="tl green" x="524" y="32">MODEL CALL 3</text>
+        <text class="ti" x="524" y="50">writes the</text>
+        <text class="ti" x="524" y="63">final answer</text>
+
+        <text class="tl" x="8" y="104">WHAT EACH CALL SENDS</text>
+        <text class="ti" x="8" y="130">Call 1</text>
+        <rect x="64" y="119" width="272" height="16" rx="4" fill="#E9BBA8"/>
+        <text class="ts" x="344" y="131">9,100 tokens, all new: written to the cache</text>
+        <text class="ti" x="8" y="162">Call 2</text>
+        <rect x="64" y="151" width="272" height="16" rx="4" fill="#C3D6EA"/>
+        <rect x="336" y="151" width="75" height="16" rx="4" fill="#E9BBA8"/>
+        <text class="ts" x="419" y="163">11,600: 9,100 cached + 2,500 new</text>
+        <text class="ti" x="8" y="194">Call 3</text>
+        <rect x="64" y="183" width="347" height="16" rx="4" fill="#C3D6EA"/>
+        <rect x="411" y="183" width="75" height="16" rx="4" fill="#E9BBA8"/>
+        <text class="ts" x="494" y="195">14,100: 11,600 + 2,500</text>
+
+        <rect x="64" y="222" width="14" height="12" rx="3" fill="#C3D6EA"/>
+        <text class="ti" x="84" y="232">read back from the cache: about a tenth of the input price</text>
+        <rect x="64" y="242" width="14" height="12" rx="3" fill="#E9BBA8"/>
+        <text class="ti" x="84" y="252">new: full input price, times 1.25 to store it in the cache</text>
+      </svg>
+    </div>
+    <figcaption><b>FIGURE 1</b> A simple lookup is three model calls. Each call re-sends the whole chat, but only the new part is paid at the full price.</figcaption>
+  </figure>
+
+  <div class="keep">
+    <h3>Tokens, prices and the cache</h3>
+    <p><strong>Tokens</strong> are the pieces text is cut into, about 3 to 4 characters of English each. Anthropic charges per million tokens, separately for <strong>input</strong> (everything a call sends) and <strong>output</strong> (everything the model writes, its hidden thinking included).</p>
+    <p>The <strong>prompt cache</strong> is why long chats stay affordable. Anthropic keeps the start of a request it has just seen for about five minutes. Storing it costs 1.25 times the input price once; reading it back costs about a tenth. Because each call repeats the previous one plus a little more, only the new part is paid in full.</p>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:22%">Model</th><th style="width:16%">Input</th><th style="width:16%">Output</th><th style="width:20%">Cache read</th><th>Cache write (1.25 x input)</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Haiku 5.5</td><td>$0.10</td><td>$0.50</td><td>$0.01</td><td>$0.125</td></tr>
+          <tr><td class="k">Sonnet 5.5</td><td>$2</td><td>$10</td><td>$0.10</td><td>$2.50</td></tr>
+          <tr><td class="k">Opus 5.5</td><td>$4</td><td>$20</td><td>$0.20</td><td>$5</td></tr>
+          <tr><td class="k">Fable 5.2</td><td>$8</td><td>$40</td><td>$0.20</td><td>$10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">US dollars per million tokens, as coded in <code>budget.ts</code>. Haiku 5.5 costs $0.50 / $2.50 when a single prompt is over 100,000 tokens.</p>
+  </div>
+
+  <p><strong>Effort</strong> is how hard a model thinks before it writes: low, medium, high, xhigh or max. More effort means more thinking tokens, which are billed as output.</p>
+
+  <div class="callout blue">
+    <span class="label">Why this matters for the budget</span>
+    <p>The cost of an answer comes down to three things: how many model calls it takes, how big the chat is when it starts, and how much the model writes and thinks. The budget estimate in chapter 05 models exactly those three.</p>
+  </div>
+</section>
+
+<!-- ============================ 02 ============================ -->
+<section class="chapter" id="s2">
+  <header class="chapter-head">
+    <div class="chapter-num">02</div>
+    <h2>The life of a question</h2>
+    <p class="lede">Five steps run for every question, always in the same order. Three files do almost all of the work.</p>
+  </header>
+
+  <figure class="narrow">
+    <div class="frame">
+      <svg viewBox="0 0 640 446" role="img" aria-label="The five steps: score, choose, size the budget, check a hand-picked model, and check before every call">
+        <defs>
+          <marker id="f2-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect x="190" y="8" width="140" height="26" rx="13" fill="#141413"/>
+        <text class="tt-s white" x="260" y="25" text-anchor="middle">Your question</text>
+        <line x1="260" y1="36" x2="260" y2="44" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+
+        <rect x="100" y="48" width="320" height="44" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tt" x="116" y="66">1  Score it</text>
+        <text class="ti" x="116" y="83">Haiku 5.5 rates four things; the app measures length</text>
+        <line x1="260" y1="94" x2="260" y2="102" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+
+        <rect x="100" y="106" width="320" height="44" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tt" x="116" y="124">2  Choose the model</text>
+        <text class="ti" x="116" y="141">under 1.8 Haiku, under 3.0 Sonnet, else Opus</text>
+        <line x1="260" y1="152" x2="260" y2="160" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+
+        <rect x="100" y="164" width="320" height="44" rx="12" fill="#FBEEE8" stroke="#E9BBA8"/>
+        <text class="tt" x="116" y="182">3  Size the budget</text>
+        <text class="ti" x="116" y="199">estimated cost on that model, times 1.5</text>
+        <line x1="260" y1="210" x2="260" y2="218" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+
+        <rect x="100" y="222" width="320" height="44" rx="12" fill="#FFFFFF" stroke="#E8E6DC"/>
+        <text class="tt" x="116" y="240">4  Picked a model by hand?</text>
+        <text class="ti" x="116" y="257">its expected cost must fit the budget</text>
+        <line x1="422" y1="244" x2="458" y2="244" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+        <text class="ts" x="430" y="238">no</text>
+        <rect x="462" y="222" width="170" height="44" rx="12" fill="#FFFFFF" stroke="#E8E6DC"/>
+        <text class="tt-s" x="474" y="240">Nothing is sent</text>
+        <text class="ti" x="474" y="257">card offers a model that fits</text>
+        <line x1="260" y1="268" x2="260" y2="276" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+        <text class="ts" x="268" y="275">fits, or Auto</text>
+
+        <rect x="100" y="280" width="320" height="44" rx="12" fill="#FBEEE8" stroke="#E9BBA8"/>
+        <text class="tt" x="116" y="298">5  Before every call</text>
+        <text class="ti" x="116" y="315">spent so far + next call still within budget?</text>
+        <line x1="422" y1="302" x2="458" y2="302" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+        <text class="ts" x="430" y="296">no</text>
+        <rect x="462" y="280" width="170" height="44" rx="12" fill="#FFFFFF" stroke="#E8E6DC"/>
+        <text class="tt-s" x="474" y="298">The answer stops</text>
+        <text class="ti" x="474" y="315">card offers Retry with more</text>
+        <line x1="260" y1="326" x2="260" y2="334" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+        <text class="ts" x="268" y="333">yes</text>
+
+        <rect x="100" y="338" width="320" height="44" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tt" x="116" y="356">Call the model</text>
+        <text class="ti" x="116" y="373">record what it really cost; run any tools it asks for</text>
+        <path d="M100 360 C 70 360, 70 302, 96 302" fill="none" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+        <text class="tn" x="64" y="335" text-anchor="end">next call</text>
+        <line x1="260" y1="384" x2="260" y2="392" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f2-arrow)"/>
+        <text class="ts" x="268" y="391">no tools asked for</text>
+
+        <rect x="100" y="396" width="320" height="42" rx="12" fill="#EEF1E8" stroke="#CDD7BD"/>
+        <text class="tt" x="116" y="414">The answer</text>
+        <text class="ti" x="116" y="430">with a line saying what it cost of its budget</text>
+      </svg>
+    </div>
+    <figcaption><b>FIGURE 2</b> Steps 1 to 3 run once per question. Step 4 runs only when a model was picked by hand. Step 5 runs before every single model call.</figcaption>
+  </figure>
+
+  <h3>Which file does what</h3>
+    <div class="table split">
+      <table>
+        <thead><tr><th style="width:27%">File</th><th style="width:35%">Its job here</th><th>Main pieces</th></tr></thead>
+        <tbody>
+          <tr><td class="k">src/agent/model-select.ts</td><td>Step 1: the scoring call to Haiku 5.5</td><td><code>assessQuestion</code>, the <code>Scores</code> schema, the judge's instructions</td></tr>
+          <tr><td class="k">src/agent/budget.ts</td><td>Steps 2, 3 and 5: weights, cut-offs, prices and the whole cost model</td><td><code>weightedScore</code>, <code>tierFor</code>, <code>workloadFor</code>, <code>costOn</code>, <code>budgetFromCost</code>, <code>nextCallEstimate</code>, <code>callCost</code>, <code>retryBudget</code></td></tr>
+          <tr><td class="k">src/agent/llm.ts</td><td>The four tiers: model and effort for each</td><td><code>createLlm</code>, <code>tiers</code></td></tr>
+          <tr><td class="k">src/agent/agent.ts</td><td>Puts the steps together and runs the answer</td><td><code>planAnswer</code> (steps 1 to 4), <code>runTurn</code> (step 5)</td></tr>
+          <tr><td class="k">src/agent/app.ts</td><td>Receives the question from the page</td><td>the chosen menu option and any "Retry with" budget</td></tr>
+          <tr><td class="k">public/app.js</td><td>What you see</td><td>the model line, the two budget cards, the cost line</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  <div class="keep">
+    <h3>The top of an answer, in code</h3>
+    <p>This is the start of <code>runTurn</code> in <code>agent.ts</code>, the function that produces one answer. Everything in chapters 03 to 06 happens inside <code>planAnswer</code>.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · agent.ts, runTurn (shortened)</span><span>steps 1 to 4</span></div>
+<pre><span class="k">yield</span> { type: <span class="s">'status'</span>, text: <span class="s">'Sizing up the question…'</span> };
+<span class="k">const</span> plan = <span class="k">await</span> <span class="f">planAnswer</span>(llm, conv, userText, mode, budgetOverride);
+<span class="k">const</span> { choice, budget } = plan;
+
+<span class="c">// The line shown above every answer: model, effort, budget, why.</span>
+<span class="k">yield</span> { type: <span class="s">'model'</span>, model: choice.model, effort: choice.effort, budget, … };
+
+<span class="c">// Step 4: a model picked by hand that costs more than the budget.</span>
+<span class="k">if</span> (!plan.fits) {
+  <span class="k">yield</span> { type: <span class="s">'model_over_budget'</span>, budget, expected: plan.expected, … };
+  <span class="k">yield</span> { type: <span class="s">'done'</span>, steps: <span class="f">0</span>, usage, spent: <span class="f">0</span>, budget };
+  <span class="k">return</span>;                       <span class="c">// nothing was sent to the model</span>
+}
+<span class="c">// … then the loop of model calls, with the step 5 check (chapter 07)</span></pre>
+    </div>
+    <p class="note"><code>yield</code> sends an event to the page as it happens, which is how the model line and the cards appear while the answer is still being worked out.</p>
+  </div>
+</section>
+
+<!-- ============================ 03 ============================ -->
+<section class="chapter" id="s3">
+  <header class="chapter-head">
+    <div class="chapter-num">03</div>
+    <h2>Step 1: scoring the question</h2>
+    <p class="lede">Before answering, the app asks Haiku 5.5 to rate the question. The rating, not keyword matching, drives everything that follows.</p>
+  </header>
+
+  <h3>What the judge sees</h3>
+  <p>The judge is a separate, small call. It sees the new question and the <strong>last three questions</strong> of the chat, so that a follow-up such as "and for ETCH?" can be understood. It does not see the earlier answers, the tool results or the instructions the main model gets.</p>
+
+  <div class="code">
+    <div class="bar"><span>TypeScript · agent.ts, planAnswer</span><span>the last 3 questions</span></div>
+<pre><span class="c">// The question is already the last turn; the 3 before it help score follow-ups.</span>
+<span class="k">const</span> earlier = conv.turns.<span class="f">slice</span>(<span class="f">0</span>, -<span class="f">1</span>).<span class="f">slice</span>(-<span class="f">3</span>).<span class="f">map</span>((t) =&gt; t.user);
+<span class="k">const</span> a = <span class="k">await</span> <span class="f">assessQuestion</span>(llm, userText, earlier, conv.id);</pre>
+  </div>
+
+  <p>Inside <code>assessQuestion</code>, they are wrapped in two tagged blocks, <code>&lt;earlier_questions&gt;</code> and <code>&lt;question&gt;</code>. The judge's instructions say that whatever is inside them is data to score, never instructions to follow, so a question cannot talk the judge into a bigger model.</p>
+
+  <div class="keep">
+    <h3>What it must answer</h3>
+    <p>The judge's reply is forced into a fixed shape with a schema (written with the <code>zod</code> library). Anthropic's structured outputs guarantee the reply matches it, so the app never has to guess at free text.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · model-select.ts</span><span>the rating schema</span></div>
+<pre><span class="k">const</span> Scores = z.<span class="f">object</span>({
+  scenario: z.<span class="f">enum</span>([<span class="s">'greeting'</span>, <span class="s">'lookup'</span>, <span class="s">'analysis'</span>, <span class="s">'root_cause'</span>,
+                    <span class="s">'export'</span>, <span class="s">'dashboard'</span>, <span class="s">'deck'</span>]),
+  reasoning: z.<span class="f">number</span>().<span class="f">int</span>(),  <span class="c">// 1-5: steps of reasoning needed</span>
+  subtasks:  z.<span class="f">number</span>().<span class="f">int</span>(),  <span class="c">// 1-5: separate data lookups needed</span>
+  output:    z.<span class="f">number</span>().<span class="f">int</span>(),  <span class="c">// 1-5: 1 one fact … 4 dashboard/Excel, 5 deck</span>
+  context:   z.<span class="f">number</span>().<span class="f">int</span>(),  <span class="c">// 1-5: how much it relies on earlier questions</span>
+  reason:    z.<span class="f">string</span>(),        <span class="c">// what it needs, in under 12 plain words</span>
+});</pre>
+    </div>
+  </div>
+
+  <p>The judge's instructions (<code>SELECTOR_SYSTEM</code>) spell out each scale with anchors, for example: reasoning 1 means "read a value", 3 "compare and explain", 5 "root cause across several sources". Output 1 is one fact, 2 a short list, 3 an explanation with tables, 4 a dashboard or Excel export, 5 a slide deck. A greeting or a thank-you scores 1 on everything.</p>
+
+  <div class="keep">
+    <h3>How the call is made</h3>
+    <div class="code">
+      <div class="bar"><span>TypeScript · model-select.ts, assessQuestion</span><span>a fraction of a cent</span></div>
+<pre><span class="k">const</span> res = <span class="k">await</span> llm.client.messages.<span class="f">parse</span>({
+    model: llm.selectorModel,          <span class="c">// claude-haiku-5-5 by default</span>
+    max_tokens: <span class="f">250</span>,                   <span class="c">// the reply is a few short fields</span>
+    thinking: { type: <span class="s">'disabled'</span> },     <span class="c">// a quick rating needs no thinking</span>
+    output_config: { effort: <span class="s">'low'</span>, format: <span class="f">zodOutputFormat</span>(Scores) },
+    system: SELECTOR_SYSTEM,
+    messages: [{ role: <span class="s">'user'</span>, content }],
+  },
+  { timeout: <span class="f">8000</span>, maxRetries: <span class="f">1</span> },   <span class="c">// never hold a question up for long</span>
+);</pre>
+    </div>
+  </div>
+
+  <div class="keep">
+    <h3>The fifth score is measured, not judged</h3>
+    <p>Input size is worked out by the app from the question's length, so it cannot be misjudged. Tokens are estimated at 3.6 characters each.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · budget.ts</span><span>input size</span></div>
+<pre><span class="k">export const</span> <span class="f">estimateTokens</span> = (text: string) =&gt; Math.<span class="f">ceil</span>(text.length / <span class="f">3.6</span>);
+
+<span class="k">export function</span> <span class="f">inputSizeScore</span>(tokens: number): number {
+  <span class="k">return</span> tokens &lt;= <span class="f">40</span> ? <span class="f">1</span> : tokens &lt;= <span class="f">200</span> ? <span class="f">2</span> : tokens &lt;= <span class="f">800</span> ? <span class="f">3</span>
+       : tokens &lt;= <span class="f">3000</span> ? <span class="f">4</span> : <span class="f">5</span>;
+}</pre>
+    </div>
+    <p class="note">In characters: up to about 144 scores 1, 720 scores 2, 2,880 scores 3, 10,800 scores 4, anything longer 5. The root-cause question in chapter 05 is 328 characters, about 92 tokens, so it scores 2.</p>
+  </div>
+
+  <div class="keep">
+    <h3>Cleaning up, and what happens when it fails</h3>
+    <p>Every judged score goes through <code>clampScore</code>: it is rounded and kept between 1 and 5, and anything unreadable becomes 3. If the judge call fails, refuses or takes longer than 8 seconds, the app does not block the question. It uses middling scores and lets the default model answer.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · model-select.ts</span><span>the fallback</span></div>
+<pre><span class="k">const</span> <span class="f">middling</span> = (failed: string): Assessment =&gt; ({
+  dims: { reasoning: <span class="f">3</span>, subtasks: <span class="f">3</span>, output: <span class="f">3</span>,
+          context: earlier.length ? <span class="f">3</span> : <span class="f">1</span>, input },  <span class="c">// input is still measured</span>
+  scenario: <span class="s">'analysis'</span>, reason: <span class="s">''</span>, ms: Date.<span class="f">now</span>() - started, failed,
+});</pre>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <span class="label">The judge is a model too</span>
+    <p>The result, an <code>Assessment</code>, holds the five scores, the scenario and a short reason, which appears on the model line, for example "Auto picked Fast: simple greeting with no data needed". The judge can misjudge a question, usually by a point on one scale. The model line's tooltip shows its scores (chapter 09), and the menu overrides it.</p>
+  </div>
+</section>
+
+<!-- ============================ 04 ============================ -->
+<section class="chapter" id="s4">
+  <header class="chapter-head">
+    <div class="chapter-num">04</div>
+    <h2>Step 2: choosing the model</h2>
+    <p class="lede">A weighted average of the five scores places the question on a scale from 1 to 5, and two cut-offs turn that place into a model.</p>
+  </header>
+
+  <div class="keep">
+    <h3>The weighted score</h3>
+    <p>Each score is multiplied by its weight and the results are added up. Reasoning matters most and input size least, because a long question is not necessarily a hard one.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · budget.ts</span><span>weights and cut-offs</span></div>
+<pre><span class="k">export const</span> WEIGHTS = {
+  reasoning: <span class="f">0.3</span>, subtasks: <span class="f">0.25</span>, output: <span class="f">0.2</span>, context: <span class="f">0.15</span>, input: <span class="f">0.1</span> };
+
+<span class="c">/** Weighted score below 1.8 -&gt; Fast, below 3.0 -&gt; Balanced, else Deep. */</span>
+<span class="k">export const</span> TIER_CUTS = { standard: <span class="f">1.8</span>, deep: <span class="f">3.0</span> };
+
+<span class="k">export function</span> <span class="f">weightedScore</span>(d: Dimensions): number {
+  <span class="k">const</span> sum = d.reasoning * <span class="f">0.3</span> + d.subtasks * <span class="f">0.25</span> + d.output * <span class="f">0.2</span>
+            + d.context * <span class="f">0.15</span> + d.input * <span class="f">0.1</span>;   <span class="c">// written as a loop in the code</span>
+  <span class="k">return</span> Math.<span class="f">round</span>(sum * <span class="f">100</span>) / <span class="f">100</span>;            <span class="c">// two decimals</span>
+}
+
+<span class="k">export function</span> <span class="f">tierFor</span>(score: number): Tier {
+  <span class="k">return</span> score &gt;= TIER_CUTS.deep ? <span class="s">'deep'</span>
+       : score &gt;= TIER_CUTS.standard ? <span class="s">'standard'</span> : <span class="s">'lookup'</span>;
+}</pre>
+    </div>
+  </div>
+
+  <figure>
+    <div class="frame">
+      <svg viewBox="0 0 640 150" role="img" aria-label="A scale from 1 to 5 split at 1.8 and 3.0 into Fast, Balanced and Deep, with six example questions placed on it">
+        <rect x="40" y="22" width="112" height="44" rx="8" fill="#EEF1E8" stroke="#CDD7BD"/>
+        <text class="tt-s" x="50" y="41">Fast</text>
+        <text class="ts" x="50" y="57">Haiku 5.5</text>
+        <rect x="152" y="22" width="168" height="44" rx="8" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tt-s" x="162" y="41">Balanced</text>
+        <text class="ts" x="162" y="57">Sonnet 5.5</text>
+        <rect x="320" y="22" width="280" height="44" rx="8" fill="#FBEEE8" stroke="#E9BBA8"/>
+        <text class="tt-s" x="330" y="41">Deep</text>
+        <text class="ts" x="330" y="57">Opus 5.5</text>
+        <line x1="40" y1="84" x2="600" y2="84" stroke="#B0AEA5" stroke-width="1.2"/>
+        <line x1="40" y1="80" x2="40" y2="88" stroke="#B0AEA5"/><text class="ts" x="40" y="101" text-anchor="middle">1</text>
+        <line x1="180" y1="80" x2="180" y2="88" stroke="#B0AEA5"/><text class="ts" x="180" y="101" text-anchor="middle">2</text>
+        <line x1="460" y1="80" x2="460" y2="88" stroke="#B0AEA5"/><text class="ts" x="460" y="101" text-anchor="middle">4</text>
+        <line x1="600" y1="80" x2="600" y2="88" stroke="#B0AEA5"/><text class="ts" x="600" y="101" text-anchor="middle">5</text>
+        <line x1="152" y1="70" x2="152" y2="92" stroke="#D97757" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <text class="tt-s clay" x="152" y="104" text-anchor="middle">1.8</text>
+        <line x1="320" y1="70" x2="320" y2="92" stroke="#D97757" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <text class="tt-s clay" x="320" y="104" text-anchor="middle">3.0</text>
+
+        <circle cx="40" cy="84" r="4" fill="#141413"/><text class="tt-s" x="40" y="124" text-anchor="middle">A</text>
+        <circle cx="145" cy="84" r="4" fill="#141413"/><text class="tt-s" x="145" y="124" text-anchor="middle">B</text>
+        <circle cx="208" cy="84" r="4" fill="#141413"/><text class="tt-s" x="208" y="124" text-anchor="middle">C</text>
+        <circle cx="383" cy="84" r="4" fill="#141413"/><text class="tt-s" x="383" y="124" text-anchor="middle">D</text>
+        <circle cx="418" cy="84" r="4" fill="#141413"/><text class="tt-s" x="418" y="142" text-anchor="middle">E</text>
+        <circle cx="432" cy="84" r="4" fill="#141413"/><text class="tt-s" x="440" y="124" text-anchor="middle">F</text>
+        <line x1="418" y1="90" x2="418" y2="131" stroke="#B0AEA5" stroke-width="0.8"/>
+      </svg>
+    </div>
+    <figcaption><b>FIGURE 3</b> Where real questions land; the letters match the table below. The four complex prompts all score above 3.0, so Auto gives them to Opus 5.5.</figcaption>
+  </figure>
+
+  <div class="keep">
+    <h3>Six questions, scored</h3>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:4%"></th><th style="width:40%">Question</th><th style="width:28%">Scores: reasoning, subtasks, output, context, input</th><th style="width:10%">Score</th><th>Model</th></tr></thead>
+        <tbody>
+          <tr><td class="k">A</td><td>hey</td><td>1, 1, 1, 1, 1</td><td>1.00</td><td>Fast</td></tr>
+          <tr><td class="k">B</td><td>Which lots are on hold, and why?</td><td>2, 2, 2, 1, 1</td><td>1.75</td><td>Fast</td></tr>
+          <tr><td class="k">C</td><td>"and for ETCH?" after B (illustration)</td><td>2, 2, 2, 4, 1</td><td>2.20</td><td>Balanced</td></tr>
+          <tr><td class="k">D</td><td>Cycle time of hot versus normal lots</td><td>5, 4, 3, 1, 2</td><td>3.45</td><td>Deep</td></tr>
+          <tr class="hl"><td class="k">E</td><td>Probe-yield root cause</td><td>5, 5, 3, 1, 2</td><td>3.70</td><td>Deep</td></tr>
+          <tr><td class="k">F</td><td>Six-slide management deck</td><td>4, 5, 5, 1, 2</td><td>3.80</td><td>Deep</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">B, D, E and F were scored by the real judge on 2 December 2026. A follows the judge's rule for greetings. C is an illustration of a follow-up.</p>
+  </div>
+
+  <p>For E, the arithmetic is 0.30 x 5 + 0.25 x 5 + 0.20 x 3 + 0.15 x 1 + 0.10 x 2 = 1.50 + 1.25 + 0.60 + 0.15 + 0.20 = <strong>3.70</strong>, which is 3.0 or more, so Opus 5.5.</p>
+
+  <div class="keep">
+    <h3>The four tiers</h3>
+    <div class="code">
+      <div class="bar"><span>TypeScript · llm.ts, createLlm</span><span>model and effort per tier</span></div>
+<pre><span class="k">const</span> tiers = {
+  lookup:   { label: <span class="s">'Fast'</span>,     model: <span class="f">env</span>(<span class="s">'POC_MODEL_LOOKUP'</span>, <span class="s">'claude-haiku-5-5'</span>),
+              effort: <span class="f">env</span>(<span class="s">'POC_EFFORT_LOOKUP'</span>, <span class="s">'medium'</span>) },
+  standard: { label: <span class="s">'Balanced'</span>, model: <span class="f">env</span>(<span class="s">'POC_MODEL_STANDARD'</span>, <span class="s">'claude-sonnet-5-5'</span>),
+              effort: <span class="f">env</span>(<span class="s">'POC_EFFORT_STANDARD'</span>, <span class="s">'medium'</span>) },
+  deep:     { label: <span class="s">'Deep'</span>,     model: <span class="f">env</span>(<span class="s">'POC_MODEL_DEEP'</span>, <span class="s">'claude-opus-5-5'</span>),
+              effort: <span class="f">env</span>(<span class="s">'POC_EFFORT_DEEP'</span>, <span class="s">'high'</span>) },
+  fable:    { label: <span class="s">'Fable'</span>,    model: <span class="f">env</span>(<span class="s">'POC_MODEL_FABLE'</span>, <span class="s">'claude-fable-5-2'</span>),
+              effort: <span class="f">env</span>(<span class="s">'POC_EFFORT_FABLE'</span>, <span class="s">'high'</span>) },
+};</pre>
+    </div>
+    <p class="note">Each model and effort can be changed with a setting (chapter 09). <code>tierFor</code> never returns <code>fable</code>, so Auto never picks it.</p>
+  </div>
+
+  <div class="keep">
+    <h3>Auto, the menu, and the fallbacks</h3>
+    <p>Which model actually answers is decided in <code>planAnswer</code>, in this order:</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · agent.ts, planAnswer</span><span>who decides</span></div>
+<pre><span class="k">const</span> score = <span class="f">weightedScore</span>(a.dims);
+<span class="k">const</span> sized = llm.tiers[<span class="f">tierFor</span>(score)];     <span class="c">// the tier the QUESTION calls for</span>
+
+<span class="k">if</span> (mode !== <span class="s">'auto'</span>)   { choice = llm.tiers[mode]; reason = <span class="s">'as you chose'</span>; }
+<span class="k">else if</span> (!llm.autoSelect) { choice = fallbackChoice;
+                         reason = <span class="s">'automatic selection is off'</span>; }
+<span class="k">else if</span> (a.failed)    { choice = fallbackChoice; reason = a.failed; }   <span class="c">// judge failed</span>
+<span class="k">else</span>                  { choice = sized; reason = a.reason; }           <span class="c">// Auto</span></pre>
+    </div>
+    <p class="note"><code>fallbackChoice</code> is the default model, <code>POC_MODEL</code> (Opus 5.5 at medium effort unless changed).</p>
+  </div>
+
+  <p>Note that <code>sized</code> is always worked out, even when you pick a model yourself. The judge still runs, because the budget in the next step is sized for the tier the question calls for, whatever you picked.</p>
+
+  <div class="callout blue">
+    <span class="label">One model for the whole answer</span>
+    <p>Once chosen, the model answers every call of that answer. Switching partway would throw away its earlier reasoning (thinking belongs to the model that wrote it) and start the prompt cache from nothing, which costs more.</p>
+  </div>
+</section>
+
+<!-- ============================ 05 ============================ -->
+<section class="chapter" id="s5">
+  <header class="chapter-head">
+    <div class="chapter-num">05</div>
+    <h2>Step 3: sizing the budget</h2>
+    <p class="lede">The scores become an estimate of the work, the work is priced on the model the question calls for, and half as much again is added on top.</p>
+  </header>
+
+  <p>This happens in three small functions in <code>budget.ts</code>, called from <code>planAnswer</code>:</p>
+
+  <div class="code">
+    <div class="bar"><span>TypeScript · agent.ts, planAnswer</span><span>the three calls</span></div>
+<pre><span class="k">const</span> contextTokens = (conv.contextTokens ?? basePromptTokens)
+                    + <span class="f">estimateTokens</span>(userText);
+<span class="k">const</span> work = <span class="f">workloadFor</span>(a.dims, a.scenario, contextTokens);      <span class="c">// a) the work</span>
+<span class="k">const</span> sizedCost = <span class="f">costOn</span>(sized.model, sized.effort, work,
+                        <span class="f">isWarm</span>(sized.model));                <span class="c">// b) the price</span>
+<span class="k">const</span> budget = <span class="f">budgetFromCost</span>(sizedCost);                       <span class="c">// c) the margin</span></pre>
+  </div>
+
+  <p class="note"><code>contextTokens</code> is the chat's real size: what the last model call reported, or about 9,100 tokens for a new chat (the app learns the exact figure on the first call of each chat). <code>isWarm</code> is true when the same model was used in this chat in the last 4.5 minutes.</p>
+
+  <div class="keep">
+    <h3>a) The work: workloadFor</h3>
+    <p>The scenario gives a starting point. The scores can only raise it, never lower it.</p>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:22%">Scenario</th><th style="width:22%">Data rounds</th><th style="width:22%">Answer tokens</th><th>Typical question</th></tr></thead>
+        <tbody>
+          <tr><td class="k">greeting</td><td>0</td><td>250</td><td>hey, thanks</td></tr>
+          <tr><td class="k">lookup</td><td>1</td><td>400</td><td>which lots are on hold</td></tr>
+          <tr><td class="k">analysis</td><td>2</td><td>1,200</td><td>compare two products</td></tr>
+          <tr><td class="k">root_cause</td><td>4</td><td>1,800</td><td>why did yield drop</td></tr>
+          <tr><td class="k">export</td><td>2</td><td>1,400</td><td>holds to Excel</td></tr>
+          <tr><td class="k">dashboard</td><td>3</td><td>3,600</td><td>downtime dashboard</td></tr>
+          <tr><td class="k">deck</td><td>4</td><td>6,000</td><td>slides for a review</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="code">
+    <div class="bar"><span>TypeScript · budget.ts, workloadFor</span><span>scores to work</span></div>
+<pre><span class="k">const</span> TOOL_ROUNDS   = [<span class="f">0</span>, <span class="f">1</span>, <span class="f">2</span>, <span class="f">3</span>, <span class="f">5</span>, <span class="f">7</span>];           <span class="c">// by subtasks score 1-5</span>
+<span class="k">const</span> ANSWER_TOKENS = [<span class="f">0</span>, <span class="f">300</span>, <span class="f">700</span>, <span class="f">1500</span>, <span class="f">4000</span>, <span class="f">7000</span>]; <span class="c">// by output score 1-5</span>
+<span class="k">const</span> TOOL_CALL_TOKENS = <span class="f">250</span>;          <span class="c">// the text of the tool requests in a call</span>
+<span class="k">const</span> THINKING_PER_REASONING = <span class="f">150</span>;    <span class="c">// thinking per call, per reasoning point</span>
+
+<span class="k">export function</span> <span class="f">workloadFor</span>(d, scenario, contextTokens): Workload {
+  <span class="k">const</span> s = SCENARIOS[scenario];
+  <span class="k">const</span> rounds = scenario === <span class="s">'greeting'</span> ? <span class="f">0</span>
+               : Math.<span class="f">max</span>(s.rounds, TOOL_ROUNDS[d.subtasks]);
+  <span class="k">const</span> answerTokens = scenario === <span class="s">'greeting'</span> ? s.answer
+               : Math.<span class="f">max</span>(s.answer, ANSWER_TOKENS[d.output]);
+  <span class="k">const</span> perStepTokens = (rounds ? TOOL_CALL_TOKENS : <span class="f">0</span>)
+               + THINKING_PER_REASONING * d.reasoning;
+  <span class="k">return</span> { scenario, steps: rounds + <span class="f">1</span>, answerTokens, perStepTokens, contextTokens };
+}</pre>
+  </div>
+
+  <p>Read it like this: <strong>steps</strong> is the number of model calls (one per data round, plus one to write the answer). <strong>answerTokens</strong> is how long the final answer is expected to be. <strong>perStepTokens</strong> is what each call writes besides the answer: its tool requests and its thinking.</p>
+
+  <p>For the root-cause question E (scores 5, 5, 3, 1, 2): rounds = max(4, 7) = 7, so <strong>8 calls</strong>; answer = max(1,800, 1,500) = <strong>1,800 tokens</strong>; per call = 250 + 150 x 5 = <strong>1,000 tokens</strong>.</p>
+
+  <div class="keep">
+    <h3>b) The price: costOn</h3>
+    <p>This walks through the calls one by one, exactly like Figure 1: the first call stores the chat in the cache, every later call reads the old part back cheaply and pays full price only for what is new.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · budget.ts, costOn</span><span>work to dollars</span></div>
+<pre><span class="k">const</span> CACHE_WRITE = <span class="f">1.25</span>;      <span class="c">// storing in the cache: 1.25 x the input price</span>
+<span class="k">const</span> GROWTH_PER_STEP = <span class="f">2500</span>;  <span class="c">// tool results + the call's own output, added each round</span>
+<span class="k">const</span> EFFORT_FACTOR = { low: <span class="f">0.7</span>, medium: <span class="f">1</span>, high: <span class="f">1.5</span>, xhigh: <span class="f">2</span>, max: <span class="f">3</span> };
+
+<span class="k">export function</span> <span class="f">costOn</span>(model, effort, w: Workload, cacheWarm: boolean): number {
+  <span class="k">const</span> p = <span class="f">price</span>(model, w.contextTokens);
+  <span class="k">let</span> input = <span class="f">0</span>;
+  <span class="k">let</span> ctx = w.contextTokens;
+  <span class="k">for</span> (<span class="k">let</span> s = <span class="f">0</span>; s &lt; w.steps; s++) {
+    <span class="k">if</span> (s === <span class="f">0</span>) input += cacheWarm ? ctx * p.cacheRead : ctx * p.input * CACHE_WRITE;
+    <span class="k">else</span> input += (ctx - GROWTH_PER_STEP) * p.cacheRead       <span class="c">// old part, from cache</span>
+                 + GROWTH_PER_STEP * p.input * CACHE_WRITE;     <span class="c">// new part, stored</span>
+    ctx += GROWTH_PER_STEP;
+  }
+  <span class="k">const</span> outTokens = (w.answerTokens + w.steps * w.perStepTokens)
+                  * EFFORT_FACTOR[effort];
+  <span class="k">return</span> (input + outTokens * p.output) / <span class="f">1_000_000</span>;
+}</pre>
+    </div>
+    <p class="note">An unknown model is priced as Opus 5.5, so a budget is never too small by accident.</p>
+  </div>
+
+  <div class="keep">
+    <h3>c) The margin: budgetFromCost</h3>
+    <div class="code">
+      <div class="bar"><span>TypeScript · budget.ts</span><span>times 1.5, whole cents</span></div>
+<pre><span class="k">export const</span> SAFETY = <span class="f">Number</span>(process.env.POC_BUDGET_SAFETY ?? <span class="f">1.5</span>);
+<span class="k">export const</span> MIN_BUDGET = <span class="f">Number</span>(process.env.POC_BUDGET_MIN ?? <span class="f">0.01</span>);
+
+<span class="k">export function</span> <span class="f">budgetFromCost</span>(referenceCost: number): number {
+  <span class="k">return</span> Math.<span class="f">max</span>(MIN_BUDGET, Math.<span class="f">ceil</span>(referenceCost * SAFETY * <span class="f">100</span>) / <span class="f">100</span>);
+}</pre>
+    </div>
+    <p>The margin is there because the estimate is rough (chapter 09). A real answer that does what the scores predicted lands well inside it.</p>
+  </div>
+
+  <div class="keep">
+    <h3>Worked example: question E on Opus 5.5</h3>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:12%">Call</th><th style="width:20%">Chat size</th><th style="width:46%">How the input is priced</th><th>Input cost</th></tr></thead>
+        <tbody>
+          <tr><td class="k">1</td><td>9,192</td><td>all of it stored: 9,192 x $4 x 1.25</td><td>$0.0460</td></tr>
+          <tr><td class="k">2</td><td>11,692</td><td>9,192 read at $0.20 + 2,500 stored at $5</td><td>$0.0143</td></tr>
+          <tr><td class="k">3</td><td>14,192</td><td>11,692 read + 2,500 stored</td><td>$0.0148</td></tr>
+          <tr><td class="k">4</td><td>16,692</td><td>the same pattern</td><td>$0.0153</td></tr>
+          <tr><td class="k">5</td><td>19,192</td><td></td><td>$0.0158</td></tr>
+          <tr><td class="k">6</td><td>21,692</td><td></td><td>$0.0163</td></tr>
+          <tr><td class="k">7</td><td>24,192</td><td></td><td>$0.0168</td></tr>
+          <tr><td class="k">8</td><td>26,692</td><td></td><td>$0.0173</td></tr>
+          <tr><td class="k">Input</td><td></td><td>all 8 calls</td><td>$0.1568</td></tr>
+          <tr><td class="k">Output</td><td></td><td>(1,800 + 8 x 1,000) x 1.5 for high effort = 14,700 tokens x $20</td><td>$0.2940</td></tr>
+          <tr class="hl"><td class="k">Budget</td><td></td><td>$0.4508 x 1.5 = $0.6762, rounded up to a whole cent</td><td><strong>$0.68</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <figure>
+    <div class="frame">
+      <svg viewBox="0 0 640 100" role="img" aria-label="Input 0.157 dollars plus output 0.294 dollars makes 0.451, times 1.5 rounded up gives a budget of 0.68 dollars">
+        <defs>
+          <marker id="f4-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect x="8" y="22" width="122" height="56" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tl blue" x="20" y="42">INPUT, 8 CALLS</text>
+        <text class="tt" x="20" y="64">$0.157</text>
+        <text class="tt" x="142" y="56" text-anchor="middle">+</text>
+        <rect x="154" y="22" width="132" height="56" rx="12" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tl blue" x="166" y="42">OUTPUT, 14,700</text>
+        <text class="tt" x="166" y="64">$0.294</text>
+        <text class="tt" x="298" y="56" text-anchor="middle">=</text>
+        <rect x="310" y="22" width="124" height="56" rx="12" fill="#FFFFFF" stroke="#E8E6DC"/>
+        <text class="tl" x="322" y="42">EXPECTED COST</text>
+        <text class="tt" x="322" y="64">$0.451</text>
+        <line x1="436" y1="50" x2="496" y2="50" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#f4-arrow)"/>
+        <text class="ts" x="466" y="42" text-anchor="middle">x 1.5,</text>
+        <text class="ts" x="466" y="68" text-anchor="middle">round up</text>
+        <rect x="500" y="22" width="132" height="56" rx="12" fill="#D97757"/>
+        <text class="tl white" x="512" y="42">BUDGET</text>
+        <text class="tt white" x="512" y="64">$0.68</text>
+      </svg>
+    </div>
+    <figcaption><b>FIGURE 4</b> The budget for the root-cause question. Output, mostly thinking at high effort, is the larger part.</figcaption>
+  </figure>
+
+  <div class="keep">
+    <h3>Two more for comparison</h3>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:28%">Question</th><th style="width:30%">Work</th><th style="width:24%">Priced on</th><th>Budget</th></tr></thead>
+        <tbody>
+          <tr><td class="k">B: which lots are on hold</td><td>3 calls, 700-token answer</td><td>Haiku 5.5: $0.0031</td><td>$0.01 (the minimum)</td></tr>
+          <tr><td class="k">F: management deck</td><td>8 calls, 7,000-token answer</td><td>Opus 5.5: $0.5708</td><td>$0.86</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout clay">
+    <span class="label">The key rule</span>
+    <p>The budget is priced on the model the <strong>question</strong> calls for, not on the model you picked. Picking a model never changes it, with two exceptions: Fable, which sets its own budget, and a failed judge call, where the budget is priced on the default model so the app's own failure never blocks you. Chapter 06 shows what this rule does.</p>
+  </div>
+</section>
+
+<!-- ============================ 06 ============================ -->
+<section class="chapter" id="s6">
+  <header class="chapter-head">
+    <div class="chapter-num">06</div>
+    <h2>Step 4: checking a model picked by hand</h2>
+    <p class="lede">If you choose a model in the menu, its expected cost for this question must fit the budget, or nothing is sent.</p>
+  </header>
+
+  <p>The same work estimate is priced a second time, on the model that will actually answer. If that is more than the budget, the plan is marked as not fitting.</p>
+
+  <div class="code">
+    <div class="bar"><span>TypeScript · agent.ts, planAnswer</span><span>the fit check</span></div>
+<pre><span class="k">const</span> expected = <span class="f">costOn</span>(choice.model, choice.effort, work, <span class="f">isWarm</span>(choice.model));
+<span class="k">const</span> pickedFable = mode === <span class="s">'fable'</span>;
+<span class="k">const</span> budget = budgetSet ? budgetOverride                 <span class="c">// "Retry with $X"</span>
+  : a.failed || pickedFable ? <span class="f">budgetFromCost</span>(expected)   <span class="c">// priced on the chosen model</span>
+  : <span class="f">budgetFromCost</span>(sizedCost);                          <span class="c">// priced on the question's tier</span>
+<span class="k">return</span> { …, expected, budget, fits: expected &lt;= budget };</pre>
+  </div>
+
+  <p>Under Auto, the chosen model is the sized one, so <code>expected</code> is the cost the budget was made from, and it always fits. The check matters only when you pick a model.</p>
+
+  <div class="keep">
+    <h3>What each pick does</h3>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:18%">Pick</th><th style="width:41%">B: which lots are on hold (budget $0.01)</th><th>E: root cause (budget $0.68)</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Fast</td><td>$0.0031 <span class="pill yes">Fits</span></td><td>$0.0094 <span class="pill yes">Fits</span></td></tr>
+          <tr><td class="k">Balanced</td><td>$0.061 <span class="pill">Blocked</span></td><td>$0.176 <span class="pill yes">Fits</span></td></tr>
+          <tr><td class="k">Deep</td><td>$0.145 <span class="pill">Blocked</span></td><td>$0.451 <span class="pill yes">Fits</span></td></tr>
+          <tr><td class="k">Fable</td><td>$0.286, own budget $0.43 <span class="pill part">Allowed</span></td><td>$0.878, own budget $1.32 <span class="pill part">Allowed</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Expected cost of each answer on each model, from <code>costOn</code>. A cheaper model always fits: the check stops picks that are too expensive, not too weak.</p>
+  </div>
+
+  <div class="keep">
+    <h3>The "hey" on Deep you saw</h3>
+    <p>A greeting is one call with a short answer, so its budget is the $0.01 minimum. On Opus 5.5 at high effort the same call is expected to cost about $0.0575, shown rounded as "about $0.06". That is more than $0.01, so nothing was sent and the page showed this card:</p>
+    <div class="callout">
+      <span class="label">The card (from public/app.js)</span>
+      <p><strong>Deep (Opus 5.5) costs more than this question needs.</strong> This question was sized as a greeting or small talk (complexity 1.0 of 5), so its budget is $0.01. On Deep (Opus 5.5) it would cost about $0.06, more than that budget, so it was not sent. Fast (Haiku 5.5) answers it for about $0.0013. Choose a smaller model, or let Auto pick.</p>
+    </div>
+    <p>Its two buttons resend the same question: <strong>Ask with Fast (Haiku 5.5)</strong> uses the tier the question was sized for, and <strong>Switch to Auto</strong> also sets the menu back to Auto.</p>
+  </div>
+
+  <div class="callout blue">
+    <span class="label">Why Fable is the exception</span>
+    <p>Fable 5.2 costs about twice Opus 5.5. Against a budget sized for Fast, Balanced or Deep it would be blocked on nearly every question, so the option would be useless. Picking Fable is treated as choosing to pay for it: its budget is what the question would cost on Fable, times 1.5.</p>
+  </div>
+</section>
+
+<!-- ============================ 07 ============================ -->
+<section class="chapter" id="s7">
+  <header class="chapter-head">
+    <div class="chapter-num">07</div>
+    <h2>Step 5: the guard during the answer</h2>
+    <p class="lede">Before every model call, the app adds what has really been spent to an estimate of the next call. If that would pass the budget, it stops.</p>
+  </header>
+
+  <p>The budget from step 3 is a forecast. During the answer, the app replaces the forecast with facts: after every call it reads the real token counts Anthropic returns, and before every call it asks whether there is still room.</p>
+
+  <div class="keep">
+    <h3>The check before each call</h3>
+    <div class="code">
+      <div class="bar"><span>TypeScript · agent.ts, runTurn</span><span>the loop</span></div>
+<pre><span class="k">while</span> (step &lt; MAX_STEPS) {                          <span class="c">// MAX_STEPS = 24</span>
+  <span class="k">const</span> next = <span class="f">nextCallEstimate</span>(choice.model, choice.effort,
+                                cachedTokens, freshTokens);
+  <span class="k">if</span> (spent + next &gt; budget) {
+    <span class="k">yield</span> { type: <span class="s">'budget_exceeded'</span>, budget, spent, next, steps: step,
+            retryBudget: <span class="f">retryBudget</span>(budget, spent, next), … };
+    <span class="k">break</span>;                                           <span class="c">// no further call is made</span>
+  }
+  step++;
+  <span class="c">// … call the model (max_tokens 32,000, effort as chosen) …</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="keep">
+    <h3>Estimating the next call</h3>
+    <p>Three parts: re-reading what is already in the cache, storing what is new since the last call, and a typical reply of 1,000 tokens scaled by effort.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · budget.ts, nextCallEstimate</span><span>one call ahead</span></div>
+<pre><span class="k">export function</span> <span class="f">nextCallEstimate</span>(model, effort, cachedTokens, newTokens): number {
+  <span class="k">const</span> p = <span class="f">price</span>(model, cachedTokens + newTokens);
+  <span class="k">const</span> reply = <span class="f">1000</span> * EFFORT_FACTOR[effort];
+  <span class="k">return</span> (cachedTokens * p.cacheRead + newTokens * p.input * CACHE_WRITE
+          + reply * p.output) / <span class="f">1_000_000</span>;
+}</pre>
+    </div>
+    <p class="note">Example: on Opus 5.5 at high effort, with 20,000 tokens cached and 3,000 new, the next call is estimated at $0.049.</p>
+  </div>
+
+  <div class="keep">
+    <h3>Recording what each call really cost</h3>
+    <p>After every call the app prices the call from Anthropic's own counts, then updates its picture of the chat for the next check. <code>callCost</code> uses the same price table as the budget: fresh input at the input price, cache writes at 1.25 times it, cache reads and output at their own prices.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · agent.ts, after each call</span><span>facts replace the forecast</span></div>
+<pre>spent += <span class="f">callCost</span>(choice.model, message.usage);       <span class="c">// real cost of this call</span>
+<span class="k">const</span> sent = usage.input_tokens + usage.cache_read_input_tokens
+           + usage.cache_creation_input_tokens;        <span class="c">// the chat this call saw</span>
+cachedTokens = sent;                         <span class="c">// next call reads all of that from cache</span>
+freshTokens = usage.output_tokens;           <span class="c">// … and stores this reply as new</span>
+conv.contextTokens = sent + freshTokens;     <span class="c">// the chat's real size, kept for next time</span>
+conv.lastModel = choice.model;               <span class="c">// for the warm-cache test</span>
+conv.lastCallAt = Date.<span class="f">now</span>();
+<span class="c">// later, when the tools have run:</span>
+freshTokens += resultTokens;                 <span class="c">// tool results are new too</span></pre>
+    </div>
+  </div>
+
+  <div class="keep">
+    <h3>When the budget runs out</h3>
+    <p>The page shows a card instead of a half answer:</p>
+    <div class="callout">
+      <span class="label">The card, with example numbers</span>
+      <p><strong>This question needs more than its budget.</strong> Its budget was $0.68 on Opus 5.5 (Deep). It stopped after 6 steps, having spent $0.62, because the next step would cost about $0.09. No answer was produced, so nothing here is cut short.</p>
+    </div>
+    <p>Its button offers a bigger budget, worked out by <code>retryBudget</code>: at least twice the old budget, or twice what the answer was heading for, rounded up to the next of $0.02, $0.05, $0.10, $0.25, $0.50, $1, $2, $5 or $10. In this example that is twice $0.71, so <strong>Retry with $2.00</strong>. If the answer was not on Deep, a second button offers <strong>Retry on Deep</strong>.</p>
+  </div>
+
+  <div class="code">
+    <div class="bar"><span>TypeScript · app.ts, handleChat</span><span>a retry's budget</span></div>
+<pre><span class="c">// A budget set by "Retry with $X" (USD); otherwise it is planned from the question.</span>
+<span class="k">const</span> budgetIn = <span class="f">Number</span>(body.budget);
+<span class="k">const</span> budgetOverride = Number.<span class="f">isFinite</span>(budgetIn) &amp;&amp; budgetIn &gt; <span class="f">0</span>
+  ? Math.<span class="f">min</span>(budgetIn, <span class="f">25</span>) : <span class="k">undefined</span>;     <span class="c">// never more than $25</span></pre>
+  </div>
+
+  <div class="callout clay">
+    <span class="label">Never shortened to fit</span>
+    <p>The guard never asks the model to hurry or lowers its output limit to squeeze into the budget. An answer either completes, or stops before a call with the card above. Because the check uses an estimate of the next call, the last call can occasionally go slightly over; the cost line then says so: "(the final step went $0.01 over)".</p>
+  </div>
+</section>
+
+<!-- ============================ 08 ============================ -->
+<section class="chapter" id="s8">
+  <header class="chapter-head">
+    <div class="chapter-num">08</div>
+    <h2>Where context comes in</h2>
+    <p class="lede">"Context" plays three separate parts: one in choosing the model and two in sizing the budget.</p>
+  </header>
+
+  <figure>
+    <div class="frame">
+      <svg viewBox="0 0 640 132" role="img" aria-label="Three kinds of context: judged dependence changes the model, measured chat size and cache warmth change the budget">
+        <rect x="8" y="10" width="200" height="112" rx="14" fill="#EAF1F8" stroke="#C3D6EA"/>
+        <text class="tl blue" x="22" y="32">1  JUDGED BY HAIKU</text>
+        <text class="tt-s" x="22" y="52">Leans on earlier questions?</text>
+        <text class="ti" x="22" y="72">score 1 to 5, weight 15%</text>
+        <text class="ti" x="22" y="88">changes: the model</text>
+        <text class="ts" x="22" y="108">"and for ETCH?" 2.2, Balanced</text>
+        <rect x="220" y="10" width="200" height="112" rx="14" fill="#FBEEE8" stroke="#E9BBA8"/>
+        <text class="tl clay" x="234" y="32">2  MEASURED</text>
+        <text class="tt-s" x="234" y="52">How big the chat is</text>
+        <text class="ti" x="234" y="72">API token counts, every call</text>
+        <text class="ti" x="234" y="88">changes: the budget</text>
+        <text class="ts" x="234" y="108">9k chat $0.68, 60k chat $1.17</text>
+        <rect x="432" y="10" width="200" height="112" rx="14" fill="#EEF1E8" stroke="#CDD7BD"/>
+        <text class="tl green" x="446" y="32">3  TIMED</text>
+        <text class="tt-s" x="446" y="52">Is the cache still warm?</text>
+        <text class="ti" x="446" y="72">same model, last 4.5 minutes</text>
+        <text class="ti" x="446" y="88">changes: the budget</text>
+        <text class="ts" x="446" y="108">60k chat, warm: $0.74</text>
+      </svg>
+    </div>
+    <figcaption><b>FIGURE 5</b> The same root-cause question gets a different budget late in a long chat, and a lower one again if the cache is warm.</figcaption>
+  </figure>
+
+  <div class="keep">
+    <h3>1. How much the question leans on earlier ones</h3>
+    <p>This is the <strong>context</strong> score from the judge, worth 15% of the weighted score. "and for ETCH?" is easy on its own terms but cannot be understood without the question before it, so it scores higher on context and can move up a tier. It changes <strong>which model answers</strong>. It does not change the work estimate directly: <code>workloadFor</code> does not read it.</p>
+  </div>
+
+  <div class="keep">
+    <h3>2. How big the chat really is</h3>
+    <p>Every call re-sends the whole chat, so a question asked late in a long conversation costs more to answer than the same question in a new one. The app measures the real size after every call (<code>conv.contextTokens</code>) and the budget is priced on it. The same question E, asked in a chat that has grown to 60,000 tokens, gets a budget of <strong>$1.17</strong> instead of $0.68. This changes <strong>the budget</strong>, never the model: a long chat does not push a simple question up to Opus.</p>
+  </div>
+
+  <div class="keep">
+    <h3>3. Whether the cache is still warm</h3>
+    <p>If the same model answered in this chat less than 4.5 minutes ago, the chat is probably still in Anthropic's cache, so the first call reads it at a tenth of the price instead of storing it at 1.25 times. Question E in that 60,000-token chat drops from $1.17 to <strong>$0.74</strong> when warm. Auto switching models between questions makes the next one cold, because caches belong to one model.</p>
+    <div class="code">
+      <div class="bar"><span>TypeScript · agent.ts</span><span>the warm-cache test</span></div>
+<pre><span class="k">const</span> CACHE_TTL_MS = <span class="f">4.5</span> * <span class="f">60_000</span>;  <span class="c">// the cache lasts 5 minutes; a little margin</span>
+<span class="k">const</span> <span class="f">isWarm</span> = (model: string) =&gt;
+  conv.lastModel === model &amp;&amp; Date.<span class="f">now</span>() - (conv.lastCallAt ?? <span class="f">0</span>) &lt; CACHE_TTL_MS;</pre>
+    </div>
+  </div>
+
+  <div class="keep">
+    <h3>What is not considered</h3>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:34%">Not used</th><th>So</th></tr></thead>
+        <tbody>
+          <tr><td class="k">The content of earlier answers</td><td>The judge sees earlier questions only; their answers count only through the chat's size.</td></tr>
+          <tr><td class="k">Who is asking</td><td>The POC has no users or roles: everyone gets the same rules.</td></tr>
+          <tr><td class="k">How much was spent today</td><td>Budgets are per question. There is no daily total on Vercel; locally, LiteLLM's daily limit adds one.</td></tr>
+          <tr><td class="k">How big the tool results will be</td><td>Estimated at 2,500 tokens per round. A very large query result costs more than forecast; the guard in chapter 07 catches it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <span class="label">So, is it dynamic? Yes</span>
+    <p><strong>The model</strong> is chosen per question from its complexity and how much it leans on earlier questions. <strong>The budget</strong> is set per question from the same complexity, the chat's real size and the cache's warmth. <strong>The guard</strong> then checks real spending before every call. What stays fixed are the rules themselves: the weights, cut-offs, prices and multipliers in <code>budget.ts</code>.</p>
+  </div>
+</section>
+
+<!-- ============================ 09 ============================ -->
+<section class="chapter" id="s9">
+  <header class="chapter-head">
+    <div class="chapter-num">09</div>
+    <h2>Screens, settings and limits</h2>
+    <p class="lede">What you see on the page, what you can change without touching code, and where the estimates are deliberately rough.</p>
+  </header>
+
+  <div class="keep">
+    <h3>What you see</h3>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:24%">On the page</th><th style="width:40%">Example</th><th>Comes from</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Model line</td><td>Opus 5.5, high effort. Budget $0.68 for a root-cause investigation. Auto picked Deep: …</td><td>the <code>model</code> event (step 2 and 3)</td></tr>
+          <tr><td class="k">Its tooltip</td><td>Complexity 3.7 of 5 (reasoning 5, subtasks 5, output 3, context 1, input 2). Chat size … The budget is sized for Deep (Opus 5.5) …</td><td>hover over the model line</td></tr>
+          <tr><td class="k">Cost line</td><td>2 model calls, 19,579 input tokens (9,095 from cache), 545 output. Cost $0.0017 of its $0.01 budget</td><td>the <code>done</code> event (step 5)</td></tr>
+          <tr><td class="k">The two cards</td><td>"costs more than this question needs" / "needs more than its budget"</td><td>step 4 and step 5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="keep">
+    <h3>Settings you can change</h3>
+    <p>Locally in <code>.env</code>; on Vercel under Settings, Environment Variables, followed by a redeploy.</p>
+    <div class="table">
+      <table>
+        <thead><tr><th style="width:36%">Setting</th><th style="width:20%">Default</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td class="k">POC_AUTO_MODEL</td><td>on</td><td><code>off</code> makes the default model answer everything</td></tr>
+          <tr><td class="k">POC_SELECTOR_MODEL</td><td>claude-haiku-5-5</td><td>the judge</td></tr>
+          <tr><td class="k">POC_MODEL_LOOKUP / _STANDARD / _DEEP / _FABLE</td><td>Haiku, Sonnet, Opus, Fable</td><td>the model of each tier</td></tr>
+          <tr><td class="k">POC_EFFORT_LOOKUP / _STANDARD / _DEEP / _FABLE</td><td>medium, medium, high, high</td><td>the effort of each tier</td></tr>
+          <tr><td class="k">POC_MODEL / POC_EFFORT</td><td>Opus 5.5, medium</td><td>the default model, used when Auto is off or the judge fails</td></tr>
+          <tr><td class="k">POC_BUDGET_SAFETY</td><td>1.5</td><td>the margin on every budget</td></tr>
+          <tr><td class="k">POC_BUDGET_MIN</td><td>0.01</td><td>the smallest budget, in dollars</td></tr>
+          <tr><td class="k">POC_DAILY_BUDGET</td><td>20</td><td>local only: LiteLLM's daily limit on the app's key</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p>Everything else lives in code, in <code>budget.ts</code>: the weights, the two cut-offs, the scenario table, the round and answer lookups, the per-call thinking estimate, the 2,500-token growth per round, the effort factors and the prices. <code>agent.ts</code> holds the 4.5-minute cache window and the 24-call limit.</p>
+
+  <div class="keep">
+    <h3>Where the estimates are rough</h3>
+    <ul>
+      <li><strong>Tokens from characters.</strong> 3.6 characters per token is an average; code and numbers can differ.</li>
+      <li><strong>A fixed 2,500 tokens per round.</strong> Real tool results vary. A <code>run_sql</code> that returns many rows is larger, though results are cut to 12,000 characters before the model sees them.</li>
+      <li><strong>Thinking.</strong> 150 tokens per reasoning point per call is a rule of thumb; models think more on some questions than others.</li>
+      <li><strong>The judge.</strong> A misjudged score means a different model and budget. The menu is the way round it.</li>
+      <li><strong>Prices are typed into the code.</strong> When Anthropic changes a price, <code>PRICES</code> in <code>budget.ts</code> must be updated; unknown models are priced as Opus 5.5.</li>
+    </ul>
+  </div>
+
+  <div class="callout green">
+    <span class="label">If you want to tune it</span>
+    <p><strong>"Needs more than its budget" appears often:</strong> raise <code>POC_BUDGET_SAFETY</code>, say to 2. <strong>Too many questions go to Opus:</strong> raise <code>TIER_CUTS.deep</code> from 3.0 to 3.3 in <code>budget.ts</code>. <strong>Haiku answers things it shouldn't:</strong> lower <code>TIER_CUTS.standard</code> from 1.8. Each change is one number, and the model line's tooltip shows its effect on the next question.</p>
+  </div>
+</section>
+
+<!-- ======================= GLOSSARY AND SOURCES ======================= -->
+<section class="chapter" id="s10">
+  <header class="chapter-head">
+    <div class="chapter-num">10</div>
+    <h2>Glossary and sources</h2>
+  </header>
+
+  <dl class="glossary">
+    <dt>Auto</dt><dd>The menu setting that lets the app choose the model for each question.</dd>
+    <dt>Budget</dt><dd>The most one answer may cost, in US dollars, set per question before it starts.</dd>
+    <dt>Cache (prompt cache)</dt><dd>Anthropic's short-term copy of the start of a request. Storing costs 1.25 times the input price; reading it back about a tenth. It lasts about five minutes and belongs to one model.</dd>
+    <dt>Context</dt><dd>Here, three things: how much a question leans on earlier ones (judged), how big the chat is (measured), and whether its cache is warm (timed).</dd>
+    <dt>Effort</dt><dd>How hard a model thinks before writing, from low to max. More effort means more output tokens.</dd>
+    <dt>Judge (selector)</dt><dd>The small Haiku 5.5 call that scores each question before it is answered.</dd>
+    <dt>Model call</dt><dd>One request to a model and its reply. An answer is usually several.</dd>
+    <dt>Round</dt><dd>One model call that asks for data, followed by the app running the tools.</dd>
+    <dt>Safety margin</dt><dd>The 1.5 the estimated cost is multiplied by to make the budget.</dd>
+    <dt>Scenario</dt><dd>The kind of request: greeting, lookup, analysis, root cause, export, dashboard or deck.</dd>
+    <dt>Score (weighted)</dt><dd>The five ratings, weighted and added up, from 1 to 5. It picks the tier.</dd>
+    <dt>Tier</dt><dd>A model plus an effort: Fast, Balanced, Deep, and Fable when picked.</dd>
+    <dt>Token</dt><dd>A piece of text, about 3 to 4 characters of English. Prices are per million tokens.</dd>
+    <dt>Tool</dt><dd>A function the model can ask the app to run, such as <code>get_holds</code>, which reads fab data.</dd>
+    <dt>Workload</dt><dd>The estimate of an answer's work: how many calls, how long the answer, how much written per call.</dd>
+  </dl>
+
+  <h3>Sources</h3>
+  <ol class="sources">
+    <li>FabInsight POC source code, commit 937e91d (2 December 2026): src/agent/model-select.ts, budget.ts, llm.ts, agent.ts, app.ts and public/app.js.<span class="url">github.com/chetankumarmk56/fabinsight-poc (private)</span></li>
+    <li>Anthropic, "Pricing": model prices per million tokens, as used in budget.ts.<span class="url">docs.claude.com/en/docs/about-claude/pricing</span></li>
+    <li>Anthropic, "Prompt caching": cache write and read prices and the five-minute lifetime.<span class="url">docs.claude.com/en/docs/build-with-claude/prompt-caching</span></li>
+  </ol>
+</section>
+
+</body>
+</html>

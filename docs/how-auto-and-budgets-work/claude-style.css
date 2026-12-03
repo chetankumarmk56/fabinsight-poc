@@ -1,0 +1,426 @@
+/* =====================================================================
+   Claude-style PDF theme · v1 · approved 1 December 2026
+   Look: Anthropic's published brand palette and type (Poppins headings,
+   Lora body text), ivory pages, clay-orange accents, soft rounded cards.
+   Rendered to PDF with headless Chrome: see scripts/render_pdf.py.
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=block");
+
+:root {
+  /* Neutrals */
+  --ivory: #FAF9F5;      /* page */
+  --paper: #FDFCFA;      /* cards and figure frames */
+  --sand: #F0EEE6;       /* table headers, code bars, subtle fills */
+  --line: #E8E6DC;       /* borders and rules */
+  --stone: #B0AEA5;      /* secondary lines */
+  --ink: #141413;        /* headings and strong text */
+  --text: #2F2E2B;       /* body text */
+  --muted: #6F6E69;      /* captions and labels */
+  /* Accents */
+  --clay: #D97757;       /* primary accent: shapes, rules, large numbers */
+  --clay-deep: #A9502F;  /* accent for small text (readable on ivory) */
+  --clay-tint: #FBEEE8;
+  --clay-line: #F0D3C6;
+  --blue: #6A9BCC;
+  --blue-deep: #3F6F9F;
+  --blue-tint: #EAF1F8;
+  --blue-line: #CFDDEC;
+  --green: #788C5D;
+  --green-deep: #57693F;
+  --green-tint: #EEF1E8;
+  --green-line: #D6DDC9;
+  /* Type */
+  --head: "Poppins", Arial, sans-serif;
+  --body: "Lora", Georgia, serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+
+/* ---------- Page ---------- */
+@page {
+  size: A4;
+  margin: 19mm 20mm 21mm;
+  background: #FAF9F5;
+  /* Chrome can't draw web fonts in page margins, so the footer uses a system font.
+     Each document sets its own @bottom-left title in its <style> block. */
+  @bottom-right {
+    content: counter(page);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #8A8984;
+  }
+}
+/* The cover is a named page: full bleed, no footer. */
+@page cover {
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 10.4pt;
+  line-height: 1.62;
+  color: var(--text);
+  font-kerning: normal;
+  orphans: 3;
+  widows: 3;
+}
+p { margin: 0 0 8.5pt; }
+strong, b { font-weight: 600; color: var(--ink); }
+a { color: var(--clay-deep); text-decoration: none; }
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.4pt 3.5pt;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+ul, ol { margin: 0 0 9pt; padding-left: 15pt; }
+li { margin: 0 0 4pt; padding-left: 2pt; }
+ul li::marker { color: var(--clay); }
+ol li::marker { color: var(--clay-deep); font-family: var(--head); font-weight: 600; font-size: 0.9em; }
+
+/* ---------- Cover (long documents) ---------- */
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 296.5mm;
+  padding: 22mm 22mm 18mm;
+  overflow: hidden;
+  break-after: page;
+  display: flex;
+  flex-direction: column;
+}
+.cover-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--head);
+  font-size: 7.6pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cover-top .tag { color: var(--clay-deep); }
+.cover-art { width: 96mm; margin: 14mm 0 0 auto; }
+.cover-art svg { display: block; width: 100%; height: auto; }
+.cover-title { margin-top: auto; }
+.cover-rule { width: 26mm; height: 3px; border-radius: 2px; background: var(--clay); margin: 0 0 13pt; }
+.cover .cover-h1 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 38pt;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 11pt;
+}
+.cover .subtitle { font-size: 13.5pt; line-height: 1.5; color: #55544F; max-width: 142mm; margin: 0; }
+.cover-foot {
+  margin-top: 16mm;
+  padding-top: 8pt;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--head);
+  font-size: 7.6pt;
+  color: var(--muted);
+}
+
+/* ---------- Document header (short documents, instead of a cover) ---------- */
+.doc-header { margin: 0 0 18pt; padding-bottom: 12pt; border-bottom: 1px solid var(--line); }
+.doc-header .eyebrow { color: var(--clay-deep); margin: 0 0 8pt; }
+.doc-header h1 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 26pt;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 8pt;
+}
+.doc-header .subtitle { font-size: 12pt; line-height: 1.5; color: #55544F; margin: 0; }
+
+/* ---------- Chapters and headings ---------- */
+.chapter { break-before: page; }                         /* every chapter starts on a new page */
+.chapter.flow { break-before: auto; margin-top: 28pt; }  /* opt out: continue on the same page */
+.doc-header + .chapter.flow { margin-top: 0; }
+.chapter-head { break-inside: avoid; break-after: avoid; margin-bottom: 12pt; }
+.chapter-num {
+  display: flex;
+  align-items: center;
+  gap: 8pt;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 8pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clay-deep);
+  margin-bottom: 7pt;
+}
+.chapter-num::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+h2 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 20pt;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0 0 6pt;
+}
+.lede { font-size: 12pt; line-height: 1.55; color: #4A4945; margin: 0; }
+h3 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 12pt;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 17pt 0 6pt;
+  break-after: avoid;
+}
+h4, .eyebrow {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 7.8pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 12pt 0 5pt;
+  break-after: avoid;
+}
+
+/* ---------- Callouts ---------- */
+.callout {
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11pt 13pt 3pt;
+  margin: 11pt 0 13pt;
+  break-inside: avoid;
+}
+.callout > .label {
+  display: block;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 7.4pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5pt;
+}
+.callout.clay { background: var(--clay-tint); border-color: var(--clay-line); }
+.callout.clay > .label { color: var(--clay-deep); }
+.callout.blue { background: var(--blue-tint); border-color: var(--blue-line); }
+.callout.blue > .label { color: var(--blue-deep); }
+.callout.green { background: var(--green-tint); border-color: var(--green-line); }
+.callout.green > .label { color: var(--green-deep); }
+.callout p, .callout ul, .callout ol { margin-bottom: 8pt; }
+
+/* Key points list (used in the short answer) */
+.points { list-style: none; padding: 0; margin: 2pt 0 8pt; }
+.points li { position: relative; padding-left: 14pt; margin-bottom: 5.5pt; }
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6.5pt;
+  width: 6pt;
+  height: 6pt;
+  border-radius: 2px;
+  background: var(--clay);
+}
+
+/* ---------- Tables ---------- */
+.table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  margin: 10pt 0 14pt;
+  break-inside: avoid;
+}
+.table table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.45; }
+.table th {
+  background: var(--sand);
+  text-align: left;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 7pt;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #5E5D58;
+  padding: 6pt 9pt;
+  border-bottom: 1px solid var(--line);
+}
+.table td { padding: 6pt 9pt; vertical-align: top; border-bottom: 1px solid var(--line); }
+.table tr:last-child td { border-bottom: 0; }
+.table td.k { font-family: var(--head); font-weight: 500; font-size: 8.6pt; color: var(--ink); }
+.table td.mid { vertical-align: middle; }
+.table .hl td { background: var(--clay-tint); }
+.table.split { break-inside: auto; }  /* a long table may continue on the next page; the header row repeats */
+
+/* Pills */
+.pill {
+  display: inline-block;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 7pt;
+  letter-spacing: 0.04em;
+  padding: 0.8pt 6pt;
+  border-radius: 99px;
+  white-space: nowrap;
+  vertical-align: 1px;
+  border: 1px solid var(--line);
+  background: var(--sand);
+  color: #5E5D58;
+}
+.pill.yes { background: var(--green-tint); border-color: var(--green-line); color: var(--green-deep); }
+.pill.part { background: var(--blue-tint); border-color: var(--blue-line); color: var(--blue-deep); }
+.pill.clay { background: var(--clay-tint); border-color: var(--clay-line); color: var(--clay-deep); }
+
+/* ---------- Figures (inline SVG) ---------- */
+figure { margin: 12pt 0 14pt; break-inside: avoid; }
+figure .frame { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12pt 12pt 9pt; }
+figure svg { display: block; width: 100%; height: auto; }
+figure.narrow svg { width: 86%; margin: 0 auto; }  /* smaller diagram, same frame */
+figcaption { font-family: var(--head); font-size: 7.6pt; line-height: 1.45; color: var(--muted); margin: 6pt 2pt 0; }
+figcaption b { color: var(--clay-deep); font-weight: 600; letter-spacing: 0.04em; margin-right: 3pt; }
+svg .tt { font-family: var(--head); font-weight: 600; font-size: 12.5px; fill: var(--ink); }
+svg .tt-s { font-family: var(--head); font-weight: 600; font-size: 11px; fill: var(--ink); }
+svg .ts { font-family: var(--head); font-weight: 400; font-size: 9.6px; fill: var(--muted); }
+svg .ti { font-family: var(--head); font-weight: 400; font-size: 9.6px; fill: var(--text); }
+svg .tq { font-family: var(--head); font-weight: 500; font-size: 11px; fill: var(--ink); }
+svg .tl { font-family: var(--head); font-weight: 600; font-size: 8px; letter-spacing: 0.12em; fill: var(--muted); }
+svg .tm { font-family: var(--mono); font-size: 9.2px; fill: var(--ink); }
+svg .tn { font-family: var(--body); font-style: italic; font-size: 11px; fill: var(--muted); }
+svg .white { fill: #FFFFFF; }
+svg .clay { fill: var(--clay-deep); }
+svg .blue { fill: var(--blue-deep); }
+svg .green { fill: var(--green-deep); }
+
+/* ---------- Cards and grids ---------- */
+.grid-2, .grid-3 { display: grid; gap: 9pt; margin: 10pt 0 14pt; break-inside: avoid; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10pt 11pt 5pt; }
+.card.clay { background: var(--clay-tint); border-color: var(--clay-line); }
+.card .label {
+  display: block;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 7pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--clay-deep);
+  margin-bottom: 4pt;
+}
+.card .title { font-family: var(--head); font-weight: 600; font-size: 10pt; line-height: 1.3; color: var(--ink); margin: 0 0 5pt; }
+.card p { font-size: 9.1pt; line-height: 1.5; margin: 0 0 6pt; }
+.card .quote { font-style: italic; font-size: 10.5pt; line-height: 1.45; color: var(--ink); }
+.card .meta { font-family: var(--head); font-size: 7.2pt; color: var(--muted); }
+.card ul:not(.chat), .card ol { font-size: 9.1pt; line-height: 1.5; margin: 0 0 6pt; padding-left: 13pt; }
+.card ul:not(.chat) li, .card ol li { margin-bottom: 2.5pt; }
+
+/* Chat transcript inside cards */
+.chat { list-style: none; padding: 0; margin: 4pt 0 6pt; }
+.chat li { display: grid; grid-template-columns: 38pt 1fr; gap: 6pt; margin: 0 0 5pt; padding: 0; font-size: 8.7pt; line-height: 1.45; }
+.chat .who {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 6.6pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  border-radius: 5px;
+  padding: 1.6pt 0;
+  align-self: start;
+  margin-top: 1pt;
+}
+.who.user { background: var(--sand); color: #5E5D58; }
+.who.app { background: var(--green-tint); color: var(--green-deep); }
+.who.claude { background: var(--clay-tint); color: var(--clay-deep); }
+.who.tool { background: var(--blue-tint); color: var(--blue-deep); }
+.chat code { white-space: normal; }
+
+/* Numbered steps */
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 8pt 0 12pt; }
+.steps li { counter-increment: step; position: relative; padding-left: 24pt; margin: 0 0 7pt; }
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 1pt;
+  width: 15pt;
+  height: 15pt;
+  border-radius: 50%;
+  background: var(--clay);
+  color: #FFFFFF;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 7.6pt;
+  line-height: 15pt;
+  text-align: center;
+}
+
+/* ---------- Code ---------- */
+.code { margin: 8pt 0 12pt; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #F5F3ED; break-inside: avoid; }
+.code .bar {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 6.9pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--sand);
+  border-bottom: 1px solid var(--line);
+  padding: 5pt 10pt;
+}
+.code pre {
+  margin: 0;
+  padding: 9pt 11pt;
+  font-family: var(--mono);
+  font-size: 7.8pt;
+  line-height: 1.55;
+  color: #1F1E1C;
+  white-space: pre;
+  font-variant-ligatures: none;              /* show -> == != as typed, not as symbols */
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+.code .c { color: #8A8984; font-style: italic; }  /* comments */
+.code .s { color: #57693F; }                      /* strings */
+.code .k { color: #A9502F; }                      /* keywords */
+.code .f { color: #3F6F9F; }                      /* function names and numbers */
+
+/* ---------- Contents, glossary, sources ---------- */
+.toc { list-style: none; padding: 0; margin: 4pt 0 0; border-top: 1px solid var(--line); }
+.toc li { display: grid; grid-template-columns: 24pt 1fr; gap: 8pt; padding: 5pt 0; margin: 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.toc a { color: inherit; }
+.toc .n { font-family: var(--head); font-weight: 600; font-size: 9pt; color: var(--clay-deep); padding-top: 0.5pt; }
+.toc .t { display: block; font-family: var(--head); font-weight: 600; font-size: 9.8pt; color: var(--ink); line-height: 1.35; }
+.toc .d { display: block; font-size: 8.9pt; line-height: 1.45; color: var(--muted); }
+
+.glossary { display: grid; grid-template-columns: 40mm 1fr; column-gap: 12pt; margin: 6pt 0 0; border-top: 1px solid var(--line); }
+.glossary dt { font-family: var(--head); font-weight: 600; font-size: 8.8pt; line-height: 1.4; color: var(--ink); padding: 6pt 0; border-bottom: 1px solid var(--line); }
+.glossary dd { margin: 0; padding: 6pt 0; font-size: 9.2pt; line-height: 1.5; border-bottom: 1px solid var(--line); }
+
+.sources { list-style: none; counter-reset: src; padding: 0; margin: 6pt 0 0; border-top: 1px solid var(--line); }
+.sources li { counter-increment: src; position: relative; padding: 6pt 0 6pt 20pt; margin: 0; border-bottom: 1px solid var(--line); font-size: 9pt; line-height: 1.5; break-inside: avoid; }
+.sources li::before { content: counter(src); position: absolute; left: 0; top: 6.5pt; font-family: var(--head); font-weight: 600; font-size: 8pt; color: var(--clay-deep); }
+.sources .url { display: block; font-family: var(--mono); font-size: 7.4pt; color: var(--muted); }
+
+/* ---------- Helpers ---------- */
+.muted { color: var(--muted); }
+.small { font-size: 8.8pt; line-height: 1.5; }
+.note { font-family: var(--head); font-size: 7.6pt; line-height: 1.5; color: var(--muted); margin: -6pt 0 12pt; }
+.keep { break-inside: avoid; }
