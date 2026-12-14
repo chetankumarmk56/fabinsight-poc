@@ -1,0 +1,1404 @@
+{
+ "threads": [
+  {
+   "id": "nL0001",
+   "kind": "lookup",
+   "questions": [
+    "whats the Ith spec for DFB-13G25 at 25C"
+   ]
+  },
+  {
+   "id": "nL0002",
+   "kind": "lookup",
+   "questions": [
+    "How many bars from epi wafer EP-7731-W03 have made it through facet coat so far?"
+   ]
+  },
+  {
+   "id": "nL0003",
+   "kind": "lookup",
+   "questions": [
+    "which reactor grew EP-7748-W02"
+   ]
+  },
+  {
+   "id": "nL0004",
+   "kind": "lookup",
+   "questions": [
+    "list burn-in racks that are full rn"
+   ]
+  },
+  {
+   "id": "nL0005",
+   "kind": "lookup",
+   "questions": [
+    "is BIR-14 running or did maintenance pull it for the PM this morning?"
+   ]
+  },
+  {
+   "id": "nL0006",
+   "kind": "lookup",
+   "questions": [
+    "Hi, quick one before shift change, how many CoC units are waiting to be loaded into burn-in?"
+   ]
+  },
+  {
+   "id": "nL0007",
+   "kind": "lookup",
+   "questions": [
+    "slope eff for chip EP-7731-B12-C044"
+   ]
+  },
+  {
+   "id": "nL0008",
+   "kind": "lookup",
+   "questions": [
+    "Give me the SMSR values for the last 20 chips through spectrum test on LIV-3."
+   ]
+  },
+  {
+   "id": "nL0009",
+   "kind": "lookup",
+   "questions": [
+    "wat bin did EP-7702-B05-C118 end up in"
+   ]
+  },
+  {
+   "id": "nL0010",
+   "kind": "lookup",
+   "questions": [
+    "How many lots are sitting in quarantine at the module line today?"
+   ]
+  },
+  {
+   "id": "nL0011",
+   "kind": "lookup",
+   "questions": [
+    "who quarantined COC-58812 and when"
+   ]
+  },
+  {
+   "id": "nL0012",
+   "kind": "lookup",
+   "questions": [
+    "why's COC-58840 in quarantine, is there a note on it?"
+   ]
+  },
+  {
+   "id": "nL0013",
+   "kind": "lookup",
+   "questions": [
+    "any wire bonders down right now?"
+   ]
+  },
+  {
+   "id": "nL0014",
+   "kind": "lookup",
+   "questions": [
+    "ball shear results WB-17 today"
+   ]
+  },
+  {
+   "id": "nL0015",
+   "kind": "lookup",
+   "questions": [
+    "final test yield lot AL-26-31044"
+   ]
+  },
+  {
+   "id": "nL0016",
+   "kind": "lookup",
+   "questions": [
+    "How many units dropped into HB7 on handler HT-05 yesterday"
+   ]
+  },
+  {
+   "id": "nL0017",
+   "kind": "lookup",
+   "questions": [
+    "top five soft bins on QFN-56 this week"
+   ]
+  },
+  {
+   "id": "nL0018",
+   "kind": "lookup",
+   "questions": [
+    "which DA tool did AL-26-30988 run on"
+   ]
+  },
+  {
+   "id": "nL0019",
+   "kind": "lookup",
+   "questions": [
+    "MLD-3 status?"
+   ]
+  },
+  {
+   "id": "nL0020",
+   "kind": "lookup",
+   "questions": [
+    "how many 400G FR4 modules did we ship in November"
+   ]
+  },
+  {
+   "id": "nL0021",
+   "kind": "lookup",
+   "questions": [
+    "current WIP at TOSA assembly, total units and by work order"
+   ]
+  },
+  {
+   "id": "nL0022",
+   "kind": "lookup",
+   "questions": [
+    "list ROSA lots that have been waiting on active alignment for more than 8 hours"
+   ]
+  },
+  {
+   "id": "nL0023",
+   "kind": "lookup",
+   "questions": [
+    "pull up the test record for serial QDD4-26K04412"
+   ]
+  },
+  {
+   "id": "nL0024",
+   "kind": "lookup",
+   "questions": [
+    "what firmware rev got loaded on the 800G DR8 modules built Tuesday? someone on nights said it was the old one"
+   ]
+  },
+  {
+   "id": "nL0025",
+   "kind": "lookup",
+   "questions": [
+    "TDECQ for the last QSFP28 CWDM4 lot off MFT-2"
+   ]
+  },
+  {
+   "id": "nL0026",
+   "kind": "lookup",
+   "questions": [
+    "hey can you pull the wavelength bin counts for EP-7755-W01, planning wants to know if there's enough 1271s for the Corvane order"
+   ]
+  },
+  {
+   "id": "nL0027",
+   "kind": "lookup",
+   "questions": [
+    "how many VCSEL wafers did G2 grow this week"
+   ]
+  },
+  {
+   "id": "nL0028",
+   "kind": "lookup",
+   "questions": [
+    "oxide aperture measurements for V850-53G wafer G6-1129, all sites please"
+   ]
+  },
+  {
+   "id": "nL0029",
+   "kind": "lookup",
+   "questions": [
+    "PL-980 chips in the die bank by power grade"
+   ]
+  },
+  {
+   "id": "nL0030",
+   "kind": "lookup",
+   "questions": [
+    "How many pump chips failed COD screening last month?"
+   ]
+  },
+  {
+   "id": "nL0031",
+   "kind": "lookup",
+   "questions": [
+    "is there a lot EP-9100? cant find it anywhere in the system"
+   ]
+  },
+  {
+   "id": "nL0032",
+   "kind": "lookup",
+   "questions": [
+    "status of MOCVD R9"
+   ]
+  },
+  {
+   "id": "nL0033",
+   "kind": "lookup",
+   "questions": [
+    "where is EP-7731-W07 right now"
+   ]
+  },
+  {
+   "id": "nL0034",
+   "kind": "lookup",
+   "questions": [
+    "how long has EP-7760 been sitting at regrowth"
+   ]
+  },
+  {
+   "id": "nL0035",
+   "kind": "lookup",
+   "questions": [
+    "regrowth queue for R3 and R5"
+   ]
+  },
+  {
+   "id": "nL0036",
+   "kind": "lookup",
+   "questions": [
+    "85C threshold for every CW-70 chip on bar EP-7719-B03 pls"
+   ]
+  },
+  {
+   "id": "nL0037",
+   "kind": "lookup",
+   "questions": [
+    "How many chips per bar on the DFB-27 mask"
+   ]
+  },
+  {
+   "id": "nL0038",
+   "kind": "lookup",
+   "questions": [
+    "Which bars from EP-7731 got scrapped at bar test, and what was the scrap code on each?"
+   ]
+  },
+  {
+   "id": "nL0039",
+   "kind": "lookup",
+   "questions": [
+    "count of kink flags from LIV-6 today"
+   ]
+  },
+  {
+   "id": "nL0040",
+   "kind": "lookup",
+   "questions": [
+    "who was loading burn-in on night shift thursday, there's a slot mixup I need to ask them about"
+   ]
+  },
+  {
+   "id": "nL0041",
+   "kind": "lookup",
+   "questions": [
+    "Hello! I'm the new planner on the transceiver side. Could you tell me how many TOSA work orders are open at the moment?"
+   ]
+  },
+  {
+   "id": "nL0042",
+   "kind": "lookup",
+   "questions": [
+    "open work orders for OSFP 800G with due dates"
+   ]
+  },
+  {
+   "id": "nL0043",
+   "kind": "lookup",
+   "questions": [
+    "avg test time per module on MFT-2 this week"
+   ]
+  },
+  {
+   "id": "nL0044",
+   "kind": "lookup",
+   "questions": [
+    "units retested on the FT handlers today"
+   ]
+  },
+  {
+   "id": "nL0045",
+   "kind": "lookup",
+   "questions": [
+    "first pass yield at final test for BGA-169 yesterday"
+   ]
+  },
+  {
+   "id": "nL0046",
+   "kind": "lookup",
+   "questions": [
+    "x-ray void % for AL-26-31102"
+   ]
+  },
+  {
+   "id": "nL0047",
+   "kind": "lookup",
+   "questions": [
+    "CSAM delam rejects this month, split by package"
+   ]
+  },
+  {
+   "id": "nL0048",
+   "kind": "lookup",
+   "questions": [
+    "which back-end lots are on MRB hold"
+   ]
+  },
+  {
+   "id": "nL0049",
+   "kind": "lookup",
+   "questions": [
+    "NCRs opened on the pump module line in the last 7 days"
+   ]
+  },
+  {
+   "id": "nL0050",
+   "kind": "lookup",
+   "questions": [
+    "status of QN-26-0412?"
+   ]
+  },
+  {
+   "id": "nL0051",
+   "kind": "lookup",
+   "questions": [
+    "HTOL readout results for the V850-25G qual lot at 500 and 1000 hours"
+   ]
+  },
+  {
+   "id": "nL0052",
+   "kind": "lookup",
+   "questions": [
+    "how long has slot 22 on BIR-07 been cooking"
+   ]
+  },
+  {
+   "id": "nL0053",
+   "kind": "lookup",
+   "questions": [
+    "What burn-in conditions are we running for PL-980, drive current and temperature?"
+   ]
+  },
+  {
+   "id": "nL0054",
+   "kind": "lookup",
+   "questions": [
+    "Which epi runs since 20 Nov used the new TMIn bottle? The lot number on the bottle ends in 447."
+   ]
+  },
+  {
+   "id": "nL0055",
+   "kind": "lookup",
+   "questions": [
+    "PL peak wavelength for EP-7742-W04, centre vs edge"
+   ]
+  },
+  {
+   "id": "nL0056",
+   "kind": "lookup",
+   "questions": [
+    "XRD on the last three R2 runs"
+   ]
+  },
+  {
+   "id": "nL0057",
+   "kind": "lookup",
+   "questions": [
+    "thickness uniformity from G1's last run"
+   ]
+  },
+  {
+   "id": "nL0058",
+   "kind": "lookup",
+   "questions": [
+    "p-cap doping on EP-7738 from the SIMS sample"
+   ]
+  },
+  {
+   "id": "nL0059",
+   "kind": "lookup",
+   "questions": [
+    "cleave yield EP-7731"
+   ]
+  },
+  {
+   "id": "nL0060",
+   "kind": "lookup",
+   "questions": [
+    "How many bars are queued at FCT-2"
+   ]
+  },
+  {
+   "id": "nL0061",
+   "kind": "lookup",
+   "questions": [
+    "AR reflectivity on the last FCT-1 run, from the witness sample"
+   ]
+  },
+  {
+   "id": "nL0062",
+   "kind": "lookup",
+   "questions": [
+    "facet coat run log for 28 Nov"
+   ]
+  },
+  {
+   "id": "nL0063",
+   "kind": "lookup",
+   "questions": [
+    "what do we have quarantined in the die bank"
+   ]
+  },
+  {
+   "id": "nL0064",
+   "kind": "lookup",
+   "questions": [
+    "Average fiber coupling efficiency on AA-04 today"
+   ]
+  },
+  {
+   "id": "nL0065",
+   "kind": "lookup",
+   "questions": [
+    "how many pigtail breaks this week?"
+   ]
+  },
+  {
+   "id": "nL0066",
+   "kind": "lookup",
+   "questions": [
+    "which lens attach epoxy lot went into TOSA work order WO-61842"
+   ]
+  },
+  {
+   "id": "nL0067",
+   "kind": "lookup",
+   "questions": [
+    "TEC current spec for the PM-976 butterfly"
+   ]
+  },
+  {
+   "id": "nL0068",
+   "kind": "lookup",
+   "questions": [
+    "pump modules in temp cycling at the moment and when are they due out"
+   ]
+  },
+  {
+   "id": "nL0069",
+   "kind": "lookup",
+   "questions": [
+    "hermetic leak test failures this month, count only"
+   ]
+  },
+  {
+   "id": "nL0070",
+   "kind": "lookup",
+   "questions": [
+    "which gold wire spool has WB-22 been running since Monday"
+   ]
+  },
+  {
+   "id": "nL0071",
+   "kind": "lookup",
+   "questions": [
+    "which of the copper wire bonders are set up for QFN-56"
+   ]
+  },
+  {
+   "id": "nL0072",
+   "kind": "lookup",
+   "questions": [
+    "strips per magazine on MLD-2 for QFN-32?"
+   ]
+  },
+  {
+   "id": "nL0073",
+   "kind": "lookup",
+   "questions": [
+    "mould compound lot loaded on MLD-1 right now"
+   ]
+  },
+  {
+   "id": "nL0074",
+   "kind": "lookup",
+   "questions": [
+    "queue at the post mould cure oven PMC-2"
+   ]
+  },
+  {
+   "id": "nL0075",
+   "kind": "lookup",
+   "questions": [
+    "How many reels are waiting at the QA gate"
+   ]
+  },
+  {
+   "id": "nL0076",
+   "kind": "lookup",
+   "questions": [
+    "test program revision on HT-09"
+   ]
+  },
+  {
+   "id": "nL0077",
+   "kind": "lookup",
+   "questions": [
+    "touchdowns on the HT-03 contactor since the last change"
+   ]
+  },
+  {
+   "id": "nL0078",
+   "kind": "lookup",
+   "questions": [
+    "bin 1 count for FT-31044"
+   ]
+  },
+  {
+   "id": "nL0079",
+   "kind": "lookup",
+   "questions": [
+    "hello can u give me list of all Arvel Semi lots that are in house"
+   ]
+  },
+  {
+   "id": "nL0080",
+   "kind": "lookup",
+   "questions": [
+    "due date of AL-26-31210"
+   ]
+  },
+  {
+   "id": "nL0081",
+   "kind": "lookup",
+   "questions": [
+    "how many wafers arrived from Quantira this week for assembly"
+   ]
+  },
+  {
+   "id": "nL0082",
+   "kind": "lookup",
+   "questions": [
+    "die bank inventory for AV-2204"
+   ]
+  },
+  {
+   "id": "nL0083",
+   "kind": "lookup",
+   "questions": [
+    "which saw cut AL-26-31166"
+   ]
+  },
+  {
+   "id": "nL0084",
+   "kind": "lookup",
+   "questions": [
+    "DS-04 blade change history"
+   ]
+  },
+  {
+   "id": "nL0085",
+   "kind": "lookup",
+   "questions": [
+    "pls list operators who are certifed on laser welder LW-2, I need one for tomorrow 6am"
+   ]
+  },
+  {
+   "id": "nL0086",
+   "kind": "lookup",
+   "questions": [
+    "who e-signed the deviation on EP-7731"
+   ]
+  },
+  {
+   "id": "nL0087",
+   "kind": "lookup",
+   "questions": [
+    "Which epi wafer did module serial QSF28-26L09918 come from? I need the full genealogy back to the wafer, chip, CoC and TOSA."
+   ]
+  },
+  {
+   "id": "nL0088",
+   "kind": "lookup",
+   "questions": [
+    "for EP-7740-W06 which chips ended up in which TOSAs"
+   ]
+  },
+  {
+   "id": "nL0089",
+   "kind": "lookup",
+   "questions": [
+    "how many VCSEL arrays passed probe on G6-1132"
+   ]
+  },
+  {
+   "id": "nL0090",
+   "kind": "lookup",
+   "questions": [
+    "wafer level LIV yield for V940-ARR by wafer, this week"
+   ]
+  },
+  {
+   "id": "nL0091",
+   "kind": "lookup",
+   "questions": [
+    "okay so I need the um number of V850 die with the aperture out of spec this month, and just the wafers they came from, that's it"
+   ]
+  },
+  {
+   "id": "nL0092",
+   "kind": "lookup",
+   "questions": [
+    "is R4 in bakeout?"
+   ]
+  },
+  {
+   "id": "nL0093",
+   "kind": "lookup",
+   "questions": [
+    "When was R2 last wet cleaned?"
+   ]
+  },
+  {
+   "id": "nL0094",
+   "kind": "lookup",
+   "questions": [
+    "R5 runs since susceptor change"
+   ]
+  },
+  {
+   "id": "nL0095",
+   "kind": "lookup",
+   "questions": [
+    "growth recipe version on R1"
+   ]
+  },
+  {
+   "id": "nL0096",
+   "kind": "lookup",
+   "questions": [
+    "number of epi runs this month per reactor, R1 to R6"
+   ]
+  },
+  {
+   "id": "nL0097",
+   "kind": "lookup",
+   "questions": [
+    "target wavelength and window for CWDM lane 1291"
+   ]
+  },
+  {
+   "id": "nL0098",
+   "kind": "lookup",
+   "questions": [
+    "chips from EP-7752 binned to the 1311 lane"
+   ]
+  },
+  {
+   "id": "nL0099",
+   "kind": "lookup",
+   "questions": [
+    "how many bars on hold at bar test"
+   ]
+  },
+  {
+   "id": "nL0100",
+   "kind": "lookup",
+   "questions": [
+    "show me the chip test data for bar EP-7731-B12"
+   ]
+  },
+  {
+   "id": "nL0101",
+   "kind": "lookup",
+   "questions": [
+    "SMSR spec EML-100G"
+   ]
+  },
+  {
+   "id": "nL0102",
+   "kind": "lookup",
+   "questions": [
+    "average extinction ratio on the EML chips tested on LIV-5 yesterday"
+   ]
+  },
+  {
+   "id": "nL0103",
+   "kind": "lookup",
+   "questions": [
+    "who released quarantine ticket QT-1184?"
+   ]
+  },
+  {
+   "id": "nL0104",
+   "kind": "lookup",
+   "questions": [
+    "Sorry to bother you, I know you're busy with everyone's requests this morning, but could you please tell me how many PL-980 chips failed burn-in this week? Just the number is fine, thank you so much."
+   ]
+  },
+  {
+   "id": "nL0105",
+   "kind": "lookup",
+   "questions": [
+    "which burn-in rack has a temp alarm"
+   ]
+  },
+  {
+   "id": "nL0106",
+   "kind": "lookup",
+   "questions": [
+    "BIR-19 alarms past 48h"
+   ]
+  },
+  {
+   "id": "nL0107",
+   "kind": "lookup",
+   "questions": [
+    "transceivers held for DDM calibration"
+   ]
+  },
+  {
+   "id": "nL0108",
+   "kind": "lookup",
+   "questions": [
+    "how many 400G modules in the RMA queue"
+   ]
+  },
+  {
+   "id": "nL0109",
+   "kind": "lookup",
+   "questions": [
+    "Please tell me the RMAs from Helix Datacom in Q4, with failure description if it is there"
+   ]
+  },
+  {
+   "id": "nL0110",
+   "kind": "lookup",
+   "questions": [
+    "what are we shipping to Corvane Networks this week"
+   ]
+  },
+  {
+   "id": "nL0111",
+   "kind": "lookup",
+   "questions": [
+    "wire pull results on WB-05 this shift"
+   ]
+  },
+  {
+   "id": "nL0112",
+   "kind": "lookup",
+   "questions": [
+    "bond line thickness DA-02 last lot"
+   ]
+  },
+  {
+   "id": "nL0113",
+   "kind": "lookup",
+   "questions": [
+    "when does the epoxy syringe on DA-06 expire"
+   ]
+  },
+  {
+   "id": "nL0114",
+   "kind": "lookup",
+   "questions": [
+    "how many handlers are down at final test and since when"
+   ]
+  },
+  {
+   "id": "nL0115",
+   "kind": "lookup",
+   "questions": [
+    "HT-11 down reason"
+   ]
+  },
+  {
+   "id": "nL0116",
+   "kind": "lookup",
+   "questions": [
+    "CoC lots that came off DB-02 today"
+   ]
+  },
+  {
+   "id": "nL0117",
+   "kind": "lookup",
+   "questions": [
+    "number of laser bars in the cleave queue"
+   ]
+  },
+  {
+   "id": "nL0118",
+   "kind": "lookup",
+   "questions": [
+    "Please tell me the burn in result of lot COC-58901, it is finish or not yet?"
+   ]
+  },
+  {
+   "id": "nL0119",
+   "kind": "lookup",
+   "questions": [
+    "how many hot lots in the InP fab right now"
+   ]
+  },
+  {
+   "id": "nL0120",
+   "kind": "lookup",
+   "questions": [
+    "quick count, modules built today on line 2"
+   ]
+  },
+  {
+   "id": "nL0121",
+   "kind": "analysis",
+   "questions": [
+    "compare Ith distributions for DFB-13G25 wafers grown on R2 vs R5 this quarter, is there a real difference or just noise"
+   ]
+  },
+  {
+   "id": "nL0122",
+   "kind": "analysis",
+   "questions": [
+    "Is slope efficiency on the CW-70 chips trending down since October?"
+   ]
+  },
+  {
+   "id": "nL0123",
+   "kind": "analysis",
+   "questions": [
+    "burn-in drop-out rate by rack, BIR-01 through BIR-24, last 60 days. any rack stand out?"
+   ]
+  },
+  {
+   "id": "nL0124",
+   "kind": "analysis",
+   "questions": [
+    "Which reactor gives us the tightest wavelength spread for the CWDM4 lanes?"
+   ]
+  },
+  {
+   "id": "nL0125",
+   "kind": "analysis",
+   "questions": [
+    "If we cut PL-980 burn-in from 48 h to 24 h, how many more chips a week could we push through, and going by when past failures actually happened in the cycle, how many bad chips would slip through to the customer?"
+   ]
+  },
+  {
+   "id": "nL0126",
+   "kind": "analysis",
+   "questions": [
+    "rank the active alignment stations by coupling efficiency and cycle time"
+   ]
+  },
+  {
+   "id": "nL0127",
+   "kind": "analysis",
+   "questions": [
+    "final test yield by package, Nov vs Oct"
+   ]
+  },
+  {
+   "id": "nL0128",
+   "kind": "analysis",
+   "questions": [
+    "gold vs copper wire lines, how do the bond yields compare over the last quarter"
+   ]
+  },
+  {
+   "id": "nL0129",
+   "kind": "analysis",
+   "questions": [
+    "Based on current TOSA and ROSA WIP, what will 400G FR4 module output look like over the next four weeks?"
+   ]
+  },
+  {
+   "id": "nL0130",
+   "kind": "analysis",
+   "questions": [
+    "Do we need a second shift on the facet coaters? Look at queue time at FCT-1 and FCT-2 over the past month and tell me what you think."
+   ]
+  },
+  {
+   "id": "nL0131",
+   "kind": "analysis",
+   "questions": [
+    "For EML-100G, what share of chip loss happens at bar test vs chip test vs burn-in"
+   ]
+  },
+  {
+   "id": "nL0132",
+   "kind": "analysis",
+   "questions": [
+    "SMSR fail rate by week since september"
+   ]
+  },
+  {
+   "id": "nL0133",
+   "kind": "analysis",
+   "questions": [
+    "VCSEL wafer yield inner zone vs outer ring, does it depend on which reactor"
+   ]
+  },
+  {
+   "id": "nL0134",
+   "kind": "analysis",
+   "questions": [
+    "is the new mould compound actually better for wire sweep than the old one? we only switched on MLD-2 and MLD-4"
+   ]
+  },
+  {
+   "id": "nL0135",
+   "kind": "analysis",
+   "questions": [
+    "compare retest rate HT-03 vs HT-07 on the same device, AV-2204"
+   ]
+  },
+  {
+   "id": "nL0136",
+   "kind": "analysis",
+   "questions": [
+    "chips shipped per epi wafer by product, last 3 months"
+   ]
+  },
+  {
+   "id": "nL0137",
+   "kind": "analysis",
+   "questions": [
+    "the QSFP-DD line cycle time is so much longer than QSFP28, where does the extra time go"
+   ]
+  },
+  {
+   "id": "nL0138",
+   "kind": "analysis",
+   "questions": [
+    "has the 1271 lane always yielded lower than the other three or is that new"
+   ]
+  },
+  {
+   "id": "nL0139",
+   "kind": "analysis",
+   "questions": [
+    "what would it take to get the module line to 12k units a week? where are the bottlenecks and what would you add first"
+   ]
+  },
+  {
+   "id": "nL0140",
+   "kind": "analysis",
+   "questions": [
+    "is burn-in catching anything on V850-25G these days or could we drop it to a sample plan"
+   ]
+  },
+  {
+   "id": "nL0141",
+   "kind": "analysis",
+   "questions": [
+    "explain the yield gap between the EP-77xx wafers and the EP-76xx ones"
+   ]
+  },
+  {
+   "id": "nL0142",
+   "kind": "analysis",
+   "questions": [
+    "MTBF for the wire bonders, grouped by model"
+   ]
+  },
+  {
+   "id": "nL0143",
+   "kind": "analysis",
+   "questions": [
+    "die shear on CoC over time per bonder"
+   ]
+  },
+  {
+   "id": "nL0144",
+   "kind": "analysis",
+   "questions": [
+    "Does pocket position on the MOCVD platter affect Ith? R3 has 8 pockets, check the last 40 runs"
+   ]
+  },
+  {
+   "id": "nL0145",
+   "kind": "analysis",
+   "questions": [
+    "compare bin distributions across testers for AV-2204 last two weeks"
+   ]
+  },
+  {
+   "id": "nL0146",
+   "kind": "analysis",
+   "questions": [
+    "which customer's lots stay longest in quarantine, avg days"
+   ]
+  },
+  {
+   "id": "nL0147",
+   "kind": "analysis",
+   "questions": [
+    "spare burn-in capacity next week if the PL-980 build plan holds?"
+   ]
+  },
+  {
+   "id": "nL0148",
+   "kind": "analysis",
+   "questions": [
+    "OEE per handler last week, worst three and why they're low"
+   ]
+  },
+  {
+   "id": "nL0149",
+   "kind": "analysis",
+   "questions": [
+    "module test first pass yield day shift vs night shift"
+   ]
+  },
+  {
+   "id": "nL0150",
+   "kind": "analysis",
+   "questions": [
+    "T0 trend (Ith at 85C vs 25C) across this quarter's DFB wafers"
+   ]
+  },
+  {
+   "id": "nL0151",
+   "kind": "analysis",
+   "questions": [
+    "Is there a correlation between PL wavelength on the epi wafer and the final lasing bin? If it's strong we could pre-sort wafers by lane before processing."
+   ]
+  },
+  {
+   "id": "nL0152",
+   "kind": "analysis",
+   "questions": [
+    "scrap by step at the laser fab, units and %"
+   ]
+  },
+  {
+   "id": "nL0153",
+   "kind": "analysis",
+   "questions": [
+    "how are we tracking against the Helix Datacom commit for December"
+   ]
+  },
+  {
+   "id": "nL0154",
+   "kind": "analysis",
+   "questions": [
+    "pareto of NCR categories at the module line in Q4 compared to Q3"
+   ]
+  },
+  {
+   "id": "nL0155",
+   "kind": "analysis",
+   "questions": [
+    "Compare die attach void % across DA tools and across epoxy lots, is it the tool or the material?"
+   ]
+  },
+  {
+   "id": "nL0156",
+   "kind": "analysis",
+   "questions": [
+    "R3 had a small leak last week. Is the post-repair data good enough to release it, or should we run another qual wafer first?"
+   ]
+  },
+  {
+   "id": "nL0157",
+   "kind": "analysis",
+   "questions": [
+    "units per hour on the mould presses, trend over 8 weeks"
+   ]
+  },
+  {
+   "id": "nL0158",
+   "kind": "analysis",
+   "questions": [
+    "what yield should we expect for the next ten V940 array wafers, going by recent ones"
+   ]
+  },
+  {
+   "id": "nL0159",
+   "kind": "analysis",
+   "questions": [
+    "Does coupling efficiency on AA-02 drift during the shift?"
+   ]
+  },
+  {
+   "id": "nL0160",
+   "kind": "analysis",
+   "questions": [
+    "HTOL drift old passivation vs new, V850"
+   ]
+  },
+  {
+   "id": "nL0161",
+   "kind": "root_cause",
+   "questions": [
+    "Ith jumped about 2 mA on the EP-7748 wafers, why?"
+   ]
+  },
+  {
+   "id": "nL0162",
+   "kind": "root_cause",
+   "questions": [
+    "SMSR fails on DFB-27 lane 1331 doubled since Nov 20. find the cause pls, check grating litho, regrowth reactor and the coat runs"
+   ]
+  },
+  {
+   "id": "nL0163",
+   "kind": "root_cause",
+   "questions": [
+    "why are we losing so many PL-980 chips in burn-in this week"
+   ]
+  },
+  {
+   "id": "nL0164",
+   "kind": "root_cause",
+   "questions": [
+    "BIR-11 keeps killing units early in the cycle. Is it the rack or the chips we're putting in it?"
+   ]
+  },
+  {
+   "id": "nL0165",
+   "kind": "root_cause",
+   "questions": [
+    "Since about Wednesday we're seeing chipped and pitted facets on bars coming out of FCT-2, FCT-1 looks fine. Nothing was logged as changed on the tool. Can you go through the run log, the fixture ids, the bar loading and whoever ran it and tell me what's different?"
+   ]
+  },
+  {
+   "id": "nL0166",
+   "kind": "root_cause",
+   "questions": [
+    "coupling efficiency down on AA-05 since yesterday why"
+   ]
+  },
+  {
+   "id": "nL0167",
+   "kind": "root_cause",
+   "questions": [
+    "QFN-56 final test yield fell to 91% yesterday, it's normally around 98. What happened?"
+   ]
+  },
+  {
+   "id": "nL0168",
+   "kind": "root_cause",
+   "questions": [
+    "HB4 leakage spike on AL-26-31102, why"
+   ]
+  },
+  {
+   "id": "nL0169",
+   "kind": "root_cause",
+   "questions": [
+    "why so many NSOP on WB-12 tonight, the operator says it's the capillary but it was changed at 8pm"
+   ]
+  },
+  {
+   "id": "nL0170",
+   "kind": "root_cause",
+   "questions": [
+    "wire sweep rejects after MLD-4, cause?"
+   ]
+  },
+  {
+   "id": "nL0171",
+   "kind": "root_cause",
+   "questions": [
+    "V850 wafer yield dropped after the G3 maintenance last week. what did they change?"
+   ]
+  },
+  {
+   "id": "nL0172",
+   "kind": "root_cause",
+   "questions": [
+    "Why are R4 runs drifting red, about 3 nm over the last ten runs?"
+   ]
+  },
+  {
+   "id": "nL0173",
+   "kind": "root_cause",
+   "questions": [
+    "more 400G modules failing TDECQ than usual, can you dig into it, is it the EML chips, the driver or the test station"
+   ]
+  },
+  {
+   "id": "nL0174",
+   "kind": "root_cause",
+   "questions": [
+    "Why are so many CoC parts failing visual after die bond?"
+   ]
+  },
+  {
+   "id": "nL0175",
+   "kind": "root_cause",
+   "questions": [
+    "why is EP-7760 a week behind, it was supposed to be at bar test by now"
+   ]
+  },
+  {
+   "id": "nL0176",
+   "kind": "root_cause",
+   "questions": [
+    "cleave yield on EP-7735 tanked to like 60%, the other wafers in the same batch were fine. thinning? scribe? something in epi? pls look"
+   ]
+  },
+  {
+   "id": "nL0177",
+   "kind": "root_cause",
+   "questions": [
+    "kink rate on CW-70 is up, whats causing it"
+   ]
+  },
+  {
+   "id": "nL0178",
+   "kind": "root_cause",
+   "questions": [
+    "ROSA responsivity is low this week, what's behind it"
+   ]
+  },
+  {
+   "id": "nL0179",
+   "kind": "root_cause",
+   "questions": [
+    "Quantira wafers keep getting quarantined at incoming, why does this keep happening"
+   ]
+  },
+  {
+   "id": "nL0180",
+   "kind": "root_cause",
+   "questions": [
+    "HTOL failures on the V940 qual, what do the failing parts have in common: wafer, reactor, aperture, rack?"
+   ]
+  },
+  {
+   "id": "nL0181",
+   "kind": "root_cause",
+   "questions": [
+    "module test output dropped on Thursday by about a third, figure out why. was it testers down, no material coming from TOSA, or something else"
+   ]
+  },
+  {
+   "id": "nL0182",
+   "kind": "root_cause",
+   "questions": [
+    "why are we seeing more delam on BGA-169 in CSAM"
+   ]
+  },
+  {
+   "id": "nL0183",
+   "kind": "root_cause",
+   "questions": [
+    "HT-05 is binning loads into HB7 (opens), why"
+   ]
+  },
+  {
+   "id": "nL0184",
+   "kind": "root_cause",
+   "questions": [
+    "the bars from the wafer edge have lower slope efficiency, is that epi or processing"
+   ]
+  },
+  {
+   "id": "nL0185",
+   "kind": "root_cause",
+   "questions": [
+    "Customer RMA on the 800G DR8, three units dead after two weeks in the field. What do those three have in common in our build and test data?"
+   ]
+  },
+  {
+   "id": "nL0186",
+   "kind": "root_cause",
+   "questions": [
+    "im the DA engineer, voids on DA-03 went from under 2% to 9% since monday, same epoxy part number but maybe new lot, same dispense recipe as far as i know. root cause?"
+   ]
+  },
+  {
+   "id": "nL0187",
+   "kind": "root_cause",
+   "questions": [
+    "why are the burn-in racks full all the time when PL-980 volume hasn't changed"
+   ]
+  },
+  {
+   "id": "nL0188",
+   "kind": "root_cause",
+   "questions": [
+    "R1 run EP-7771 came out hazy with bad morphology, what went wrong"
+   ]
+  },
+  {
+   "id": "nL0189",
+   "kind": "root_cause",
+   "questions": [
+    "We had dark line defects show up on PL-980 chips that failed burn-in in November. I want to know whether it traces back to a specific epi run, the facet coat, or the die bond on carrier, so check all three and tell me which one fits the failures best."
+   ]
+  },
+  {
+   "id": "nL0190",
+   "kind": "root_cause",
+   "questions": [
+    "Why is the module line behind plan this week?"
+   ]
+  },
+  {
+   "id": "nL0191",
+   "kind": "root_cause",
+   "questions": [
+    "why are the V940 arrays failing the emitter uniformity spec"
+   ]
+  },
+  {
+   "id": "nL0192",
+   "kind": "root_cause",
+   "questions": [
+    "why do lots sit so long at facet coat, its always 2 days+"
+   ]
+  },
+  {
+   "id": "nL0193",
+   "kind": "root_cause",
+   "questions": [
+    "a whole tray of TOSAs failed hermetic leak this morning, what happened"
+   ]
+  },
+  {
+   "id": "nL0194",
+   "kind": "root_cause",
+   "questions": [
+    "lens shift after cure on the TOSA line, why"
+   ]
+  },
+  {
+   "id": "nL0195",
+   "kind": "root_cause",
+   "questions": [
+    "low ER on EML chips from EP-7744, why"
+   ]
+  },
+  {
+   "id": "nL0196",
+   "kind": "root_cause",
+   "questions": [
+    "are the bins swapped on HT-08? the pass rate looks way too good for this device"
+   ]
+  },
+  {
+   "id": "nL0197",
+   "kind": "root_cause",
+   "questions": [
+    "AV-2204 lots built from Quantira wafer lot WFQ-8830 have bad final test yield, why"
+   ]
+  },
+  {
+   "id": "nL0198",
+   "kind": "root_cause",
+   "questions": [
+    "die cracks after back-grind on AL-26-31155, find the root cause"
+   ]
+  },
+  {
+   "id": "nL0199",
+   "kind": "root_cause",
+   "questions": [
+    "TEC failures on PM-976 modules at final test went up this month, supplier says their parts are fine. Is it them or us (solder, assembly station, test)?"
+   ]
+  },
+  {
+   "id": "nL0200",
+   "kind": "root_cause",
+   "questions": [
+    "the wavelength bins shifted blue on the last batch, why"
+   ]
+  }
+ ]
+}

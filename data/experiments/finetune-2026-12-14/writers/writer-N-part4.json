@@ -1,0 +1,12 @@
+{ "threads": [
+  { "id": "nN0531", "kind": "export", "questions": ["the planners want an xlsx every monday with lots due in the next 14 days, current step, remaining steps, and a red flag if remaining std time is more than the time left. can you make this weeks one"] },
+  { "id": "nN0532", "kind": "export", "questions": ["exprot SCN02 SCN04 lots from 25-30 nov w/ CD measure result holds if any"] },
+  { "id": "nN0533", "kind": "export", "questions": ["ok its for the customer return on L26031 again, they now want the same file for its sister lots started the same day, one sheet each please"] },
+  { "id": "nN0534", "kind": "export", "questions": ["Sorry if this is basic. Excel with all five products, die per wafer, target yield, and the actual November yield in the next column. Thanks."] },
+  { "id": "nN0535", "kind": "export", "questions": ["EXCEL. FUR01-04. EVERY ALARM SINCE OCT 1. REASON AND MINUTES"] },
+  { "id": "nN0536", "kind": "export", "questions": ["for the ISO audit pls export all containers that were dispositioned rework in Q4 with the NCR number, rework operation and the e-sig of who approved"] },
+  { "id": "nN0537", "kind": "export", "questions": ["chip level LIV + burn-in delta for wavelength bin 1550.12 this month, xlsx, one row per chip"] },
+  { "id": "nN0538", "kind": "export", "questions": ["csv of every SFC that scrapped at op 0070 in SAP ME since oct, with nc code"] },
+  { "id": "nN0539", "kind": "export", "questions": ["need a file of the cells from batch CB-77140 that failed grading, with the formation channel and the ageing room they were in"] },
+  { "id": "nN0540", "kind": "export", "questions": ["hi can u give me an excel of the bin summary of all QFN lots that went through tester T-07 last week, the customer wants it, but take out our internal comments"] }
+] }

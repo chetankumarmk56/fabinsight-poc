@@ -1,0 +1,233 @@
+{"id": "nH0538.1", "earlier": [], "question": "who's the customer for RF-65 again"}
+{"id": "nH0496.1", "earlier": [], "question": "I'm doing the night handover. How many lots are waiting at LITHO right now?"}
+{"id": "nH0437.1", "earlier": [], "question": "Weekly delivery review deck: on-time by customer, late lots with the cause for each, at-risk lots for next week, and actions with owners left blank."}
+{"id": "nH0489.1", "earlier": [], "question": "ok I'm off, it's been a long double shift, thanks for the help with the late lots"}
+{"id": "nH0514.2", "earlier": ["I need an export of all lots completed in November"], "question": "add the customer and days early or late"}
+{"id": "nH0519.1", "earlier": [], "question": "how many lots does Nordwave have in line"}
+{"id": "nH0523.1", "earlier": [], "question": "lot L26290 history"}
+{"id": "nZ0039.1", "earlier": [], "question": "So for the past two weeks we've been getting a lot more scratches after Metal CMP. The yield team blames the slurry, maintenance says it's the pads on CMP01, and honestly I think it's coming from something upstream. Everyone has an opinion and nobody has data. Can you go through what we have and tell me which one it actually is?"}
+{"id": "nH0543.1", "earlier": [], "question": "hi, I'm the ops manager for the backend line now. How many lots are at die attach?"}
+{"id": "nH0444.1", "earlier": [], "question": "pptx: November in numbers for the ops team. starts, outs, WIP, cycle time, on-time, holds, scrap"}
+{"id": "nH0538.3", "earlier": ["who's the customer for RF-65 again", "how many of their lots are active"], "question": "and on hold"}
+{"id": "nH0438.1", "earlier": [], "question": "deck for the operators' town hall: thanks for November, the moves record, fewer holds. simple charts, friendly tone, nothing that singles anyone out"}
+{"id": "nH0507.2", "earlier": ["count of lots by status"], "question": "the OnHold ones by reason"}
+{"id": "nH0521.1", "earlier": [], "question": "which operators placed holds yesterday"}
+{"id": "nH0483.1", "earlier": [], "question": "Happy December everyone, first day of the month, let's go"}
+{"id": "nH0504.2", "earlier": ["average cycle time for lots completed in November"], "question": "by priority"}
+{"id": "nH0525.1", "earlier": [], "question": "Holds released today"}
+{"id": "nH0540.1", "earlier": [], "question": "how many chip lots are quarantined right now"}
+{"id": "nH0536.1", "earlier": [], "question": "lots due in December for Skylink"}
+{"id": "nH0496.5", "earlier": ["which ones are Hot", "has any of them been waiting more than 8 hours", "why? are the scanners down or is it just volume"], "question": "write 3 lines I can paste into the handover log"}
+{"id": "nH0528.4", "earlier": ["We're short on operators tonight, only 6 instead of 9. Where's the WIP right now by area?", "which areas have Hot lots", "if we only staff three areas properly, which three"], "question": "what happens to the lots in the other areas, how late do they get"}
+{"id": "nH0464.1", "earlier": [], "question": "quarterly deck for the photonics site: chip lots out, quarantine count, burn-in yield, LIV pass rate"}
+{"id": "nH0531.3", "earlier": ["What was the average hold duration in November?", "by reason"], "question": "which reason got worse vs October"}
+{"id": "nH0471.1", "earlier": [], "question": "how often does your lot data refresh, every minute or overnight?"}
+{"id": "nH0544.1", "earlier": [], "question": "starts today"}
+{"id": "nH0540.2", "earlier": ["how many chip lots are quarantined right now"], "question": "by reason"}
+{"id": "nH0513.2", "earlier": ["lots started yesterday"], "question": "for which customers"}
+{"id": "nZ0048.1", "earlier": [], "question": "chart wip per area"}
+{"id": "nH0461.1", "earlier": [], "question": "Lumen Display visit next Tuesday. I need slides on their DRV-130 lots in line, delivery over the last 3 months and our improvement actions. No operator names and no internal hold comments please."}
+{"id": "nH0493.2", "earlier": ["Where's L26144?"], "question": "how long has it been there"}
+{"id": "nH0449.1", "earlier": [], "question": "short deck I can send to Skylink explaining the November shortfall lot by lot and what we're changing"}
+{"id": "nH0520.3", "earlier": ["outs this week so far", "are we on pace for 120 wafers by Sunday"], "question": "what would it take to get there"}
+{"id": "nH0510.2", "earlier": ["hold count this week"], "question": "vs the same week last month"}
+{"id": "nH0543.2", "earlier": ["hi, I'm the ops manager for the backend line now. How many lots are at die attach?"], "question": "and wire bond"}
+{"id": "nH0439.1", "earlier": [], "question": "slide pack arguing for an earliest-due-date-first dispatch rule at litho, with the evidence from our own queues and what we expect it to save"}
+{"id": "nH0534.2", "earlier": ["hot lot count today vs a month ago"], "question": "why the increase"}
+{"id": "nH0462.1", "earlier": [], "question": "deck for the weekly MRB meeting: open NCRs, dispositions pending, containers on hold, ageing"}
+{"id": "nH0509.3", "earlier": ["list lots that arrived at Gate Litho in the last 4 hours", "and their priorities"], "question": "which scanner will each one go on"}
+{"id": "nH0527.2", "earlier": ["starts in November by product"], "question": "and outs"}
+{"id": "nH0480.1", "earlier": [], "question": "what's the difference between asking you and just running the WIP report myself?"}
+{"id": "nZ0047.1", "earlier": ["What's the yield for SENSOR-90 this week?", "and RF-65?"], "question": "why is it lower?"}
+{"id": "nZ0053.1", "earlier": [], "question": "how many lots completed yesterday"}
+{"id": "nH0463.1", "earlier": [], "question": "slides for the batch release review: batches released, time from manufacture to release, deviations still open"}
+{"id": "nH0501.3", "earlier": ["how many lots are overdue at this moment", "sorted by how late"], "question": "export that with product, customer, step and days late"}
+{"id": "nH0541.1", "earlier": [], "question": "batches awaiting QA release"}
+{"id": "nH0492.1", "earlier": [], "question": "lots on hold for more than 5 days?"}
+{"id": "nH0478.1", "earlier": [], "question": "can my whole team use this or is it just me"}
+{"id": "nH0516.3", "earlier": ["Can you give me WIP by step?", "only wafers, not lots"], "question": "now split by customer"}
+{"id": "nH0515.1", "earlier": [], "question": "longest open hold"}
+{"id": "nH0535.2", "earlier": ["any lot been sitting at one step for more than a week"], "question": "none on hold?"}
+{"id": "nH0474.1", "earlier": [], "question": "night all, handing over to days"}
+{"id": "nH0503.3", "earlier": ["what did OP-14 move today", "and yesterday"], "question": "is that more or less than the other night operators"}
+{"id": "nH0516.5", "earlier": ["only wafers, not lots", "now split by customer", "turn it into a stacked bar chart"], "question": "add a line for last week's WIP at each step"}
+{"id": "nH0524.2", "earlier": ["Shift lead here. What's waiting at Wafer Probe?"], "question": "which prober is free"}
+{"id": "nH0537.2", "earlier": ["count of lots that went through ETC02 this week"], "question": "which products"}
+{"id": "nH0486.1", "earlier": [], "question": "Do you remember what we talked about yesterday? The hold backlog thing."}
+{"id": "nH0528.2", "earlier": ["We're short on operators tonight, only 6 instead of 9. Where's the WIP right now by area?"], "question": "which areas have Hot lots"}
+{"id": "nH0530.2", "earlier": ["Metrology OOS holds still open, which lots"], "question": "at which steps"}
+{"id": "nH0517.2", "earlier": ["L26188 held?"], "question": "since when"}
+{"id": "nH0501.1", "earlier": [], "question": "how many lots are overdue at this moment"}
+{"id": "nZ0049.1", "earlier": [], "question": "is MCU-40LP wip higher than usual at Spacer Deposition"}
+{"id": "nH0447.1", "earlier": [], "question": "deck comparing day and night shift over November: moves, holds raised, holds released, lots completed. Neutral tone, no blaming please."}
+{"id": "nH0505.4", "earlier": ["Morning. Voltera called asking about PMIC-180 deliveries. How many of their lots are due in the next 2 weeks?", "where are they in the route", "any on hold"], "question": "will they all make it"}
+{"id": "nH0511.1", "earlier": [], "question": "count of High lots in the line"}
+{"id": "nH0526.2", "earlier": ["how many lots per customer completed late this quarter"], "question": "why mostly Lumen"}
+{"id": "nH0508.1", "earlier": [], "question": "which step is holding the most WIP right now"}
+{"id": "nH0509.2", "earlier": ["list lots that arrived at Gate Litho in the last 4 hours"], "question": "and their priorities"}
+{"id": "nH0440.1", "earlier": [], "question": "Optisense QBR deck: lots started, shipped, on-time, the holds they requested and how long those took, outlook for Q1"}
+{"id": "nH0452.1", "earlier": [], "question": "presentation on the cycle time breakdown, queue vs process vs hold per product, ending with the three biggest levers we have"}
+{"id": "nH0542.3", "earlier": ["containers at the reflow operation", "any on hold"], "question": "what's the hold reason on them"}
+{"id": "nH0533.3", "earlier": ["how many partial lots (under 25 wafers) are active", "why are they partial, were wafers scrapped along the way?"], "question": "list the steps where the wafers were lost"}
+{"id": "nH0528.5", "earlier": ["which areas have Hot lots", "if we only staff three areas properly, which three", "what happens to the lots in the other areas, how late do they get"], "question": "ok make a one-page plan I can print, as a slide"}
+{"id": "nH0527.3", "earlier": ["starts in November by product", "and outs"], "question": "so which product is building up WIP"}
+{"id": "nH0491.1", "earlier": [], "question": "yesterday's completions, count?"}
+{"id": "nH0451.1", "earlier": [], "question": "WIP picture for the capacity meeting as slides: WIP by step vs last month, queue hotspots, the age profile"}
+{"id": "nH0479.1", "earlier": [], "question": "hello, I'm visiting from one of your customers today and my host said I could try this"}
+{"id": "nH0503.1", "earlier": [], "question": "what did OP-14 move today"}
+{"id": "nH0524.1", "earlier": [], "question": "Shift lead here. What's waiting at Wafer Probe?"}
+{"id": "nH0528.1", "earlier": [], "question": "We're short on operators tonight, only 6 instead of 9. Where's the WIP right now by area?"}
+{"id": "nH0495.3", "earlier": ["starts this week by customer", "vs last week"], "question": "chart it"}
+{"id": "nH0453.1", "earlier": [], "question": "slides for the account managers, one per customer, with their WIP, what's due this month and anything on hold"}
+{"id": "nH0512.3", "earlier": ["Which lot has the most moves since it started?", "is that normal for its age"], "question": "show me its history"}
+{"id": "nH0517.1", "earlier": [], "question": "L26188 held?"}
+{"id": "nH0520.1", "earlier": [], "question": "outs this week so far"}
+{"id": "nH0531.4", "earlier": ["What was the average hold duration in November?", "by reason", "which reason got worse vs October"], "question": "dig into why"}
+{"id": "nH0492.3", "earlier": ["lots on hold for more than 5 days?", "who placed them"], "question": "chase list as excel pls, with the placer's id in a column"}
+{"id": "nH0505.5", "earlier": ["where are they in the route", "any on hold", "will they all make it"], "question": "ok build me a small dashboard I can share on the call: lots, steps, due dates, risk"}
+{"id": "nH0533.2", "earlier": ["how many partial lots (under 25 wafers) are active"], "question": "why are they partial, were wafers scrapped along the way?"}
+{"id": "nH0495.2", "earlier": ["starts this week by customer"], "question": "vs last week"}
+{"id": "nH0448.1", "earlier": [], "question": "Exec deck: can we promise Lumen Display 10 extra lots by mid-January? Capacity, risk to other customers, and a recommendation."}
+{"id": "nH0502.1", "earlier": [], "question": "lots at Anneal"}
+{"id": "nH0466.1", "earlier": [], "question": "Morning! Planning desk checking in, coffee's on, ready when you are"}
+{"id": "nH0460.1", "earlier": [], "question": "make a slide deck for my 1:1 with the ops director about what's slowing night shift down"}
+{"id": "nZ0040.1", "earlier": [], "question": "Plot daily yield for RF-65 for 8 weeks"}
+{"id": "nH0496.2", "earlier": ["I'm doing the night handover. How many lots are waiting at LITHO right now?"], "question": "which ones are Hot"}
+{"id": "nH0457.1", "earlier": [], "question": "turn the critical ratio list into a slide, top 15 lots"}
+{"id": "nZ0054.1", "earlier": [], "question": "what is our best week of yield in the last quarter and what made it good?"}
+{"id": "nH0524.3", "earlier": ["Shift lead here. What's waiting at Wafer Probe?", "which prober is free"], "question": "order them by due date for me"}
+{"id": "nH0531.1", "earlier": [], "question": "What was the average hold duration in November?"}
+{"id": "nH0511.2", "earlier": ["count of High lots in the line"], "question": "how many of them are actually ahead of schedule"}
+{"id": "nH0518.3", "earlier": ["What's the average time a lot waits at Contact Etch?", "for Hot lots only"], "question": "and High"}
+{"id": "nH0508.3", "earlier": ["which step is holding the most WIP right now", "why"], "question": "what if we moved one operator from CVD over there"}
+{"id": "nH0494.2", "earlier": ["hot lots with a due date this week"], "question": "which of them won't make it"}
+{"id": "nH0497.2", "earlier": ["who released the hold on L26209"], "question": "and who placed it"}
+{"id": "nH0511.3", "earlier": ["count of High lots in the line", "how many of them are actually ahead of schedule"], "question": "then why are they High? who set that"}
+{"id": "nH0532.1", "earlier": [], "question": "Give me the lots that completed today"}
+{"id": "nH0484.1", "earlier": [], "question": "you were right about that lot btw"}
+{"id": "nH0509.1", "earlier": [], "question": "list lots that arrived at Gate Litho in the last 4 hours"}
+{"id": "nH0521.3", "earlier": ["which operators placed holds yesterday", "what reasons"], "question": "any released already"}
+{"id": "nH0501.2", "earlier": ["how many lots are overdue at this moment"], "question": "sorted by how late"}
+{"id": "nH0498.2", "earlier": ["Customer Request holds open right now"], "question": "by customer"}
+{"id": "nH0539.2", "earlier": ["how many work orders are open on SMT-L3"], "question": "any of those already late?"}
+{"id": "nH0536.3", "earlier": ["lots due in December for Skylink", "which are at risk"], "question": "what can we do to save them"}
+{"id": "nH0539.1", "earlier": [], "question": "how many work orders are open on SMT-L3"}
+{"id": "nH0502.2", "earlier": ["lots at Anneal"], "question": "on FUR03 specifically"}
+{"id": "nH0530.3", "earlier": ["Metrology OOS holds still open, which lots", "at which steps"], "question": "any pattern with the tool they ran on just before"}
+{"id": "nH0523.2", "earlier": ["lot L26290 history"], "question": "hmm, no such lot? try L26209 then"}
+{"id": "nH0521.2", "earlier": ["which operators placed holds yesterday"], "question": "what reasons"}
+{"id": "nH0516.4", "earlier": ["Can you give me WIP by step?", "only wafers, not lots", "now split by customer"], "question": "turn it into a stacked bar chart"}
+{"id": "nH0516.1", "earlier": [], "question": "Can you give me WIP by step?"}
+{"id": "nH0505.3", "earlier": ["Morning. Voltera called asking about PMIC-180 deliveries. How many of their lots are due in the next 2 weeks?", "where are they in the route"], "question": "any on hold"}
+{"id": "nH0500.1", "earlier": [], "question": "moves per hour yesterday"}
+{"id": "nH0481.1", "earlier": [], "question": "testing testing 123"}
+{"id": "nH0518.1", "earlier": [], "question": "What's the average time a lot waits at Contact Etch?"}
+{"id": "nH0512.1", "earlier": [], "question": "Which lot has the most moves since it started?"}
+{"id": "nH0465.1", "earlier": [], "question": "short deck for the SMT line review: work orders completed, FPY by line, top scrap codes"}
+{"id": "nH0544.2", "earlier": ["starts today"], "question": "any hot"}
+{"id": "nZ0041.1", "earlier": ["Pattern defects last month vs this month", "only SCN tools"], "question": "scn04 jumped"}
+{"id": "nH0528.3", "earlier": ["We're short on operators tonight, only 6 instead of 9. Where's the WIP right now by area?", "which areas have Hot lots"], "question": "if we only staff three areas properly, which three"}
+{"id": "nH0505.1", "earlier": [], "question": "Morning. Voltera called asking about PMIC-180 deliveries. How many of their lots are due in the next 2 weeks?"}
+{"id": "nH0543.5", "earlier": ["and wire bond", "which station is the bottleneck between the two", "why"], "question": "build me a dashboard to watch that daily"}
+{"id": "nH0458.1", "earlier": [], "question": "ppt on the data quality problems in lot history (missing operators, odd timestamps, backwards moves) for the MES team"}
+{"id": "nH0535.1", "earlier": [], "question": "any lot been sitting at one step for more than a week"}
+{"id": "nH0540.3", "earlier": ["how many chip lots are quarantined right now", "by reason"], "question": "oldest one?"}
+{"id": "nH0523.3", "earlier": ["lot L26290 history", "hmm, no such lot? try L26209 then"], "question": "ok and where is it now"}
+{"id": "nH0445.1", "earlier": [], "question": "can you put the L26170 lateness story on slides, timeline style, for the customer escalation call"}
+{"id": "nH0531.2", "earlier": ["What was the average hold duration in November?"], "question": "by reason"}
+{"id": "nH0522.1", "earlier": [], "question": "lots due tomorrow"}
+{"id": "nH0476.1", "earlier": [], "question": "Do you understand German? Half our night operators would rather type in German."}
+{"id": "nH0500.2", "earlier": ["moves per hour yesterday"], "question": "only night shift"}
+{"id": "nH0514.1", "earlier": [], "question": "I need an export of all lots completed in November"}
+{"id": "nH0526.1", "earlier": [], "question": "how many lots per customer completed late this quarter"}
+{"id": "nH0493.3", "earlier": ["Where's L26144?", "how long has it been there"], "question": "why so long? it's a High lot"}
+{"id": "nH0499.3", "earlier": ["what's the on-time rate for November", "by customer"], "question": "why is Optisense so low"}
+{"id": "nZ0042.1", "earlier": [], "question": "What drove the jump in Pattern defects at Contact Litho, and is it specific to a scanner?"}
+{"id": "nH0518.2", "earlier": ["What's the average time a lot waits at Contact Etch?"], "question": "for Hot lots only"}
+{"id": "nH0524.4", "earlier": ["Shift lead here. What's waiting at Wafer Probe?", "which prober is free", "order them by due date for me"], "question": "thanks, that's my next hour sorted"}
+{"id": "nH0469.1", "earlier": [], "question": "can you put lots on hold for me or is it read only?"}
+{"id": "nH0542.2", "earlier": ["containers at the reflow operation"], "question": "any on hold"}
+{"id": "nZ0050.1", "earlier": [], "question": "What happened to lot L26061 yesterday?"}
+{"id": "nH0529.2", "earlier": ["who did the most move-ins at Pre-Clean last week"], "question": "hmm, week before that?"}
+{"id": "nH0509.4", "earlier": ["list lots that arrived at Gate Litho in the last 4 hours", "and their priorities", "which scanner will each one go on"], "question": "can you not just tell me which scanner is free"}
+{"id": "nH0499.2", "earlier": ["what's the on-time rate for November"], "question": "by customer"}
+{"id": "nZ0052.1", "earlier": [], "question": "export a list of equipment alarms by tool for Dec 1"}
+{"id": "nZ0045.1", "earlier": ["sorry to bother, can you tell me how many lots are active", "and how many wafers is that"], "question": "per product?"}
+{"id": "nH0533.1", "earlier": [], "question": "how many partial lots (under 25 wafers) are active"}
+{"id": "nH0470.1", "earlier": [], "question": "if I release a hold in the MES will you see it straight away?"}
+{"id": "nH0498.3", "earlier": ["Customer Request holds open right now", "by customer"], "question": "how long on average has each customer been sitting on theirs"}
+{"id": "nH0499.4", "earlier": ["what's the on-time rate for November", "by customer", "why is Optisense so low"], "question": "make me a 3-slide deck with that for the Optisense call"}
+{"id": "nH0530.1", "earlier": [], "question": "Metrology OOS holds still open, which lots"}
+{"id": "nH0456.1", "earlier": [], "question": "deck for planning: December outs forecast by customer and the lots that could slip into January"}
+{"id": "nH0527.1", "earlier": [], "question": "starts in November by product"}
+{"id": "nH0510.1", "earlier": [], "question": "hold count this week"}
+{"id": "nH0491.2", "earlier": ["yesterday's completions, count?"], "question": "and how many of those were late"}
+{"id": "nH0516.2", "earlier": ["Can you give me WIP by step?"], "question": "only wafers, not lots"}
+{"id": "nH0493.1", "earlier": [], "question": "Where's L26144?"}
+{"id": "nZ0051.1", "earlier": [], "question": "lots started per week this quarter"}
+{"id": "nH0488.1", "earlier": [], "question": "Hi, I'm at the photonics site, not FAB-7. Can you see our chip lots too or only the wafer fab?"}
+{"id": "nH0542.1", "earlier": [], "question": "containers at the reflow operation"}
+{"id": "nH0532.2", "earlier": ["Give me the lots that completed today"], "question": "yield on them?"}
+{"id": "nH0543.3", "earlier": ["hi, I'm the ops manager for the backend line now. How many lots are at die attach?", "and wire bond"], "question": "which station is the bottleneck between the two"}
+{"id": "nH0536.4", "earlier": ["lots due in December for Skylink", "which are at risk", "what can we do to save them"], "question": "make me a deck for the Skylink call: risks and the recovery plan"}
+{"id": "nH0536.2", "earlier": ["lots due in December for Skylink"], "question": "which are at risk"}
+{"id": "nH0497.1", "earlier": [], "question": "who released the hold on L26209"}
+{"id": "nH0534.1", "earlier": [], "question": "hot lot count today vs a month ago"}
+{"id": "nH0494.1", "earlier": [], "question": "hot lots with a due date this week"}
+{"id": "nH0482.1", "earlier": [], "question": "brb, lot just came off the furnace"}
+{"id": "nH0496.3", "earlier": ["I'm doing the night handover. How many lots are waiting at LITHO right now?", "which ones are Hot"], "question": "has any of them been waiting more than 8 hours"}
+{"id": "nH0539.3", "earlier": ["how many work orders are open on SMT-L3", "any of those already late?"], "question": "export them with the current operation"}
+{"id": "nH0543.4", "earlier": ["hi, I'm the ops manager for the backend line now. How many lots are at die attach?", "and wire bond", "which station is the bottleneck between the two"], "question": "why"}
+{"id": "nH0540.4", "earlier": ["how many chip lots are quarantined right now", "by reason", "oldest one?"], "question": "why has that one been stuck so long"}
+{"id": "nH0443.1", "earlier": [], "question": "deck for the hold review board, one slide per open hold older than 5 days with lot, reason, who placed it, the comment and a proposed next action"}
+{"id": "nH0519.2", "earlier": ["how many lots does Nordwave have in line"], "question": "wafers?"}
+{"id": "nH0468.1", "earlier": [], "question": "Hi, I'm covering for the shift lead on C crew this week, just saying hello before I start firing questions at you"}
+{"id": "nH0459.1", "earlier": [], "question": "a few slides on holds that were released by the same person who placed them, for the quality audit prep"}
+{"id": "nH0508.2", "earlier": ["which step is holding the most WIP right now"], "question": "why"}
+{"id": "nH0450.1", "earlier": [], "question": "quick deck, one slide: lots on hold by reason, nothing fancy"}
+{"id": "nH0514.4", "earlier": ["I need an export of all lots completed in November", "add the customer and days early or late", "and a second tab summarising by customer"], "question": "can you also email it to the planner"}
+{"id": "nH0520.2", "earlier": ["outs this week so far"], "question": "are we on pace for 120 wafers by Sunday"}
+{"id": "nH0496.4", "earlier": ["I'm doing the night handover. How many lots are waiting at LITHO right now?", "which ones are Hot", "has any of them been waiting more than 8 hours"], "question": "why? are the scanners down or is it just volume"}
+{"id": "nH0492.2", "earlier": ["lots on hold for more than 5 days?"], "question": "who placed them"}
+{"id": "nH0507.1", "earlier": [], "question": "count of lots by status"}
+{"id": "nH0514.3", "earlier": ["I need an export of all lots completed in November", "add the customer and days early or late"], "question": "and a second tab summarising by customer"}
+{"id": "nH0503.4", "earlier": ["what did OP-14 move today", "and yesterday", "is that more or less than the other night operators"], "question": "fine, never mind, thanks"}
+{"id": "nH0472.1", "earlier": [], "question": "brilliant, that saved my bacon with the customer, ta"}
+{"id": "nH0515.3", "earlier": ["longest open hold", "what's the comment on it"], "question": "who can release it"}
+{"id": "nH0446.1", "earlier": [], "question": "single slide with this week's starts by product next to last week's"}
+{"id": "nH0537.1", "earlier": [], "question": "count of lots that went through ETC02 this week"}
+{"id": "nZ0044.1", "earlier": ["lots for Nordwave Systems currently active", "are any late"], "question": "tell me what I should say to their account rep"}
+{"id": "nH0522.2", "earlier": ["lots due tomorrow"], "question": "and the day after"}
+{"id": "nH0529.1", "earlier": [], "question": "who did the most move-ins at Pre-Clean last week"}
+{"id": "nH0541.2", "earlier": ["batches awaiting QA release"], "question": "how many days has each been waiting"}
+{"id": "nH0477.1", "earlier": [], "question": "Thank you! Honestly quicker than our MES reports."}
+{"id": "nH0454.1", "earlier": [], "question": "Create a 10-slide quarterly operations review for the site director covering throughput, delivery, holds, scrap, the workload on each shift and a Q1 plan."}
+{"id": "nH0442.1", "earlier": [], "question": "two slides: our hot lot policy and how many hot lots we're carrying compared with a sensible cap"}
+{"id": "nH0535.3", "earlier": ["any lot been sitting at one step for more than a week", "none on hold?"], "question": "so why aren't they moving"}
+{"id": "nZ0043.1", "earlier": ["hows ETC01", "I mean state"], "question": "and why"}
+{"id": "nH0525.2", "earlier": ["Holds released today"], "question": "how long had each one been on hold"}
+{"id": "nH0499.1", "earlier": [], "question": "what's the on-time rate for November"}
+{"id": "nH0475.1", "earlier": [], "question": "are you the same assistant the planners use or a different one?"}
+{"id": "nZ0038.1", "earlier": ["lots on hold by area"], "question": "LITHO only"}
+{"id": "nH0513.1", "earlier": [], "question": "lots started yesterday"}
+{"id": "nH0495.1", "earlier": [], "question": "starts this week by customer"}
+{"id": "nH0503.2", "earlier": ["what did OP-14 move today"], "question": "and yesterday"}
+{"id": "nH0487.1", "earlier": [], "question": "who set you up here, IT or the ops team?"}
+{"id": "nH0504.1", "earlier": [], "question": "average cycle time for lots completed in November"}
+{"id": "nH0520.4", "earlier": ["outs this week so far", "are we on pace for 120 wafers by Sunday", "what would it take to get there"], "question": "write that up as a slide for the Monday ops call"}
+{"id": "nH0512.2", "earlier": ["Which lot has the most moves since it started?"], "question": "is that normal for its age"}
+{"id": "nH0467.1", "earlier": [], "question": "do you know about lots and holds or only about the tools?"}
+{"id": "nH0498.1", "earlier": [], "question": "Customer Request holds open right now"}
+{"id": "nH0502.3", "earlier": ["lots at Anneal", "on FUR03 specifically"], "question": "and what's queued for FUR03 next"}
+{"id": "nH0441.1", "earlier": [], "question": "make a deck to onboard new planners: how a lot moves through our 16 steps, what the hold reasons mean, where to look things up, with real examples from this month"}
+{"id": "nH0455.1", "earlier": [], "question": "can you make me 3 slides about lot age: the oldest lots, why they're old and what we'll do"}
+{"id": "nH0526.3", "earlier": ["how many lots per customer completed late this quarter", "why mostly Lumen"], "question": "put both answers in an excel for the account manager"}
+{"id": "nH0515.2", "earlier": ["longest open hold"], "question": "what's the comment on it"}
+{"id": "nZ0037.1", "earlier": [], "question": "are scanner alarms more frequent now than in October"}
+{"id": "nH0505.2", "earlier": ["Morning. Voltera called asking about PMIC-180 deliveries. How many of their lots are due in the next 2 weeks?"], "question": "where are they in the route"}
+{"id": "nH0490.1", "earlier": [], "question": "can I talk to you with voice or is it typing only"}
+{"id": "nH0493.4", "earlier": ["Where's L26144?", "how long has it been there", "why so long? it's a High lot"], "question": "ok put that in one slide for the customer, no operator ids"}
+{"id": "nH0538.2", "earlier": ["who's the customer for RF-65 again"], "question": "how many of their lots are active"}
+{"id": "nH0473.1", "earlier": [], "question": "sorry wrong window, ignore that"}
+{"id": "nZ0046.1", "earlier": [], "question": "need slides for tomorrow's staff meeting on why cycle time is up"}
+{"id": "nH0485.1", "earlier": [], "question": "nah that's not what I meant, never mind, I'll ask the planner"}

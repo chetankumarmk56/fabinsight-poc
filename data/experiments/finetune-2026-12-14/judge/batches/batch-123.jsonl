@@ -1,0 +1,232 @@
+{"id": "p05876.c", "earlier": ["how many TOSAs failed hermetic leak this month"], "question": "by seal station"}
+{"id": "p04669.c", "earlier": [], "question": "what's our Wafer Probe capacity per week"}
+{"id": "p06548.c", "earlier": ["yield reconciliation on 2611-0412", "compare with the last 10 batches of the same product"], "question": "what do you think caused the drop"}
+{"id": "p03866.c", "earlier": [], "question": "wat caused the void spike on PMIC-180 lots last tues"}
+{"id": "p01920.e", "earlier": [], "question": "Hey I'm the night shift supervisor, what happened on the line overnight?"}
+{"id": "p00245.e", "earlier": [], "question": "The SENSOR-90 lots from last week all came out low. Any idea what they have in common?"}
+{"id": "p07469.c", "earlier": [], "question": "which products have no target yield set"}
+{"id": "p00529.e", "earlier": [], "question": "does L26275 exist"}
+{"id": "p03174.c", "earlier": [], "question": "batches released in November, count only"}
+{"id": "p04991.c", "earlier": [], "question": "list serials that failed hipot and then passed after rework"}
+{"id": "p05811.c", "earlier": [], "question": "I need 3 slides for the ops meeting on the AA-05 coupling drop"}
+{"id": "p02448.e", "earlier": ["can you summarize today's shift"], "question": "what about tomorrow's risks"}
+{"id": "p04512.c", "earlier": [], "question": "cumulative flow diagram of lots by area through November"}
+{"id": "p03270.c", "earlier": [], "question": "How much did Customer Request holds hurt on-time delivery for the customers who asked for them? Separate that effect from everything else."}
+{"id": "p06390.c", "earlier": [], "question": "Can you put the K-value and OCV drop for every cell in lots CL-1200 to CL-1215 in one csv? I'm going to fit a model in python"}
+{"id": "p02451.e", "earlier": [], "question": "which step has the most defect counts overall"}
+{"id": "p03278.c", "earlier": [], "question": "x-factor by product (actual cycle time / sum of standard process times), and what's a normal x-factor for a fab like ours"}
+{"id": "p07010.c", "earlier": ["particle defects by tool last 14d", "chart it"], "question": "now residue on the same chart"}
+{"id": "p05163.c", "earlier": ["scrap cost by line this week", "L1 broken down by code"], "question": "export it"}
+{"id": "p01939.e", "earlier": ["holds by reason, last 2 weeks"], "question": "spc violation only"}
+{"id": "p00321.e", "earlier": [], "question": "Build a customer presentation on RF-65 quality"}
+{"id": "p05872.c", "earlier": [], "question": "QFN-56 final test yield trend for 6 weeks"}
+{"id": "p04989.c", "earlier": [], "question": "FPY at box build final test today for the drives in brno"}
+{"id": "p00624.e", "earlier": [], "question": "what tool did L26030 run on at Gate Litho?"}
+{"id": "p06854.c", "earlier": [], "question": "residue defects back at Pre-Clean, WET02 again or not? last time it was a chemical change"}
+{"id": "p06712.c", "earlier": [], "question": "takt time line B current setting"}
+{"id": "p01911.e", "earlier": ["list lots on hold for Metrology OOS", "only RF-65"], "question": "how long have they been sitting"}
+{"id": "p00181.e", "earlier": [], "question": "What are today's numbers? WIP, outs, holds"}
+{"id": "p05147.c", "earlier": ["GM-20 WIP by op", "where's the bottleneck"], "question": "what if we add a second weld station"}
+{"id": "p02992.e", "earlier": [], "question": "downtime reasons table in excel"}
+{"id": "p05870.c", "earlier": ["epi runs this week"], "question": "which ones failed PL"}
+{"id": "p01562.e", "earlier": [], "question": "A page for the Friday review with 6 charts: wafer outs, yield, WIP by area, holds by reason, top downtime and defect types"}
+{"id": "p00084.e", "earlier": ["What's the downtime for the scanners this week?", "compare with the etchers"], "question": "ok thanks, that helps"}
+{"id": "p04598.c", "earlier": [], "question": "post-mortem slides for the night of 26 Nov when nothing moved for two hours"}
+{"id": "p06497.c", "earlier": ["how many torque NOKs at ST-140 today", "which joint"], "question": "is it the same tool every time"}
+{"id": "p04026.c", "earlier": [], "question": "hey, my english is not so good, is ok if I write short?"}
+{"id": "p00348.e", "earlier": ["WIP by step please"], "question": "which step has the most?"}
+{"id": "p04455.c", "earlier": [], "question": "xlsx with each tool's state per hour for the last 7 days, coloured cells like a Gantt so I can eyeball it"}
+{"id": "p02131.e", "earlier": ["average hold duration by reason", "excluding customer request"], "question": "which reason got worse over the last 3 months"}
+{"id": "p07590.c", "earlier": [], "question": "control limits vs spec limits?"}
+{"id": "p03895.c", "earlier": [], "question": "Formation capacity loss on line B cells from coating batch CB-1142, root cause it, check the ageing data and the cycler channel logs"}
+{"id": "p01851.e", "earlier": [], "question": "deck of equipment events for Dec 1 only"}
+{"id": "p02723.e", "earlier": [], "question": "how long do lots wait before Metal CMP on average, and is that changing"}
+{"id": "p03271.c", "earlier": [], "question": "When will L26176 most likely finish, given where it is now and how long lots usually take from that step to the end?"}
+{"id": "p02502.e", "earlier": ["avg lot cycle time all products"], "question": "thanks"}
+{"id": "p03842.c", "earlier": [], "question": "Why is Residue at Pre-Clean so much higher on night shift?"}
+{"id": "p02186.e", "earlier": ["Are there any lots at Wafer Probe with yield below target?", "list them"], "question": "what's the common factor"}
+{"id": "p06368.c", "earlier": [], "question": "export shop orders due in the next 2 weeks with their current operation and % complete"}
+{"id": "p01191.e", "earlier": [], "question": "Compare PRB01 test throughput on weekdays vs weekends"}
+{"id": "p03198.c", "earlier": [], "question": "lots released from hold and then put back on hold within 24 hours"}
+{"id": "p05423.c", "earlier": [], "question": "PL-980 chips in the die bank by power grade"}
+{"id": "p02194.e", "earlier": ["hows ETC01", "I mean state", "and why"], "question": "sorry, when did it change state"}
+{"id": "p02510.e", "earlier": ["metrology tools — state and utilisation"], "question": "MET01 specifically, last 7 days"}
+{"id": "p06692.c", "earlier": [], "question": "how many VCSEL wafers started this week"}
+{"id": "p07014.c", "earlier": ["L26200 history", "why did it take so long at anneal"], "question": "is that normal for FUR02"}
+{"id": "p06796.c", "earlier": [], "question": "rf65 vs pmic180 which one has the steadier cycle time"}
+{"id": "p02610.e", "earlier": [], "question": "particles up on etchers why"}
+{"id": "p04493.c", "earlier": [], "question": "full what-if workbook for losing one tool: a dropdown to pick any tool, and the sheet shows lost hours per week, which steps lose capacity and how many lots would be pushed past due"}
+{"id": "p01429.e", "earlier": [], "question": "export tool state history for MET01 and MET02 in the past 10 days"}
+{"id": "p07354.c", "earlier": [], "question": "BOM lines where quantity per is zero"}
+{"id": "p05226.c", "earlier": [], "question": "flying probe OEE last week"}
+{"id": "p01898.e", "earlier": ["Good morning"], "question": "can you show me which tools are Down-Unscheduled?"}
+{"id": "p04221.c", "earlier": [], "question": "move-ins at Field Oxidation today, split by furnace"}
+{"id": "p03509.c", "earlier": [], "question": "lots on hold for more than 5 days?"}
+{"id": "p03200.c", "earlier": [], "question": "what hold reasons exist in the system"}
+{"id": "p03736.c", "earlier": [], "question": "final test bin 1 yield for package lot PKG-30417"}
+{"id": "p03169.c", "earlier": [], "question": "serial numbers that passed functional test today on SMT-L2"}
+{"id": "p01843.e", "earlier": [], "question": "deck of hold analysis by area, with a recommendation on whether SPC limits are too tight"}
+{"id": "p06457.c", "earlier": [], "question": "Need a presentation for new hires on how a batch moves through our MES, from process order to release, using a real batch as the example"}
+{"id": "p00373.e", "earlier": ["Yield for PMIC-180 by week for the last quarter", "when did it start dropping?"], "question": "what happened around then?"}
+{"id": "p06587.c", "earlier": ["status of FR-40", "sorry I meant FR-04"], "question": "alarms on it today"}
+{"id": "p07298.c", "earlier": [], "question": "small script that takes a list of lot ids from a txt file and writes each lot's full move history to one excel, one sheet per lot"}
+{"id": "p07141.c", "earlier": ["first pass yield TOSA this month"], "question": "is that bad? whats the target"}
+{"id": "p02773.e", "earlier": [], "question": "make slides from the downtime analysis"}
+{"id": "p03712.c", "earlier": [], "question": "excursion holds released yesterday"}
+{"id": "p04278.c", "earlier": [], "question": "IMP01 vs IMP02 side by side: lots run, downtime, average process time and yield of the lots they touched"}
+{"id": "p07647.c", "earlier": ["write a shift handover note: SCN03 down since 02:10 waiting on a lens heating fix, 6 hot lots queued at Gate Litho, FUR02 PM done, ETC04 back up at 04:30"], "question": "add that L26201 is on hold for metrology OOS"}
+{"id": "p01495.e", "earlier": [], "question": "Deck: tool availability by area for last 30 days, trends, and the three biggest losses"}
+{"id": "p00935.e", "earlier": [], "question": "Which tool caused the particle excursion on Gate Etch last week?"}
+{"id": "p06955.c", "earlier": [], "question": "slide deck on ETC04: what happened in nov, before/after the PM, particles, what we do next"}
+{"id": "p01220.e", "earlier": [], "question": "Why is the yield of lots that ran on ETC04 worse than those that ran on ETC02?"}
+{"id": "p00170.e", "earlier": [], "question": "Give me hold counts by step and reason"}
+{"id": "p05204.c", "earlier": [], "question": "last solder pot temperature reading on WAVE-01"}
+{"id": "p03608.c", "earlier": ["and wire bond", "which station is the bottleneck between the two", "why"], "question": "build me a dashboard to watch that daily"}
+{"id": "p02517.e", "earlier": [], "question": "lot count completed per product ytd"}
+{"id": "p02558.e", "earlier": [], "question": "holds released today?"}
+{"id": "p05451.c", "earlier": [], "question": "thickness uniformity from G1's last run"}
+{"id": "p02279.e", "earlier": ["Plot daily yield for RF-65 for 8 weeks", "mark the days where yield was under target", "what do those days have in common"], "question": "tools, holds, anything unusual"}
+{"id": "p01983.e", "earlier": [], "question": "compare Q3 and Q4 yield for all five products"}
+{"id": "p01142.e", "earlier": [], "question": "why are there more scratches this month than last month"}
+{"id": "p03992.c", "earlier": [], "question": "3 slides on the CVD03 void issue: what happened, lots affected, what we changed"}
+{"id": "p02979.e", "earlier": [], "question": "cause of Lumen late shipments"}
+{"id": "p06293.c", "earlier": [], "question": "what's behind the rise in visual inspection rejects on vials this week"}
+{"id": "p03043.c", "earlier": [], "question": "Which DRV-130 lots arrived at their current step in the last two hours?"}
+{"id": "p04940.c", "earlier": ["scrap by code this month"], "question": "just SC-210"}
+{"id": "p07652.c", "earlier": [], "question": "what's the difference between Cp and Cpk"}
+{"id": "p03078.c", "earlier": [], "question": "how many history rows does L26004 have"}
+{"id": "p01156.e", "earlier": [], "question": "A customer escalation came in on Optisense lots with low yield. Find the root cause: which lots, which step, which tool, what changed in the timeline?"}
+{"id": "p05272.c", "earlier": [], "question": "underfill cracks on ECU-B7 after thermal cycling, why"}
+{"id": "p05259.c", "earlier": [], "question": "compare the three underfill dispensers on downstream yield"}
+{"id": "p01702.e", "earlier": [], "question": "weekly trend of scrap wafers"}
+{"id": "p05835.c", "earlier": [], "question": "make a presentation for the board, 5 slides max, about our pump laser business: volumes, yields, quality"}
+{"id": "p06884.c", "earlier": [], "question": "can u make me a csv of the scanner state events for the last 2 wks, i want to play with it in python"}
+{"id": "p00360.e", "earlier": ["Holds by reason this month"], "question": "which one grew the most vs last month?"}
+{"id": "p00057.e", "earlier": ["Give me the downtime pareto by reason for this week"], "question": "same for last month"}
+{"id": "p02709.e", "earlier": [], "question": "ETC01 to ETC05 particle counts last 2 weeks, is any one standing out?"}
+{"id": "p02764.e", "earlier": [], "question": "shift handover dashboard"}
+{"id": "p03577.c", "earlier": ["how many partial lots (under 25 wafers) are active", "why are they partial, were wafers scrapped along the way?"], "question": "list the steps where the wafers were lost"}
+{"id": "p00158.e", "earlier": [], "question": "Show me the moves for L26112"}
+{"id": "p00431.e", "earlier": [], "question": "nice one"}
+{"id": "p06665.c", "earlier": [], "question": "what lots does ETC05 have in front of it"}
+{"id": "p03393.c", "earlier": [], "question": "Export the Optisense lots due in December with current step, steps remaining and a projected finish date"}
+{"id": "p05504.c", "earlier": [], "question": "what are we shipping to Corvane Networks this week"}
+{"id": "p02717.e", "earlier": [], "question": "rf-65 vs mcu-40lp on defect density"}
+{"id": "p06294.c", "earlier": [], "question": "Why did the fab's x-factor jump to 4.1 last week?"}
+{"id": "p05203.c", "earlier": [], "question": "underfill dispense weights recorded on container C2612-00377"}
+{"id": "p03314.c", "earlier": [], "question": "Which operators release holds fastest once the hold reason is cleared? Not sure we even have that, tell me what the data can and can't say."}
+{"id": "p06960.c", "earlier": [], "question": "ppt comparing the 4 scanners, uptime, lots run, holds on their lots, and which one to PM first"}
+{"id": "p06189.c", "earlier": [], "question": "Hello, I work nights on Trim 2. Do you have the andon data or is that a separate system?"}
+{"id": "p00350.e", "earlier": [], "question": "Wafer outs for the last 7 days"}
+{"id": "p07399.c", "earlier": [], "question": "how many BOMs contain blocked or obsolete components"}
+{"id": "p01242.e", "earlier": [], "question": "Why did lot yields for DRV-130 vary so much last week?"}
+{"id": "p03478.c", "earlier": [], "question": "deck for the weekly MRB meeting: open NCRs, dispositions pending, containers on hold, ageing"}
+{"id": "p05573.c", "earlier": [], "question": "Quantira wafers keep getting quarantined at incoming, why does this keep happening"}
+{"id": "p03239.c", "earlier": [], "question": "on hold for over 72 hours with no comment at all, how many"}
+{"id": "p00222.e", "earlier": [], "question": "Is probe yield stable across the three probers?"}
+{"id": "p02966.e", "earlier": [], "question": "why are we behind"}
+{"id": "p07278.c", "earlier": [], "question": "LEFT JOIN vs LEFT OUTER JOIN, any difference?"}
+{"id": "p06355.c", "earlier": [], "question": "can I get the OEE by line by day for November in xlsx"}
+{"id": "p05712.c", "earlier": [], "question": "why did EML yield drop after the grating mask change"}
+{"id": "p07012.c", "earlier": [], "question": "L26200 history"}
+{"id": "p07140.c", "earlier": [], "question": "first pass yield TOSA this month"}
+{"id": "p06070.c", "earlier": [], "question": "NC codes logged at operation 0040 today in SAP ME"}
+{"id": "p06164.c", "earlier": [], "question": "How many hours of downtime did the capper on line 5 log yesterday?"}
+{"id": "p01357.e", "earlier": [], "question": "Why is PMIC-180 queue time at Metal CMP high"}
+{"id": "p00589.e", "earlier": [], "question": "What state is PRB02 in and since when?"}
+{"id": "p02612.e", "earlier": [], "question": "why do we have so many Equipment Issue holds this week, is it one tool?"}
+{"id": "p00438.e", "earlier": [], "question": "ugh, the system has been so laggy this morning, anyway hi"}
+{"id": "p05658.c", "earlier": [], "question": "which lane of the CWDM4 TOSA fails most at module test"}
+{"id": "p01073.e", "earlier": [], "question": "Give me the pareto of downtime reasons for the furnaces and say which one to attack first"}
+{"id": "p02033.e", "earlier": ["lots for Nordwave Systems currently active", "are any late", "tell me what I should say to their account rep"], "question": "ok thanks"}
+{"id": "p04641.c", "earlier": [], "question": "Why did L26202 come out at 71%?"}
+{"id": "p03166.c", "earlier": [], "question": "chip lots loaded on burn-in rack 12"}
+{"id": "p06116.c", "earlier": [], "question": "anode coating line COAT-2 current speed and status"}
+{"id": "p05587.c", "earlier": [], "question": "a whole tray of TOSAs failed hermetic leak this morning, what happened"}
+{"id": "p04061.c", "earlier": ["utilisation of the scanners this week"], "question": "sorry I meant last week"}
+{"id": "p05727.c", "earlier": [], "question": "Hey, my manager said to try you for reliability data. What do you have on HTOL and burn-in?"}
+{"id": "p06710.c", "earlier": [], "question": "NG cells at grading today count"}
+{"id": "p00758.e", "earlier": [], "question": "I want to see the number of inspections where the defect count was zero versus nonzero for last week, whatever the type"}
+{"id": "p01789.e", "earlier": [], "question": "dump of lot history for any lot that visited ETC02 between Nov 20 and Nov 25"}
+{"id": "p05511.c", "earlier": [], "question": "number of laser bars in the cleave queue"}
+{"id": "p06271.c", "earlier": [], "question": "how is cell line 2 doing compared to line 1 on scrap, yield and throughput this week"}
+{"id": "p01925.e", "earlier": ["particle count by tool at Gate Etch this week"], "question": "is ETC02 higher than normal"}
+{"id": "p00086.e", "earlier": [], "question": "Morning all"}
+{"id": "p02383.e", "earlier": [], "question": "What happened to yield on PMIC-180 around 20 November?"}
+{"id": "p02069.e", "earlier": ["hot lot count"], "question": "cool"}
+{"id": "p07033.c", "earlier": [], "question": "is the SCN01 PM done?"}
+{"id": "p02700.e", "earlier": [], "question": "Can you list the lots due this Friday"}
+{"id": "p01251.e", "earlier": [], "question": "How big a buffer of WIP do we need ahead of Wafer Probe to keep PRB01 to PRB03 busy?"}
+{"id": "p02758.e", "earlier": [], "question": "Can you build something with yield and WIP and tool health that I can show my director without explaining too much"}
+{"id": "p03492.c", "earlier": [], "question": "Do you understand German? Half our night operators would rather type in German."}
+{"id": "p06822.c", "earlier": [], "question": "andon calls per shift, is night shift calling more or just recording more"}
+{"id": "p05317.c", "earlier": [], "question": "WIP aging heatmap by operation"}
+{"id": "p01484.e", "earlier": [], "question": "customer review deck for Lumen Display covering Q3 and Q4 side by side: yield, cycle time, on-time lots, issues and corrective actions"}
+{"id": "p06516.c", "earlier": ["lots on hold in PROMIS now"], "question": "group by reason"}
+{"id": "p02977.e", "earlier": [], "question": "why does ETC03 have higher defects"}
+{"id": "p02820.e", "earlier": [], "question": "the oldest lot in the fab?"}
+{"id": "p01791.e", "earlier": [], "question": "the downtime pareto data for xlsx, with top 10 reasons and a remainder row called Other"}
+{"id": "p03710.c", "earlier": [], "question": "how many Particle defects did CVD02 lots have last week and the week before"}
+{"id": "p00268.e", "earlier": [], "question": "Get to the bottom of the PMIC-180 excursion: check defects, tools and holds"}
+{"id": "p03745.c", "earlier": [], "question": "does SCN02 behave differently in the week after a PM compared to the week before? availability and Pattern defects both"}
+{"id": "p00651.e", "earlier": [], "question": "Last PM date for each scanner"}
+{"id": "p01061.e", "earlier": [], "question": "Month-to-date completed lots vs same days last month"}
+{"id": "p02883.e", "earlier": [], "question": "excel dump of ETC03 events"}
+{"id": "p03632.c", "earlier": [], "question": "Metal CMP standard process time, and what's the actual average this month?"}
+{"id": "p00157.e", "earlier": [], "question": "What happened to lot L26061 yesterday?"}
+{"id": "p01716.e", "earlier": [], "question": "investigate the November yield drop and put the findings in a deck with a clear recommendation at the end"}
+{"id": "p03888.c", "earlier": [], "question": "why do some PMs on the etchers finish in 4 hours and others take 20?"}
+{"id": "p01425.e", "earlier": [], "question": "can u put the hold reasons count per week for last 8 weeks in a spreadsheet"}
+{"id": "p04513.c", "earlier": [], "question": "burn-up chart for November, cumulative outs by day against a straight line to the monthly target"}
+{"id": "p07264.c", "earlier": [], "question": "KQL to count errors per hour from the mes-gateway logs in App Insights"}
+{"id": "p06473.c", "earlier": [], "question": "slides on schedule attainment in Apriso, week 44 to 48"}
+{"id": "p01752.e", "earlier": [], "question": "Weekly hold report to excel: new holds, released, still open, by reason"}
+{"id": "p01092.e", "earlier": [], "question": "Looking for the reason behind the extra Metrology OOS holds around Gate CD Measure. Check the tools involved and whether the same operators, scanners or etchers precede those lots."}
+{"id": "p00986.e", "earlier": [], "question": "Compare lots that went on hold at least once with lots that never did, on yield and cycle time"}
+{"id": "p03843.c", "earlier": [], "question": "L26188 yielded 54% while everything else started that week was around 88. find what's different about its history"}
+{"id": "p04763.c", "earlier": ["average hold time for SPC Violation", "vs Metrology OOS"], "question": "why is one so much longer"}
+{"id": "p00551.e", "earlier": [], "question": "Our customer at Optisense is asking, so can you check how many SENSOR-90 lots are currently active and how many are on hold and whether any of them are past their due date?"}
+{"id": "p05460.c", "earlier": [], "question": "which lens attach epoxy lot went into TOSA work order WO-61842"}
+{"id": "p00688.e", "earlier": [], "question": "How many lots were tested yesterday?"}
+{"id": "p02048.e", "earlier": ["pareto of downtime reasons across all tools last 30d", "drop the PMs", "now by area"], "question": "dashboard version pls"}
+{"id": "p00205.e", "earlier": [], "question": "What should we prioritise at Gate Litho today?"}
+{"id": "p00838.e", "earlier": [], "question": "how long has L26150 been waiting at its current step"}
+{"id": "p06573.c", "earlier": ["process order 70012345 status", "components missing?"], "question": "when is the material due in"}
+{"id": "p02122.e", "earlier": ["hello", "what tables do you have"], "question": "ok, count of rows in lot_history"}
+{"id": "p07306.c", "earlier": [], "question": "excel: what's the shortcut to paste values only"}
+{"id": "p07057.c", "earlier": ["what changed in the fab this week vs last"], "question": "focus on etch"}
+{"id": "p04811.c", "earlier": [], "question": "how many units are in rework right now, all lines together"}
+{"id": "p04814.c", "earlier": [], "question": "containers on hold at AOI rn?"}
+{"id": "p04426.c", "earlier": [], "question": "cells from formation channel group 6 show higher self-discharge after ageing, why only that group"}
+{"id": "p00565.e", "earlier": [], "question": "what is lot L26258's current tool"}
+{"id": "p04893.c", "earlier": [], "question": "whats a normal leak test fallout for the catheters and is this week outside it"}
+{"id": "p01158.e", "earlier": [], "question": "why does ETC05 keep alarming"}
+{"id": "p06525.c", "earlier": ["JPH body shop this shift"], "question": "vs target"}
+{"id": "p00639.e", "earlier": [], "question": "Can you give me a count of how many state events were logged for each tool category (wet, furnace, scanner, etcher, implanter, CVD, CMP, metrology, prober) in the last week?"}
+{"id": "p00241.e", "earlier": [], "question": "What's going on with the scratch defects at CMP?"}
+{"id": "p02789.e", "earlier": ["cyc time for RF-65 last month", "and for the other products"], "question": "which step differs most"}
+{"id": "p00740.e", "earlier": [], "question": "how many Particle defects on ETC03"}
+{"id": "p06924.c", "earlier": [], "question": "please make me dashboard for the meeting with Optisense, it must show only their product, yield and delivery, nothing about other customers"}
+{"id": "p05355.c", "earlier": ["OEE all lines today", "why is L5 at 40"], "question": "is it still down"}
+{"id": "p04984.c", "earlier": [], "question": "Are there any CAPAs linked to NCR-2026-01310?"}
+{"id": "p05648.c", "earlier": [], "question": "why do the 800G modules take twice the test time of 400G, explain it to me like I'm from finance"}
+{"id": "p01022.e", "earlier": [], "question": "why did ETC01 stop"}
+{"id": "p02680.e", "earlier": [], "question": "Which lots are waiting at Wafer Probe?"}
+{"id": "p04888.c", "earlier": [], "question": "Customer is asking for 15% more TX-400 in Q1. Can we take it on? Look at line loading, the test bottleneck and labour, and tell me honestly."}
+{"id": "p05271.c", "earlier": [], "question": "Dose accuracy failures on insulin pen lot INP2-26-118. Is it a component lot, the assembly station, or the test rig itself? Please look at all three."}
+{"id": "p06880.c", "earlier": [], "question": "customer complaint CC-2026-118, field failures on serials from the october build. trace the genealogy and find what they have in common"}
+{"id": "p00135.e", "earlier": [], "question": "Any lots on hold for metrology out of spec?"}
+{"id": "p02158.e", "earlier": ["how's the fab doing overall", "ok that's vague, I mean throughput and yield this week"], "question": "vs last week"}
+{"id": "p01671.e", "earlier": [], "question": "All scrapped lots since Sept with product, step where scrapped, wafer count, and the hold history. Plus a sheet with a quick pareto by step."}
+{"id": "p04541.c", "earlier": [], "question": "For the defect review board I'd like: a pareto by type, a weekly trend, a step by tool heatmap, and the 10 worst lots with a click-through to their history."}
+{"id": "p06474.c", "earlier": [], "question": "Turn the monthly pharma KPIs into a slide deck, one slide per KPI with a chart and a sentence"}
+{"id": "p06261.c", "earlier": [], "question": "how long does it take on average to close a deviation, by severity, minor major critical"}
+{"id": "p02838.e", "earlier": [], "question": "down time pareto vs last quarter, what's moved"}
+{"id": "p01567.e", "earlier": [], "question": "plot yield vs die per wafer for the products"}
+{"id": "p00769.e", "earlier": [], "question": "defect counts by lot for hot lots"}
+{"id": "p07082.c", "earlier": ["reactor R4 status"], "question": "last 5 runs threshold current avg"}
+{"id": "p04698.c", "earlier": ["is SCN04 used less than the other scanners", "why"], "question": "if we sent all Active Litho to SCN04 what would happen to the other three"}
+{"id": "p02765.e", "earlier": [], "question": "heatmap of defects by step and tool"}
+{"id": "p00724.e", "earlier": [], "question": "How many defects were found on L26044?"}
+{"id": "p04930.c", "earlier": ["status of WO-55210"], "question": "how many containers are still in SMT"}
+{"id": "p05578.c", "earlier": [], "question": "the bars from the wafer edge have lower slope efficiency, is that epi or processing"}

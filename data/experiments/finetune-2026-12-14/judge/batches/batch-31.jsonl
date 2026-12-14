@@ -1,0 +1,182 @@
+{"id": "nO0001.1", "earlier": [], "question": "sql to get the latest move-out per lot from lot_history, postgres"}
+{"id": "nO0002.1", "earlier": [], "question": "Write a query that returns lots whose completed time is after their due time. Columns lot_id, product, due_time, completed_time, days_late"}
+{"id": "nO0003.1", "earlier": [], "question": "why does this fail? SELECT lot_id, reason, COUNT(*) FROM holds GROUP BY reason  →  ERROR: column \"holds.lot_id\" must appear in the GROUP BY clause or be used in an aggregate function"}
+{"id": "nO0004.1", "earlier": [], "question": "how do i pivot in t-sql so every tool state becomes its own column with the hours summed"}
+{"id": "nO0005.1", "earlier": [], "question": "can you rewrite this so it doesn't take 4 minutes?\nSELECT l.lot_id, (SELECT MAX(h.event_time) FROM lot_history h WHERE h.lot_id = l.lot_id AND h.event = 'MOVE_OUT') AS last_out\nFROM lots l WHERE l.status = 'Active'"}
+{"id": "nO0006.1", "earlier": [], "question": "window function to rank tools by unscheduled down hours within each area"}
+{"id": "nO0007.1", "earlier": [], "question": "my left join is dropping lots that have no yield yet and I don't get why: select l.lot_id, y.yield_pct from lots l left join yield y on y.lot_id = l.lot_id where y.yield_pct > 80"}
+{"id": "nO0008.1", "earlier": [], "question": "Oracle: convert a UTC timestamp column to Asia/Singapore local time inside a select"}
+{"id": "nO0009.1", "earlier": [], "question": "Design Postgres tables for SPC: characteristics, chart limits with history, the rule set (Western Electric), every measurement and every violation. Normalised, with the indexes you'd add and why."}
+{"id": "nO0010.1", "earlier": [], "question": "syntax for a recursive CTE in SQL Server? I need to walk the Opcenter genealogy table from a finished serial number down to all its child containers"}
+{"id": "nO0011.1", "earlier": [], "question": "ORA-01843: not a valid month. my shift report query ran fine yesterday and nothing changed, the where clause is txn_date >= '01-DEC-2026'"}
+{"id": "nO0012.1", "earlier": [], "question": "delete duplicate rows in sql server but keep the one with the lowest id"}
+{"id": "nO0013.1", "earlier": [], "question": "write a SQL Server stored procedure that writes yesterday's scrap transactions (scrap code, qty, work order, operator) to a csv on the file share, plus the agent job to run it at 06:00"}
+{"id": "nO0014.1", "earlier": [], "question": "postgres says syntax error at or near \"FILTER\":\nSELECT tool_id, SUM(EXTRACT(EPOCH FROM end_ts - start_ts))/3600 FILTER (WHERE state = 'Down-Unscheduled') AS udt_h FROM tool_states GROUP BY 1"}
+{"id": "nO0015.1", "earlier": [], "question": "gaps and islands problem: tool state events come every few minutes even when the state doesn't change. I want consecutive rows with the same state collapsed into one row with a start and an end. Postgres please, and explain how it works"}
+{"id": "nO0016.1", "earlier": [], "question": "the MES staging database throws deadlocks every night around 02:00 when the ETL load and the WIP snapshot job overlap. how do I find out which statements are fighting and fix it without moving the jobs"}
+{"id": "nO0017.1", "earlier": [], "question": "mysql version of ISNULL()"}
+{"id": "nO0018.1", "earlier": [], "question": "sql: NCRs opened per ISO week for the last 12 weeks. table is ncr(ncr_id, opened_at, status, severity)"}
+{"id": "nO0019.1", "earlier": [], "question": "view or materialized view for the daily yield summary? about 2 million die rows a day, people look at it all day long, data lands hourly"}
+{"id": "nO0020.1", "earlier": [], "question": "after I join lots to holds I get the same lot 3 or 4 times. I only want one row per lot with its latest hold"}
+{"id": "nO0021.1", "earlier": [], "question": "convert to postgres: SELECT TOP 10 lot_id, DATEDIFF(hour, start_time, GETDATE()) AS age_h FROM lots ORDER BY age_h DESC"}
+{"id": "nO0022.1", "earlier": [], "question": "how should I index lot_history? 40M rows, most queries filter on lot_id, some on event_time ranges, a few on tool_id plus event_time. SQL Server 2019 and inserts never stop"}
+{"id": "nO0023.1", "earlier": [], "question": "how to get the 2nd highest yield per product in sql without using limit"}
+{"id": "nO0024.1", "earlier": [], "question": "Msg 8114, Error converting data type varchar to numeric. column is wafer_qty, it's a varchar because of the old system and some rows have '25 ' and some 'N/A'"}
+{"id": "nO0025.1", "earlier": [], "question": "hours between two timestamps in sql server as a decimal, not rounded to whole hours"}
+{"id": "nO0026.1", "earlier": [], "question": "we keep every tool parameter in one EAV table (tool, param_name, value, ts), 900M rows. pulling one chamber's pressure trend is painfully slow. would you go wide table, TimescaleDB or plain partitioning? pros and cons for each"}
+{"id": "nO0027.1", "earlier": [], "question": "sql to list operators who moved out more than 50 lots in a single shift, shifts are 06-18 and 18-06"}
+{"id": "nO0028.1", "earlier": [], "question": "SELECT lot_id FROM lots WHERE lot_id NOT IN (SELECT lot_id FROM yield) returns zero rows. there are definitely lots without yield"}
+{"id": "nO0029.1", "earlier": [], "question": "what's the difference between INNER JOIN and WHERE EXISTS for performance in postgres"}
+{"id": "nO0030.1", "earlier": [], "question": "why does COUNT(DISTINCT lot_id) give a different number from pulling the distinct lot ids into pandas and counting the rows? off by 3"}
+{"id": "nO0031.1", "earlier": [], "question": "postgres: generate one row for every hour between two timestamps"}
+{"id": "nO0032.1", "earlier": [], "question": "I need OEE out of our tool state table (Productive, Standby, Down-Scheduled, Down-Unscheduled, Engineering) plus moves. Write the SQL, and tell me which states count as planned time, people here argue both ways about Engineering"}
+{"id": "nO0033.1", "earlier": [], "question": "what does SET NOCOUNT ON do"}
+{"id": "nO0034.1", "earlier": [], "question": "postgres jsonb: pull the 'recipe' field out of the params column"}
+{"id": "nO0035.1", "earlier": [], "question": "our genealogy query in Opcenter times out for serial numbers with more than 3 levels. it's a recursive CTE with no depth limit, could that be it?"}
+{"id": "nO0036.1", "earlier": [], "question": "add a column with a default value to a huge oracle table without locking it for ages"}
+{"id": "nO0037.1", "earlier": [], "question": "how do I write a case statement that buckets yield into <80, 80-90, 90+"}
+{"id": "nO0038.1", "earlier": [], "question": "pandas: group by product and get mean, min and max yield in one go"}
+{"id": "nO0039.1", "earlier": [], "question": "python script: read every csv in a folder (one per prober, PRB01 to PRB03), stack them, add the prober name from the file name, write one excel with a sheet per product"}
+{"id": "nO0040.1", "earlier": [], "question": "getting SettingWithCopyWarning all over my notebook. does that mean my numbers are wrong or can I just ignore it"}
+{"id": "nO0041.1", "earlier": [], "question": "KeyError: 'Lot ID' but df.head() clearly shows a Lot ID column???"}
+{"id": "nO0042.1", "earlier": [], "question": "read an xlsx with two header rows into pandas so the columns come out like Yield_Wk48"}
+{"id": "nO0043.1", "earlier": [], "question": "I have wafer maps as x, y, bin for every die. What's a sensible way in Python to spot spatial patterns like edge rings, centre blobs or scratches? doesn't have to be deep learning"}
+{"id": "nO0044.1", "earlier": [], "question": "build me a streamlit app on our postgres MES replica: WIP by step as a bar chart, a product dropdown, and a table of the 20 oldest lots underneath"}
+{"id": "nO0045.1", "earlier": [], "question": "python that calls GET /api/v2/equipment/{id}/states?from=&to= for each of our 25 tools, one day at a time for November, and saves a parquet file per day"}
+{"id": "nO0046.1", "earlier": [], "question": "pandas one liner to turn '12.5%' strings into 0.125 floats"}
+{"id": "nO0047.1", "earlier": [], "question": "my pd.merge went from 280 rows to 19,000. what happened"}
+{"id": "nO0048.1", "earlier": [], "question": "explain this line by line please, the guy who wrote it left last month:\ndef bucket(df):\n    return df.assign(q=pd.qcut(df.ct_hours, 4, labels=False)).groupby('q').yield_pct.agg(['mean', 'count'])"}
+{"id": "nO0049.1", "earlier": [], "question": "rolling 7 day mean of daily moves per tool in pandas when some days have no rows at all"}
+{"id": "nO0050.1", "earlier": [], "question": "python-pptx script: one slide per product, title is the product id, drop the matching png from ./charts on it, footer with today's date"}
+{"id": "nO0051.1", "earlier": [], "question": "Our burn-in racks dump text logs, one reading per line: timestamp, slot, current_mA, case_temp_C. Write Python that reads a folder of them, flags any slot whose current drifts more than 5% from its first-hour average, and writes an xlsx with one sheet per rack and the drifting slots in red."}
+{"id": "nO0052.1", "earlier": [], "question": "matplotlib rotate x labels 45 deg"}
+{"id": "nO0053.1", "earlier": [], "question": "this takes 20 minutes on 2 million rows, how do I vectorise it?\nfor i, row in df.iterrows():\n    df.loc[i, 'ct'] = (row['out_ts'] - row['in_ts']).total_seconds() / 3600"}
+{"id": "nO0054.1", "earlier": [], "question": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb5 in position 1042. it's the AOI csv export, the header has µm in it"}
+{"id": "nO0055.1", "earlier": [], "question": "python: split 'SCN01;SCN03 ; ETC02,ETC05' into a clean list of tool ids"}
+{"id": "nO0056.1", "earlier": [], "question": "Please kindly provide the python code which is reading the SECS/GEM log files of the equipments and finding which alarm ID is coming most times for each tool, also total time in alarm if possible. Log line is like: 2026-11-30 04:12:55.120 S5F1 ALID=4021 ALCD=128 EQP=ETC03"}
+{"id": "nO0057.1", "earlier": [], "question": "numpy fit straight line, get slope and intercept"}
+{"id": "nO0058.1", "earlier": [], "question": "For every chip on bar EP-7731-B12 I have an LIV csv (current_mA, power_mW, voltage_V). Write Python that works out threshold current and slope efficiency per chip and writes a summary xlsx sorted by threshold"}
+{"id": "nO0059.1", "earlier": [], "question": "what's a robust way to get threshold current from LIV data that's noisy around the knee? second derivative peak, two-line fit, something else? which would you trust"}
+{"id": "nO0060.1", "earlier": [], "question": "script to merge all the electronic batch record PDFs for batch B-24-1187 in one folder into a single PDF, ordered by the page number in the file name"}
+{"id": "nO0061.1", "earlier": [], "question": "pyodbc connection string for SQL Server with windows auth"}
+{"id": "nO0062.1", "earlier": [], "question": "pip install pyodbc fails with: Microsoft Visual C++ 14.0 or greater is required"}
+{"id": "nO0063.1", "earlier": [], "question": "my script that reads tool state history works in the notebook but run as a .py all the timestamps are shifted by one hour"}
+{"id": "nO0064.1", "earlier": [], "question": "write a python class that wraps our MES REST API (client credentials auth, retries on 429 and 5xx, paging) so the team stops copy pasting requests code everywhere"}
+{"id": "nO0065.1", "earlier": [], "question": "polars throws ComputeError: could not parse '30/11/2026 23:15' as dtype datetime when I read the move file"}
+{"id": "nO0066.1", "earlier": [], "question": "python f-string to show 0.8734 as 87.3%"}
+{"id": "nO0067.1", "earlier": [], "question": "openpyxl writes the file fine but Excel opens it with 'We found a problem with some content' and repairs it. I'm adding a table with ws.add_table"}
+{"id": "nO0068.1", "earlier": [], "question": "Python crashes with MemoryError reading a 6 GB defect csv on my 16 GB laptop"}
+{"id": "nO0069.1", "earlier": [], "question": "TypeError: unsupported operand type(s) for -: 'str' and 'Timestamp' when I subtract arrival time from now"}
+{"id": "nO0070.1", "earlier": [], "question": "'NoneType' object is not subscriptable in my parser, on this line: alid = re.search(r'ALID=(\\d+)', line)[1]"}
+{"id": "nO0071.1", "earlier": [], "question": "python: ISO week number the way the MES shows it"}
+{"id": "nO0072.1", "earlier": [], "question": "Write a function that puts each event into a shift (A 06:00-14:00, B 14:00-22:00, C 22:00-06:00) and a production day that starts at 06:00. C shift crosses midnight, handle that. Python with tests"}
+{"id": "nO0073.1", "earlier": [], "question": "Write a Python function that sorts lasers into wavelength bins from a bin table (bin, min_nm, max_nm), treats values right on a boundary consistently and reports anything unbinned. With tests please"}
+{"id": "nO0074.1", "earlier": [], "question": "Can you write a simple simulation in python of a line with 5 stations, given cycle times and random breakdowns, to show where WIP piles up? nothing fancy, SimPy is fine"}
+{"id": "nO0075.1", "earlier": [], "question": "write a small rules engine in python for SPC: give it a series and limits, it returns which Western Electric rules fire at which points. clean code, tested"}
+{"id": "nO0076.1", "earlier": [], "question": "my Western Electric run rule fires way too often, I think the window is wrong: if all(x > mean for x in s[i-9:i]): flag(i)"}
+{"id": "nO0077.1", "earlier": [], "question": "regex to pull the lot id out of text like 'HOLD L26117 by jdoe - SPC viol'"}
+{"id": "nO0078.1", "earlier": [], "question": "regex for work orders: WO- then 5 digits, with an optional rework suffix -R1, -R2 and so on"}
+{"id": "nO0079.1", "earlier": [], "question": "^L\\d{5}$ matches nothing in my column even though the ids look perfect. using pandas str.match"}
+{"id": "nO0080.1", "earlier": [], "question": "regex that matches SN-2026-000123 but not SN-2026-000123-X"}
+{"id": "nO0081.1", "earlier": [], "question": "explain this regex like I'm new to it: ^(?:[A-Z]{3}\\d{2})(?:-CH[A-D])?$"}
+{"id": "nO0082.1", "earlier": [], "question": "regex for our tool ids: 3 capital letters then 2 digits (ETC05, SCN01), nothing else on the line"}
+{"id": "nO0083.1", "earlier": [], "question": "regex to find lines in the alarm log where the temperature is over 400, the format is TEMP=412.5C"}
+{"id": "nO0084.1", "earlier": [], "question": "sed to swap every , for ; but only on lines starting with LOT"}
+{"id": "nO0085.1", "earlier": [], "question": "excel formula for the last non-empty value in column D"}
+{"id": "nO0086.1", "earlier": [], "question": "XLOOKUP to bring target yield from the Products sheet into my lot list, show n/a if the product isn't there"}
+{"id": "nO0087.1", "earlier": [], "question": "my VLOOKUP returns #N/A even though the lot id is definitely in both sheets, I checked by eye"}
+{"id": "nO0088.1", "earlier": [], "question": "countifs: lots on hold with reason 'SPC Violation' and priority Hot"}
+{"id": "nO0089.1", "earlier": [], "question": "VBA macro to save every sheet in the workbook as its own CSV named after the sheet, same folder as the workbook"}
+{"id": "nO0090.1", "earlier": [], "question": "what does this formula do? =IFERROR(INDEX(B:B,MATCH(1,(A:A=F2)*(C:C=\"Down-Unscheduled\"),0)),\"\")"}
+{"id": "nO0091.1", "earlier": [], "question": "excel 46357.25 to a date and time"}
+{"id": "nO0092.1", "earlier": [], "question": "macro works on my laptop but on the shift PC it says Compile error: Can't find project or library"}
+{"id": "nO0093.1", "earlier": [], "question": "power query unpivot the month columns into rows"}
+{"id": "nO0094.1", "earlier": [], "question": "I've got a raw holds export in Excel. How do I turn it into a sheet with slicers for product and hold reason and a pivot chart of holds per week? step by step please, I'm not an excel person"}
+{"id": "nO0095.1", "earlier": [], "question": "DAX measure for yield = good die / total die that respects the product slicer"}
+{"id": "nO0096.1", "earlier": [], "question": "pivot refresh fails with \"The PivotTable field name is not valid\""}
+{"id": "nO0097.1", "earlier": [], "question": "google sheets formula to split 'PMIC-180 / L26044 / 25wf' into three columns"}
+{"id": "nO0098.1", "earlier": [], "question": "excel: colour the whole row when column F says OnHold"}
+{"id": "nO0099.1", "earlier": [], "question": "okay so I've got this spreadsheet with like three thousand rows of torque readings from station 40 and I want a formula that flags a reading outside 18 to 22 newton metres but only if the one before it was also outside can you do that and explain it"}
+{"id": "nO0100.1", "earlier": [], "question": "Excel: turn minutes like 135 into 2:15"}
+{"id": "nO0101.1", "earlier": [], "question": "VBA: for each selected lot id in column A create an Outlook draft to the hold owner with the lot id in the subject. drafts only, don't send anything"}
+{"id": "nO0102.1", "earlier": [], "question": "SUMIFS gives 0 but I can see matching rows. the dates came out of the MES export"}
+{"id": "nO0103.1", "earlier": [], "question": "excel networkdays between start and due, skipping a holiday list on another sheet"}
+{"id": "nO0104.1", "earlier": [], "question": "We have 14 Excel macros the shift leads run by hand each morning to build the ops report. How would you replace that with something automated and maintainable? rough architecture and what you'd do first"}
+{"id": "nO0105.1", "earlier": [], "question": "our VBA that pulls data over ODBC from the MES broke after the switch to 64-bit Office: 'Declare statements must be marked with PtrSafe'"}
+{"id": "nO0106.1", "earlier": [], "question": "excel: count unique lot ids in column A"}
+{"id": "nO0107.1", "earlier": [], "question": "Excel formula =TEXT(A2,\"yyyy-mm-dd\") just shows yyyy-mm-dd on my colleague's German Excel"}
+{"id": "nO0108.1", "earlier": [], "question": "VBA that builds a PowerPoint from the charts on the Summary sheet, one chart per slide, keep the chart titles as slide titles"}
+{"id": "nO0109.1", "earlier": [], "question": "curl to POST a JSON body to http://mes-api.local/api/holds with a bearer token"}
+{"id": "nO0110.1", "earlier": [], "question": "powershell: copy last night's yield csvs from \\\\prb-share\\out into D:\\yield\\archive\\<yyyy-MM-dd>, and zip anything in the archive older than 30 days"}
+{"id": "nO0111.1", "earlier": [], "question": "bash: for each .log file in this folder, how many lines contain ALARM"}
+{"id": "nO0112.1", "earlier": [], "question": "how do I filter containers by last modified date in the Opcenter REST API? what format does the query param want"}
+{"id": "nO0113.1", "earlier": [], "question": "getting 401 from the MES API with python requests, but the exact same token works in Postman"}
+{"id": "nO0114.1", "earlier": [], "question": "SSL CERTIFICATE_VERIFY_FAILED when python calls our internal MES web service. IT swears the cert is fine"}
+{"id": "nO0115.1", "earlier": [], "question": "powershell one liner: all files bigger than 1GB on D:\\ sorted by size"}
+{"id": "nO0116.1", "earlier": [], "question": "SECS/GEM: should we poll tool status every 10 seconds or set up event reports for state changes? 40 tools on one host. tradeoffs?"}
+{"id": "nO0117.1", "earlier": [], "question": "cron for weekdays at 05:45"}
+{"id": "nO0118.1", "earlier": [], "question": "Task Scheduler: my python script runs fine when I double click it but scheduled it does nothing, last run result 0x1"}
+{"id": "nO0119.1", "earlier": [], "question": "jq: lot ids where status is OnHold from a json array of lots"}
+{"id": "nO0120.1", "earlier": [], "question": "parse <Defect code=\"BRIDGE\" x=\"12.3\" y=\"4.1\"/> elements out of the AOI xml with python"}
+{"id": "nO0121.1", "earlier": [], "question": "our Node service subscribed to factory/line3/+/torque on the MQTT broker just stops receiving after a few hours. no errors in the log. where do I look"}
+{"id": "nO0122.1", "earlier": [], "question": "write an MQTT to Postgres bridge in Python for torque readings: batch the inserts every 5 seconds, survive broker restarts, and don't lose data if the db is gone for a minute"}
+{"id": "nO0123.1", "earlier": [], "question": "git: undo my last commit but keep the changes"}
+{"id": "nO0124.1", "earlier": [], "question": "Docker container for our MES report service can't reach the SQL Server on the plant network, it works from the host. the compose file uses the default bridge network"}
+{"id": "nO0125.1", "earlier": [], "question": "how to call a SOAP web service from python, it's the Camstar one with a WSDL"}
+{"id": "nO0126.1", "earlier": [], "question": "Help me write an Airflow DAG that loads MES lot history into the data lake every hour, incremental on event_time, with retries and a Teams alert when it fails"}
+{"id": "nO0127.1", "earlier": [], "question": "airflow task sits in queued forever even though the scheduler is running"}
+{"id": "nO0128.1", "earlier": [], "question": "javascript: format a Date as YYYY-MM-DD HH:mm in UTC"}
+{"id": "nO0129.1", "earlier": [], "question": "C# LINQ: group test results by station and work out first pass yield per station"}
+{"id": "nO0130.1", "earlier": [], "question": "KQL to count errors per hour from the mes-gateway logs in App Insights"}
+{"id": "nO0131.1", "earlier": [], "question": "simple PowerShell to ping PRB01 to PRB03 and tell me which ones don't answer"}
+{"id": "nO0132.1", "earlier": [], "question": "bash: tail a log live and only show ERROR or FATAL lines"}
+{"id": "nO0133.1", "earlier": [], "question": "Rockwell FactoryTalk Historian: can I query it from SQL, is there an OLE DB provider?"}
+{"id": "nO0134.1", "earlier": [], "question": "Our Ignition gateway script that writes station torque into the MES database fails at random with 'connection is closed'. Jython, runs on a tag change event. any idea?"}
+{"id": "nO0135.1", "earlier": [], "question": "explain this code please, I don't do JavaScript: const late = lots.filter(l => l.status !== 'Completed' && new Date(l.due) < Date.now()).map(l => ({...l, daysLate: Math.ceil((Date.now() - new Date(l.due)) / 864e5)}));"}
+{"id": "nO0136.1", "earlier": [], "question": "R: read an excel sheet and boxplot yield by product"}
+{"id": "nO0137.1", "earlier": [], "question": "how do I unit test a function that queries the MES database without touching the real database? python, sqlalchemy"}
+{"id": "nO0138.1", "earlier": [], "question": "write pytest tests for an oee(availability, performance, quality) function, cover zero planned time, values over 1 and None"}
+{"id": "nO0139.1", "earlier": [], "question": "convert this VBA to python: Function Yld(g, t) If t = 0 Then Yld = 0 Else Yld = g / t End Function"}
+{"id": "nO0140.1", "earlier": [], "question": "convert my R control chart script to python, the new server has no R on it:\nlibrary(qcc)\nd <- read.csv('gatecd.csv')\nq <- qcc(d$cd_nm, type='xbar.one', nsigmas=3)\nplot(q)"}
+{"id": "nO0141.1", "earlier": [], "question": "small Flask page that lists tools that are down right now, refreshes every minute, red for unscheduled and amber for scheduled, data from the tool_states table"}
+{"id": "nO0142.1", "earlier": [], "question": "CLI tool in python: you give it a lot id, it calls the MES API and writes a PDF traveller with every step, tool, time in and out, and operator"}
+{"id": "nO0143.1", "earlier": [], "question": "code review pls, is this ok? query = f\"SELECT * FROM lots WHERE lot_id = '{lot}'\" then cursor.execute(query)"}
+{"id": "nO0144.1", "earlier": [], "question": "LEFT JOIN vs LEFT OUTER JOIN, any difference?"}
+{"id": "nO0145.1", "earlier": [], "question": "Make me a reusable python function for takt time (shifts, shift length, breaks, daily demand), then run it for 2 shifts of 7.5 h with 30 min breaks and 840 units a day"}
+{"id": "nO0146.1", "earlier": [], "question": "Grafana: SQL for a time series panel of chamber pressure on CVD02 using $__timeFilter, postgres datasource"}
+{"id": "nO0147.1", "earlier": [], "question": "what's $__timeGroupAlias in grafana"}
+{"id": "nO0148.1", "earlier": [], "question": "Power BI refresh fails with: The column 'Lot ID' of the table wasn't found. IT renamed some view columns last week"}
+{"id": "nO0149.1", "earlier": [], "question": "SQL Server bcp: dump the holds table to a pipe-delimited file with a header row"}
+{"id": "nO0150.1", "earlier": [], "question": "sql agent job every 15 min but only between 06:00 and 22:00"}
+{"id": "nO0151.1", "earlier": [], "question": "build a python package with a CLI that connects to the MES read replica, pulls the last 24 h of moves, computes moves per tool per hour, flags tools below half their 30-day average, posts the list to a Teams webhook, and ships with tests and a Dockerfile"}
+{"id": "nO0152.1", "earlier": [], "question": "write a python script that exports the last 30 days of AOI defect records from SQL Server (table aoi_defects) into one CSV per SMT line, gzips them and pushes them to an S3 bucket"}
+{"id": "nO0153.1", "earlier": [], "question": "plotly dash app: yield by product over time as a line chart, a date range picker, and a download button for the filtered rows"}
+{"id": "nO0154.1", "earlier": [], "question": "I'm on the data team and we move from PROMIS to Critical Manufacturing next year. Sketch a python skeleton for the history migration: extract, map step codes through a lookup table, validate counts, load, with a dry run mode"}
+{"id": "nO0155.1", "earlier": [], "question": "pull the hot lots from the MES db every morning and write them to an excel on the shared drive with the date in the file name. python plus task scheduler"}
+{"id": "nO0156.1", "earlier": [], "question": "what's wrong with computing cycle time as completed_time minus start_time per lot and then averaging per product? my manager wants it that way"}
+{"id": "nO0157.1", "earlier": [], "question": "Write a script that walks a folder of SPI (solder paste inspection) result files, picks out volume %, height and area for every failing pad, and puts it all in one xlsx with a summary pivot by component reference"}
+{"id": "nO0158.1", "earlier": [], "question": "we want a tiny internal tool where operators scan a FOUP barcode and see the lot, its next step and any holds. what stack would you use, and can you write the first version?"}
+{"id": "nO0159.1", "earlier": [], "question": "write the HTML and JS for a wall display showing the 10 oldest open holds with a timer counting up on each, pulling json from /api/holds every 30 s"}
+{"id": "nO0160.1", "earlier": [], "question": "python: one Excel file per customer with their active lots, due dates and current step, named Customer_YYYYMMDD.xlsx"}
+{"id": "nO0161.1", "earlier": [], "question": "Is it a bad idea to let a chat assistant run SQL directly on the production MES database? what guard rails would you put in place"}
+{"id": "nO0162.1", "earlier": [], "question": "what's the cleanest way to store recipe parameters that differ per tool type (scanner, etcher, furnace) in a relational db? JSON column, EAV, a table per type?"}
+{"id": "nO0163.1", "earlier": [], "question": "write the SQL and python to produce the daily output report for the battery formation line: cells per channel, pass or fail at the OCV check, into formation_YYYYMMDD.csv"}
+{"id": "nO0164.1", "earlier": [], "question": "small script that takes a list of lot ids from a txt file and writes each lot's full move history to one excel, one sheet per lot"}
+{"id": "nO0165.1", "earlier": [], "question": "hey so quick question but maybe not quick, we log reflow oven zone temps every second into a csv per day per oven and I want something that tells me when a zone drifts more than 3 degrees from the profile for more than a minute and emails the line lead, what would you build and can you write it"}
+{"id": "nO0166.1", "earlier": [], "question": "what's the python equivalent of excel's VLOOKUP in pandas"}
+{"id": "nO0167.1", "earlier": [], "question": "ETC09 isn't in the result of my query SELECT * FROM tools WHERE tool_id LIKE 'ETC%', is my LIKE wrong?"}
+{"id": "nO0168.1", "earlier": [], "question": "how do I connect to the Critical Manufacturing database from python, which driver"}
+{"id": "nO0169.1", "earlier": [], "question": "I've been asked to write a unit test for this but I don't know what to test:\ndef is_late(lot, now):\n    return lot.status != 'Completed' and lot.due < now"}
+{"id": "nO0170.1", "earlier": [], "question": "write a python script that builds a 4 slide pptx from our weekly yield csv: title slide, yield by product chart, top 5 worst lots table, and a notes slide"}
+{"id": "nO0171.1", "earlier": [], "question": "Python: take the tool state history from the database, compute daily hours in each state per tool, and write it to an xlsx with a stacked bar chart per area made with openpyxl"}
+{"id": "nO0172.1", "earlier": [], "question": "excel: what's the shortcut to paste values only"}
+{"id": "nO0173.1", "earlier": [], "question": "sql to list lots with more than 2 holds in november"}
+{"id": "nO0173.2", "earlier": ["sql to list lots with more than 2 holds in november"], "question": "now add the total hold hours per lot"}
+{"id": "nO0173.3", "earlier": ["sql to list lots with more than 2 holds in november", "now add the total hold hours per lot"], "question": "and only Hot priority"}
+{"id": "nO0173.4", "earlier": ["sql to list lots with more than 2 holds in november", "now add the total hold hours per lot", "and only Hot priority"], "question": "can you make that a view"}
+{"id": "nO0174.1", "earlier": [], "question": "my python script that reads the prober csvs is super slow"}
+{"id": "nO0174.2", "earlier": ["my python script that reads the prober csvs is super slow"], "question": "here: for f in files: df = df.append(pd.read_csv(f))"}
+{"id": "nO0174.3", "earlier": ["my python script that reads the prober csvs is super slow", "here: for f in files: df = df.append(pd.read_csv(f))"], "question": "ok that worked, way faster. can it also skip the corrupt files instead of crashing?"}
+{"id": "nO0175.1", "earlier": [], "question": "what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do"}
+{"id": "nO0175.2", "earlier": ["what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do"], "question": "and why would you filter rn = 1 after that"}
+{"id": "nO0175.3", "earlier": ["what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do", "and why would you filter rn = 1 after that"], "question": "is there something faster in postgres"}

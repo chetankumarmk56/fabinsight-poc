@@ -1,0 +1,233 @@
+{"id": "nL0264.1", "earlier": [], "question": "lots that have been at QA gate over 24h"}
+{"id": "nM0227.1", "earlier": [], "question": "give me a feel for how the pharma site is doing this month"}
+{"id": "nL0120.1", "earlier": [], "question": "quick count, modules built today on line 2"}
+{"id": "nK0298.1", "earlier": [], "question": "label verification failing at pack on GM-20, why"}
+{"id": "nJ0085.1", "earlier": [], "question": "LIV threshold current for chip EP-7731-B12-C07"}
+{"id": "nL0543.3", "earlier": ["how many units in HB1 for FT-31160", "and total tested"], "question": "so yield is?"}
+{"id": "nJ0528.2", "earlier": ["what did we ship to Skylink in November"], "question": "vs October?"}
+{"id": "nK0514.1", "earlier": [], "question": "presentation for the customer on EVC-11 ramp readiness"}
+{"id": "nN0135.1", "earlier": [], "question": "VIN ending 4471, which stations did it pass, any rework"}
+{"id": "nK0457.1", "earlier": [], "question": "KN-4 CMM rejects on the bore diameter have gone up since Wednesday, why"}
+{"id": "nK0066.1", "earlier": [], "question": "container CT-88213 shows 48 in the system but the floor counted 46. can you show me its qty change history, who adjusted what and when"}
+{"id": "nM0284.1", "earlier": [], "question": "Are the electronic batch records for sterile products taking longer to review than the oral solids ones? If yes by how much and at which step of the review."}
+{"id": "nZ0098.1", "earlier": ["WET01 status"], "question": "and WET02"}
+{"id": "nK0271.1", "earlier": [], "question": "GM-20 field return rate by build month, is any month worse"}
+{"id": "nH0060.1", "earlier": [], "question": "what time did night shift log its first move-out today"}
+{"id": "nI0518.1", "earlier": [], "question": "MTBF per scanner, last 90 days"}
+{"id": "nK0264.1", "earlier": [], "question": "does solder paste open time affect bridging on L2, look at the last two months"}
+{"id": "nH0117.1", "earlier": [], "question": "I've got a feeling Contact Litho is backed up today. Before I go and shout at anyone, what's the average time the lots currently sitting there have waited so far?"}
+{"id": "nH0206.1", "earlier": [], "question": "full 25-wafer lots vs partial lots in WIP right now"}
+{"id": "nI0489.1", "earlier": [], "question": "is what I ask you shared with anyone?"}
+{"id": "nI0520.2", "earlier": ["list the tools that went down unscheduled yesterday"], "question": "which lots were on them when they went down"}
+{"id": "nL0396.1", "earlier": [], "question": "export lot genealogy for Kestrel shipment KS-2611 down to the VCSEL wafer"}
+{"id": "nL0532.3", "earlier": ["avg slope eff for CW-70 this month", "by reactor"], "question": "and by FCT run"}
+{"id": "nI0538.2", "earlier": ["Hi, quick one, how many lots scrapped in Q4"], "question": "by product"}
+{"id": "nJ0110.1", "earlier": [], "question": "What's the most lots per week Wafer Probe can handle with three probers at the rates we actually see, not the standard?"}
+{"id": "nM0333.1", "earlier": [], "question": "why are we scrapping so many pouch cells at sealing"}
+{"id": "nI0125.1", "earlier": [], "question": "scrapped lots by product since September"}
+{"id": "nJ0197.1", "earlier": [], "question": "Compare wire bond yield between our two bonders on the OSAT line and recommend which one should take the automotive lots"}
+{"id": "nL0175.1", "earlier": [], "question": "why is EP-7760 a week behind, it was supposed to be at bar test by now"}
+{"id": "nZ0093.1", "earlier": [], "question": "a one-pager slide on litho capacity"}
+{"id": "nN0512.3", "earlier": ["how many bars waiting for LIV test", "oldest"], "question": "why is it stuck so long"}
+{"id": "nK0481.1", "earlier": [], "question": "SAP confirmed quantities for WO-62115 don't match Camstar, 12 units different. where did it go wrong"}
+{"id": "nN0419.1", "earlier": [], "question": "MTBF by tool group as bars, last 90 days, sorted"}
+{"id": "nJ0540.2", "earlier": ["thanks for the deck yesterday, it went well"], "question": "can you redo slide 4 with yield by week instead of by month"}
+{"id": "nJ0276.1", "earlier": [], "question": "Particle on PMIC-180 is fine at Active Etch but bad by Gate Etch. What happens in between that adds them?"}
+{"id": "nN0080.1", "earlier": [], "question": "any Defect Excursion holds put on this week? who placed them"}
+{"id": "nO0347.2", "earlier": ["what master data do I need to create a new customer?"], "question": "it's a startup, they don't have a VAT number yet"}
+{"id": "nL0024.1", "earlier": [], "question": "what firmware rev got loaded on the 800G DR8 modules built Tuesday? someone on nights said it was the old one"}
+{"id": "nJ0502.3", "earlier": ["forecast December outs for MCU-40LP", "and if SCN02 is down for 3 days mid month?"], "question": "excel with both cases side by side"}
+{"id": "nN0200.1", "earlier": [], "question": "DANKE. I mean thank you"}
+{"id": "nN0451.1", "earlier": [], "question": "need a deck for the all hands, fab performance 2026 so far, very visual, max 8 slides"}
+{"id": "nM0523.3", "earlier": ["Line stops on Trim 1 last night", "top 3 reasons"], "question": "graph it by hour"}
+{"id": "nJ0505.3", "earlier": ["Why did L26202 come out at 71%?", "how confident are you in that"], "question": "what should we change so it doesn't happen again"}
+{"id": "nM0143.1", "earlier": [], "question": "is the 7-day ageing hold on lot CL-1210 over yet"}
+{"id": "nZ0108.1", "earlier": [], "question": "I'm trying to understand how long our lots usually take, so please give me the average cycle time in days for lots that completed in the last 60 days, split by product if possible, nothing more"}
+{"id": "nO0163.1", "earlier": [], "question": "write the SQL and python to produce the daily output report for the battery formation line: cells per channel, pass or fail at the OCV check, into formation_YYYYMMDD.csv"}
+{"id": "nN0014.1", "earlier": [], "question": "explain what L26102 is waiting for"}
+{"id": "nK0304.1", "earlier": [], "question": "cosmetic scratches on the drive enclosures, where in the process are they getting scratched"}
+{"id": "nK0005.1", "earlier": [], "question": "open ncr count line 2 guadalajara"}
+{"id": "nK0006.1", "earlier": [], "question": "who raised NCR-2026-01184 and on which date"}
+{"id": "nN0238.1", "earlier": [], "question": "same product, three probers, is one of them biased on yield"}
+{"id": "nJ0148.1", "earlier": [], "question": "give me a quick health check across the five products, a line each, then tell me which one needs attention first"}
+{"id": "nZ0095.1", "earlier": [], "question": "dashboard of Metal Deposition area with CVD01-03 states, lots in queue, and chamber downtime this month"}
+{"id": "nN0020.1", "earlier": [], "question": "the yield on L26161 looks off to me can u just pull what the system has total die good die and the percent"}
+{"id": "nN0186.1", "earlier": [], "question": "you gave me a wrong number yesterday, not happy about it"}
+{"id": "nH0502.1", "earlier": [], "question": "lots at Anneal"}
+{"id": "nJ0273.1", "earlier": [], "question": "Why is CVD01 always the chamber with the longest queue at Metal Deposition, when it's not down more than the others?"}
+{"id": "nZ0094.1", "earlier": [], "question": "What's the queue time at Contact Etch?"}
+{"id": "nZ0104.1", "earlier": [], "question": "xlsx please, holds by reason by product"}
+{"id": "nN0283.1", "earlier": [], "question": "we are thinking of running 2nd shift on SMT-L3 only 4 days instead of 5, what does that do to the WO backlog"}
+{"id": "nH0518.1", "earlier": [], "question": "What's the average time a lot waits at Contact Etch?"}
+{"id": "nI0263.1", "earlier": [], "question": "we're thinking of qualifying ETC05 for Contact Etch too. does its track record on Gate Etch support that?"}
+{"id": "nJ0541.1", "earlier": [], "question": "average hold time for SPC Violation"}
+{"id": "nM0050.1", "earlier": [], "question": "who's logged in to the POD on resource ASM-RES-12"}
+{"id": "nN0234.1", "earlier": [], "question": "mtbf mttr for the scanners, last 60 days vs the 60 before"}
+{"id": "nK0374.4", "earlier": ["FCT fails TX-400 today", "by fixture", "FX-TX-03 again?"], "question": "should we take it out of service"}
+{"id": "nM0294.1", "earlier": [], "question": "why do we have so many line stops on Trim 1 between 2 and 3am"}
+{"id": "nH0370.1", "earlier": [], "question": "pls csv: holds released in the last 7 days with hours held"}
+{"id": "nO0328.1", "earlier": [], "question": "what density is maintained for IPA in the material master"}
+{"id": "nJ0529.1", "earlier": [], "question": "average wait for hold disposition"}
+{"id": "nO0054.1", "earlier": [], "question": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb5 in position 1042. it's the AOI csv export, the header has µm in it"}
+{"id": "nN0275.1", "earlier": [], "question": "UPH on DA-01 to DA-04, is DA-03 really the slow one"}
+{"id": "nI0504.1", "earlier": [], "question": "which prober tested L26199"}
+{"id": "nI0039.1", "earlier": [], "question": "recipe on SCN02 for gate litho?"}
+{"id": "nO0457.1", "earlier": [], "question": "translate 'do not open the FOUP outside the cleanroom' into Portuguese"}
+{"id": "nM0520.2", "earlier": ["SFCs in queue at PACK-010"], "question": "how long have they waited"}
+{"id": "nI0463.1", "earlier": [], "question": "deck on whether we should buy a fifth scanner, using utilisation, queues at the litho steps, downtime and some what-if numbers"}
+{"id": "nO0306.1", "earlier": [], "question": "how many tools of each type do we have, scanners, etchers, furnaces and so on"}
+{"id": "nZ0102.1", "earlier": ["Hey is the yield on SENSOR-90 any better than last week?"], "question": "what about Optisense's target"}
+{"id": "nL0492.1", "earlier": [], "question": "Ith by reactor this month"}
+{"id": "nM0266.1", "earlier": [], "question": "Compare rework rates for the three paint colours that had the most defects"}
+{"id": "nH0186.1", "earlier": [], "question": "priority of each lot in the Anneal queue"}
+{"id": "nN0113.1", "earlier": [], "question": "how many VCSEL wafers started this week"}
+{"id": "nO0339.1", "earlier": [], "question": "I need to write the rules for a new product id format that will last us 10 years: node, product family, variant, revision. give me a proposal with examples and the edge cases"}
+{"id": "nK0098.1", "earlier": [], "question": "whats a normal leak test fallout for the catheters and is this week outside it"}
+{"id": "nZ0100.1", "earlier": [], "question": "Comparing the five products' WIP age distribution, which one has the oldest lots?"}
+{"id": "nZ0096.1", "earlier": ["holds on RF-65"], "question": "for how long"}
+{"id": "nN0497.3", "earlier": ["is the SCN01 PM done?", "when is the next one"], "question": "can we push it a week without risk"}
+{"id": "nN0507.4", "earlier": ["open NCRs line 2", "oldest one?", "why is it still open"], "question": "who is the owner, I'll chase"}
+{"id": "nZ0091.1", "earlier": [], "question": "customer-facing deck for Nordwave about the hold on their lots in November, what happened and how it was resolved"}
+{"id": "nJ0403.1", "earlier": [], "question": "sankey of what happens to lots after a hold: released and on time, released and late, scrapped"}
+{"id": "nN0511.1", "earlier": [], "question": "reactor R4 status"}
+{"id": "nI0537.2", "earlier": ["ok so SCN03 has been flaky. state changes last 48h?"], "question": "alarms only"}
+{"id": "nH0312.1", "earlier": [], "question": "Normal lots keep overtaking High lots at Contact Litho. why is that happening?"}
+{"id": "nN0540.1", "earlier": [], "question": "hi can u give me an excel of the bin summary of all QFN lots that went through tester T-07 last week, the customer wants it, but take out our internal comments"}
+{"id": "nH0321.1", "earlier": [], "question": "why did night shift move half as many wafers as usual on Thursday"}
+{"id": "nH0344.1", "earlier": [], "question": "why are there so many Customer Request holds on PMIC-180 lately"}
+{"id": "nK0135.1", "earlier": [], "question": "ICT results for container C2611-00417 into an xlsx please"}
+{"id": "nO0179.3", "earlier": ["getting ORA-00942: table or view does not exist on select * from mes.lot_hist", "it exists, I can see it in SQL Developer"], "question": "ah it's under MESRPT, not MES. how do I make a synonym so I don't have to type the schema"}
+{"id": "nZ0103.1", "earlier": [], "question": "hot lots?"}
+{"id": "nZ0106.1", "earlier": ["Compare yield for lots run on SCN01 vs SCN02 vs SCN03 vs SCN04 at Gate Litho"], "question": "SCN04 is worse"}
+{"id": "nM0418.1", "earlier": [], "question": "what's on the QA dashboard right now? I can't open it from home"}
+{"id": "nN0281.1", "earlier": [], "question": "is our OEE number even right? availability looks too good, i think planned stops are counted as available time"}
+{"id": "nK0153.1", "earlier": [], "question": "dashboard showing which work orders are at risk of missing due date and why"}
+{"id": "nL0325.1", "earlier": [], "question": "PL-980 chips from R6 runs fail COD more often than from the other reactors. why"}
+{"id": "nK0364.2", "earlier": ["test history for serial HA9-26-08812"], "question": "how many coupler tests"}
+{"id": "nL0246.1", "earlier": [], "question": "AV-2204 test limits that put a unit in HB3"}
+{"id": "nK0045.1", "earlier": [], "question": "mispicks on pnp2 L3 today"}
+{"id": "nN0026.1", "earlier": [], "question": "WHICH LOT HAD THE WORST YIELD IN NOVEMBER"}
+{"id": "nI0485.1", "earlier": [], "question": "hey, my english is not so good, is ok if I write short?"}
+{"id": "nL0023.1", "earlier": [], "question": "pull up the test record for serial QDD4-26K04412"}
+{"id": "nL0521.3", "earlier": ["show handler states", "HT-11 still down?"], "question": "since when"}
+{"id": "nO0148.1", "earlier": [], "question": "Power BI refresh fails with: The column 'Lot ID' of the table wasn't found. IT renamed some view columns last week"}
+{"id": "nO0175.1", "earlier": [], "question": "what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do"}
+{"id": "nM0401.1", "earlier": [], "question": "Can you put the K-value and OCV drop for every cell in lots CL-1200 to CL-1215 in one csv? I'm going to fit a model in python"}
+{"id": "nK0362.3", "earlier": ["GM-20 WIP by op", "where's the bottleneck"], "question": "what if we add a second weld station"}
+{"id": "nN0294.1", "earlier": [], "question": "PRB01 alarms again!!! 4th time this week. find the pattern pls, time of day, product, operator, anything"}
+{"id": "nI0495.1", "earlier": [], "question": "MTTR on the furnaces last quarter"}
+{"id": "nM0531.1", "earlier": [], "question": "what is the K-value limit for LFP-280Ah"}
+{"id": "nH0426.1", "earlier": [], "question": "box plot of cycle time per product for lots completed in November"}
+{"id": "nJ0506.3", "earlier": ["how many lots are past due right now", "by customer"], "question": "thanks"}
+{"id": "nM0201.1", "earlier": [], "question": "Compare OEE across the four packaging lines for November and tell me which one is dragging the site average down"}
+{"id": "nJ0440.1", "earlier": [], "question": "chart of NCRs opened per week by defect code, 6 months, top 8 codes only"}
+{"id": "nM0507.2", "earlier": ["breakage on line A1 yesterday"], "question": "per step"}
+{"id": "nJ0533.2", "earlier": ["how many cells are on ageing day 14 or later"], "question": "any over the self-discharge limit"}
+{"id": "nH0227.1", "earlier": [], "question": "where's the Nordwave lot that got put on hold yesterday"}
+{"id": "nH0520.1", "earlier": [], "question": "outs this week so far"}
+{"id": "nH0166.1", "earlier": [], "question": "how many lots went through Contact Etch on ETC05 this week"}
+{"id": "nI0006.1", "earlier": [], "question": "How many state events did IMP02 log in November?"}
+{"id": "nJ0317.1", "earlier": [], "question": "spreadsheet with one row per tool: number of PMs, PM hours, number of unscheduled downs, unscheduled hours, MTBF and MTTR, Q4 to date"}
+{"id": "nI0533.1", "earlier": [], "question": "top 5 downtime tools november"}
+{"id": "nH0293.1", "earlier": [], "question": "Starts vs outs for each customer over the last month, whose WIP is growing"}
+{"id": "nO0484.2", "earlier": ["tell me a joke"], "question": "another one, about photolithography"}
+{"id": "nK0176.2", "earlier": ["OEE for the pick and places on line 3 last week"], "question": "break down the availability losses"}
+{"id": "nZ0107.1", "earlier": [], "question": "which lots are on ETC04 right now"}
+{"id": "nI0001.1", "earlier": [], "question": "what's FUR02 doing rn"}
+{"id": "nM0494.1", "earlier": [], "question": "OEE line 4 last week"}
+{"id": "nO0348.1", "earlier": [], "question": "which recipes on SCN04 haven't run in 6 months"}
+{"id": "nK0126.1", "earlier": [], "question": "export open NCRs to excel with age, owner, part number and supplier"}
+{"id": "nI0510.2", "earlier": ["ETC01 downtime this month by reason"], "question": "how does that compare with ETC02"}
+{"id": "nN0311.1", "earlier": [], "question": "FUR04 alarms cluster on mondays?? explain"}
+{"id": "nM0170.1", "earlier": [], "question": "how many units of the K4 hybrid built this month"}
+{"id": "nI0030.1", "earlier": [], "question": "how far back does the tool state history go, what's the earliest event"}
+{"id": "nL0521.2", "earlier": ["show handler states"], "question": "HT-11 still down?"}
+{"id": "nM0508.1", "earlier": [], "question": "Can you show me the EBR review queue by reviewer?"}
+{"id": "nZ0105.1", "earlier": [], "question": "any defect inspections on lots that are currently OnHold?"}
+{"id": "nK0019.1", "earlier": [], "question": "Is employee 40871 certified for the conformal coat operation or did the cert lapse?"}
+{"id": "nM0019.1", "earlier": [], "question": "is CAPA-0193 closed"}
+{"id": "nK0239.1", "earlier": [], "question": "ncrs raised per inspector this week"}
+{"id": "nN0330.1", "earlier": [], "question": "complaint from the yield team: 'probe data always late'. is it probers down, queue, or lots not arriving? find the root"}
+{"id": "nK0012.1", "earlier": [], "question": "labour hrs booked against WO-55871 so far"}
+{"id": "nI0020.1", "earlier": [], "question": "Which scanners have had a PM since 15 Nov?"}
+{"id": "nH0505.2", "earlier": ["Morning. Voltera called asking about PMIC-180 deliveries. How many of their lots are due in the next 2 weeks?"], "question": "where are they in the route"}
+{"id": "nK0506.1", "earlier": [], "question": "dashboard for the washers, rinse conductivity and ionic contamination results over time"}
+{"id": "nH0513.1", "earlier": [], "question": "lots started yesterday"}
+{"id": "nJ0087.1", "earlier": [], "question": "cells finished formation on line F2 overnight, how many"}
+{"id": "nN0455.1", "earlier": [], "question": "deck: customer scorecard for all 5 customers, one page each, yield, OTD, holds"}
+{"id": "nK0462.1", "earlier": [], "question": "underfill cracks on ECU-B7 after thermal cycling, why"}
+{"id": "nO0255.1", "earlier": [], "question": "where-used for part 1203-4471 (laser driver IC) across all BOM levels, to Excel"}
+{"id": "nH0509.2", "earlier": ["list lots that arrived at Gate Litho in the last 4 hours"], "question": "and their priorities"}
+{"id": "nI0153.1", "earlier": [], "question": "total die tested in november"}
+{"id": "nN0010.1", "earlier": [], "question": "Good morning, I hope you are well. I'm covering for the planning lead this week while she's on leave, and the Optisense account team asked me to confirm one thing before their 10am call: what is the due date on lot L26188? Thank you so much in advance."}
+{"id": "nH0053.1", "earlier": [], "question": "who released the most holds in November"}
+{"id": "nO0177.2", "earlier": ["write a regex for MOCVD run ids like R4-20261130-07"], "question": "it also needs to accept R12, two digit reactors"}
+{"id": "nJ0406.1", "earlier": [], "question": "Metal dep feeds CMP so I want one cockpit for both: CVD and CMP states, queues at Spacer Deposition, Metal Deposition and Metal CMP, Void and Scratch trends by tool, and a table of lots that have waited more than 8 hours anywhere in that stretch."}
+{"id": "nI0074.1", "earlier": [], "question": "which tool processed the most lots in november"}
+{"id": "nO0178.1", "earlier": [], "question": "write a python function that calculates Cpk from a list of measurements and spec limits"}
+{"id": "nI0338.1", "earlier": [], "question": "We had an OOS hold on L26172 at Gate CD Measure that engineering released without rework, and the lot then yielded 62%. Was the release a mistake? Look at what the lot did after."}
+{"id": "nN0053.1", "earlier": [], "question": "sorry to bother again, last thing, current step for L26044?"}
+{"id": "nJ0056.1", "earlier": [], "question": "lots in engineering hold, sorry I mean Engineering Request holds, only the active ones"}
+{"id": "nK0519.1", "earlier": [], "question": "2 slides on the washer ionic issue for the quality meeting"}
+{"id": "nH0373.1", "earlier": [], "question": "xlsx: moves per area per operator for last month, operators down the side, areas across"}
+{"id": "nI0258.1", "earlier": [], "question": "is the Residue problem a WET01 thing or both benches"}
+{"id": "nL0501.4", "earlier": ["wire bond yield by bonder last week", "WB-12 looks bad, why", "is it the same operator every time?"], "question": "ok thanks"}
+{"id": "nM0534.2", "earlier": ["how many monitor wafers failed particles this week"], "question": "which furnaces"}
+{"id": "nL0399.1", "earlier": [], "question": "csv of PL map data for all this week's wafers"}
+{"id": "nJ0016.1", "earlier": [], "question": "how many different operators have touched L26077 since it started"}
+{"id": "nL0494.3", "earlier": ["list lots in quarantine at the module line", "the oldest one, what's the story"], "question": "who needs to sign it off"}
+{"id": "nL0066.1", "earlier": [], "question": "which lens attach epoxy lot went into TOSA work order WO-61842"}
+{"id": "nJ0321.1", "earlier": [], "question": "WIP ageing snapshot by lot in Excel, with buckets 0-2, 2-5, 5-10 and over 10 days at the current step"}
+{"id": "nL0026.1", "earlier": [], "question": "hey can you pull the wavelength bin counts for EP-7755-W01, planning wants to know if there's enough 1271s for the Corvane order"}
+{"id": "nM0017.1", "earlier": [], "question": "number of Q-time violations today between pre-furnace clean and gate oxide"}
+{"id": "nN0507.3", "earlier": ["open NCRs line 2", "oldest one?"], "question": "why is it still open"}
+{"id": "nN0431.1", "earlier": [], "question": "line B: takt vs actual per station bar chart, andon calls today, torque NOK by station"}
+{"id": "nL0470.1", "earlier": [], "question": "deck: wire bond capillary trial results"}
+{"id": "nH0098.1", "earlier": [], "question": "lots started in november vs october, two numbers"}
+{"id": "nH0538.1", "earlier": [], "question": "who's the customer for RF-65 again"}
+{"id": "nH0167.1", "earlier": [], "question": "L26090, arrival time at the step it's on now"}
+{"id": "nK0189.1", "earlier": [], "question": "what's the FPY target for ECU-B7"}
+{"id": "nK0432.1", "earlier": [], "question": "NCRs per 1000 units shipped, by site, by quarter, trend"}
+{"id": "nO0420.1", "earlier": [], "question": "you're getting better at this"}
+{"id": "nL0107.1", "earlier": [], "question": "transceivers held for DDM calibration"}
+{"id": "nJ0506.2", "earlier": ["how many lots are past due right now"], "question": "by customer"}
+{"id": "nJ0013.1", "earlier": [], "question": "top 5 people by number of hold releases, last 30 days"}
+{"id": "nH0100.1", "earlier": [], "question": "Optisense wafer outs so far this week"}
+{"id": "nM0293.1", "earlier": [], "question": "why does LYO-2 keep aborting cycles in secondary drying"}
+{"id": "nO0243.1", "earlier": [], "question": "does PRB02 have a calibration record"}
+{"id": "nH0536.1", "earlier": [], "question": "lots due in December for Skylink"}
+{"id": "nL0377.1", "earlier": [], "question": "CSV of every wire pull and ball shear reading this week, WB-01 to WB-40"}
+{"id": "nJ0483.1", "earlier": [], "question": "visitor tour deck, no confidential numbers at all, just what the fab makes, the process flow and the tool set"}
+{"id": "nI0016.1", "earlier": [], "question": "what reasons have been logged against CVD03 this month"}
+{"id": "nL0307.1", "earlier": [], "question": "what share of CoC goes into our own TOSAs vs sold as chip on carrier to outside customers"}
+{"id": "nN0488.1", "earlier": [], "question": "SENSOR-90 lots due this week"}
+{"id": "nM0206.1", "earlier": [], "question": "If we add a third shift on the compression suite, how many more batches of Oravin a week could we realistically do, given the blender and the dryer capacity?"}
+{"id": "nM0469.1", "earlier": [], "question": "deck on EL defect trends on line T2 for the engineering review"}
+{"id": "nZ0092.1", "earlier": ["metrology tools — state and utilisation", "MET01 specifically, last 7 days", "Final Inspection queue"], "question": "is MET01 the constraint?"}
+{"id": "nM0425.1", "earlier": [], "question": "dashboard tracking one batch, 2611-0405, from dispensing to release, with every step time and any deviation"}
+{"id": "nK0324.1", "earlier": [], "question": "dashboard for the brno drives line: units per hour, hipot FPY, labour hours"}
+{"id": "nO0484.1", "earlier": [], "question": "tell me a joke"}
+{"id": "nH0327.1", "earlier": [], "question": "Lots at Final Inspection are waiting far longer than the inspection itself takes. What's the hold-up?"}
+{"id": "nJ0309.1", "earlier": [], "question": "the IMPLANT area looks fine on every metric but our implant-related yield loss is up. what am I missing"}
+{"id": "nM0343.1", "earlier": [], "question": "Why are so many lots on engineering hold in PROMIS this week?"}
+{"id": "nJ0375.1", "earlier": [], "question": "do you make the excel files with macros? IT blocks macro files here"}
+{"id": "nJ0512.3", "earlier": ["lots with Equipment Issue holds this week", "which tools caused them"], "question": "and how long was each tool down vs how long the lots stayed held"}
+{"id": "nH0108.1", "earlier": [], "question": "who's our customer for the image sensor"}
+{"id": "nL0074.1", "earlier": [], "question": "queue at the post mould cure oven PMC-2"}
+{"id": "nM0311.1", "earlier": [], "question": "Why did CAPA-0201 not prevent the repeat deviation on blender BL-02?"}
+{"id": "nZ0097.1", "earlier": ["Equipment issue holds last month"], "question": "which tools"}
+{"id": "nO0095.1", "earlier": [], "question": "DAX measure for yield = good die / total die that respects the product slicer"}
+{"id": "nK0530.4", "earlier": ["any bonus qty transactions this month", "who", "with what reason"], "question": "export"}
+{"id": "nN0519.3", "earlier": ["torque NOK station 40 today", "which tool"], "question": "DC-14 calibration date?"}
+{"id": "nK0534.2", "earlier": ["open CAPAs"], "question": "the overdue ones"}
+{"id": "nZ0101.1", "earlier": [], "question": "catastrophic question lol: how many lots do we have in total"}
+{"id": "nK0494.1", "earlier": [], "question": "csv of all Penang employees and their certifications"}
+{"id": "nL0174.1", "earlier": [], "question": "Why are so many CoC parts failing visual after die bond?"}
+{"id": "nK0148.1", "earlier": [], "question": "mispicks per million by pick and place and by feeder, as a dashboard"}
+{"id": "nO0427.1", "earlier": [], "question": "2500 sccm in slm"}
+{"id": "nZ0099.1", "earlier": ["what's the WIP at Gate Etch right now?", "and for Contact Etch?"], "question": "put both in a chart"}
+{"id": "nL0078.1", "earlier": [], "question": "bin 1 count for FT-31044"}
+{"id": "nL0103.1", "earlier": [], "question": "who released quarantine ticket QT-1184?"}
+{"id": "nI0208.1", "earlier": [], "question": "Are PMs on the implanters actually preventing faults? Look at unscheduled down events in the 2 weeks after each PM versus the 2 weeks before."}
+{"id": "nL0318.1", "earlier": [], "question": "Pout drops after burn-in on CW-70 chips, but only from bars B01 and B02 of several wafers, i.e. the wafer edge. Find out why."}
+{"id": "nL0231.1", "earlier": [], "question": "number of OSFP 800G units in final test right now"}

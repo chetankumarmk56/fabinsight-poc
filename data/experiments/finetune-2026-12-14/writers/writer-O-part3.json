@@ -1,0 +1,993 @@
+{
+ "threads": [
+  {
+   "id": "nO0351",
+   "kind": "greeting",
+   "questions": [
+    "can you also write code or only answer fab data questions?"
+   ]
+  },
+  {
+   "id": "nO0352",
+   "kind": "lookup",
+   "questions": [
+    "does this work on my phone"
+   ]
+  },
+  {
+   "id": "nO0353",
+   "kind": "lookup",
+   "questions": [
+    "is there a limit on how many questions I can ask a day"
+   ]
+  },
+  {
+   "id": "nO0354",
+   "kind": "lookup",
+   "questions": [
+    "which tables can you actually see"
+   ]
+  },
+  {
+   "id": "nO0355",
+   "kind": "lookup",
+   "questions": [
+    "what time zone are your times in"
+   ]
+  },
+  {
+   "id": "nO0356",
+   "kind": "lookup",
+   "questions": [
+    "how far back does the lot history go"
+   ]
+  },
+  {
+   "id": "nO0357",
+   "kind": "lookup",
+   "questions": [
+    "do you have yield per wafer or only per lot"
+   ]
+  },
+  {
+   "id": "nO0358",
+   "kind": "lookup",
+   "questions": [
+    "which factories are you connected to right now"
+   ]
+  },
+  {
+   "id": "nO0359",
+   "kind": "lookup",
+   "questions": [
+    "is your data live or a copy from last night"
+   ]
+  },
+  {
+   "id": "nO0360",
+   "kind": "lookup",
+   "questions": [
+    "what does Auto mean in the model menu"
+   ]
+  },
+  {
+   "id": "nO0361",
+   "kind": "analysis",
+   "questions": [
+    "how do you pick which model answers my question"
+   ]
+  },
+  {
+   "id": "nO0362",
+   "kind": "analysis",
+   "questions": [
+    "when I ask you something do you write SQL behind the scenes? can I see it?"
+   ]
+  },
+  {
+   "id": "nO0363",
+   "kind": "analysis",
+   "questions": [
+    "how do you check your numbers before you give them to me? I need to know whether I can put them in a customer report"
+   ]
+  },
+  {
+   "id": "nO0364",
+   "kind": "analysis",
+   "questions": [
+    "explain how you'd export this, I don't need the file yet, I just want to know which columns I'd get"
+   ]
+  },
+  {
+   "id": "nO0365",
+   "kind": "analysis",
+   "questions": [
+    "what's the best way to ask you for a root cause so I don't just get a table back"
+   ]
+  },
+  {
+   "id": "nO0366",
+   "kind": "root_cause",
+   "questions": [
+    "my excel download says file not found when I click it"
+   ]
+  },
+  {
+   "id": "nO0367",
+   "kind": "root_cause",
+   "questions": [
+    "yesterday you told me 31 lots on hold and today the same question gives 29, but nothing was released in between?"
+   ]
+  },
+  {
+   "id": "nO0368",
+   "kind": "root_cause",
+   "questions": [
+    "the dashboard you made me yesterday is just blank today"
+   ]
+  },
+  {
+   "id": "nO0369",
+   "kind": "root_cause",
+   "questions": [
+    "you said 47 lots on hold, the MES hold screen says 45. which one is right"
+   ]
+  },
+  {
+   "id": "nO0370",
+   "kind": "lookup",
+   "questions": [
+    "do you store what I type?"
+   ]
+  },
+  {
+   "id": "nO0371",
+   "kind": "lookup",
+   "questions": [
+    "is what I type sent outside the company or used to train anything"
+   ]
+  },
+  {
+   "id": "nO0372",
+   "kind": "lookup",
+   "questions": [
+    "can you release a hold or change a lot's status for me?"
+   ]
+  },
+  {
+   "id": "nO0373",
+   "kind": "lookup",
+   "questions": [
+    "can you email the deck to my manager"
+   ]
+  },
+  {
+   "id": "nO0374",
+   "kind": "lookup",
+   "questions": [
+    "how big an excel can you make? I need about 500k rows"
+   ]
+  },
+  {
+   "id": "nO0375",
+   "kind": "lookup",
+   "questions": [
+    "can I upload a file for you to read"
+   ]
+  },
+  {
+   "id": "nO0376",
+   "kind": "greeting",
+   "questions": [
+    "this is useless, you keep mixing up the products"
+   ]
+  },
+  {
+   "id": "nO0377",
+   "kind": "greeting",
+   "questions": [
+    "you're slow as hell today"
+   ]
+  },
+  {
+   "id": "nO0378",
+   "kind": "root_cause",
+   "questions": [
+    "the chart you made had the x axis labels cut off and the legend sitting on top of the lines"
+   ]
+  },
+  {
+   "id": "nO0379",
+   "kind": "analysis",
+   "questions": [
+    "how do I word things so I get a chart instead of a table?"
+   ]
+  },
+  {
+   "id": "nO0380",
+   "kind": "lookup",
+   "questions": [
+    "do I have to type exact tool ids or can I say 'the third scanner'"
+   ]
+  },
+  {
+   "id": "nO0381",
+   "kind": "greeting",
+   "questions": [
+    "first day as a planner here, what are the three things people use you for most?"
+   ]
+  },
+  {
+   "id": "nO0382",
+   "kind": "lookup",
+   "questions": [
+    "what's the difference between the models in the dropdown"
+   ]
+  },
+  {
+   "id": "nO0383",
+   "kind": "lookup",
+   "questions": [
+    "who do I talk to if you give me a wrong answer"
+   ]
+  },
+  {
+   "id": "nO0384",
+   "kind": "analysis",
+   "questions": [
+    "Can you explain, in a few sentences I can forward to our IT security team, what FabInsight connects to, what it can and can't change, and where the chat data is kept?"
+   ]
+  },
+  {
+   "id": "nO0385",
+   "kind": "root_cause",
+   "questions": [
+    "I asked for a deck and got 'something went wrong', twice. it was a 10 slide monthly review"
+   ]
+  },
+  {
+   "id": "nO0386",
+   "kind": "root_cause",
+   "questions": [
+    "I asked about 'last week' and you used 23 to 29 November, but our fab week runs Thursday to Wednesday. why"
+   ]
+  },
+  {
+   "id": "nO0387",
+   "kind": "lookup",
+   "questions": [
+    "can I save a question and have it run every Monday"
+   ]
+  },
+  {
+   "id": "nO0388",
+   "kind": "lookup",
+   "questions": [
+    "can you watch for new holds and ping me when one comes in"
+   ]
+  },
+  {
+   "id": "nO0389",
+   "kind": "analysis",
+   "questions": [
+    "what's the difference between asking you and just running a report in the MES? genuinely asking, my boss wants to know why we pay for this"
+   ]
+  },
+  {
+   "id": "nO0390",
+   "kind": "lookup",
+   "questions": [
+    "is there an admin page"
+   ]
+  },
+  {
+   "id": "nO0391",
+   "kind": "lookup",
+   "questions": [
+    "can you see SAP data or only the MES"
+   ]
+  },
+  {
+   "id": "nO0392",
+   "kind": "lookup",
+   "questions": [
+    "does FabInsight know about our new site in Penang yet?"
+   ]
+  },
+  {
+   "id": "nO0393",
+   "kind": "analysis",
+   "questions": [
+    "I'm writing the shop floor user guide for FabInsight. Give me ten example questions operators could ask, from easy to hard, with a line on what each one returns"
+   ]
+  },
+  {
+   "id": "nO0394",
+   "kind": "lookup",
+   "questions": [
+    "can I share a dashboard you made with someone who doesn't have a login"
+   ]
+  },
+  {
+   "id": "nO0395",
+   "kind": "lookup",
+   "questions": [
+    "where do the excel files you make end up and how long are they kept"
+   ]
+  },
+  {
+   "id": "nO0396",
+   "kind": "root_cause",
+   "questions": [
+    "I keep getting 'session expired' every 10 minutes"
+   ]
+  },
+  {
+   "id": "nO0397",
+   "kind": "analysis",
+   "questions": [
+    "is it faster if I ask one big question or several small ones?"
+   ]
+  },
+  {
+   "id": "nO0398",
+   "kind": "lookup",
+   "questions": [
+    "do you understand shop floor abbreviations like OOS, UDT and PM?"
+   ]
+  },
+  {
+   "id": "nO0399",
+   "kind": "lookup",
+   "questions": [
+    "what model are you running on"
+   ]
+  },
+  {
+   "id": "nO0400",
+   "kind": "greeting",
+   "questions": [
+    "just want to say the particle excursion root cause you did on Tuesday was spot on, the team was impressed"
+   ]
+  },
+  {
+   "id": "nO0401",
+   "kind": "root_cause",
+   "questions": [
+    "the deck opened in PowerPoint with all the text in Times New Roman instead of our font"
+   ]
+  },
+  {
+   "id": "nO0402",
+   "kind": "lookup",
+   "questions": [
+    "Hi, I'm from internal audit. Is there a log of what questions people asked and what data came back?"
+   ]
+  },
+  {
+   "id": "nO0403",
+   "kind": "greeting",
+   "questions": [
+    "morning from the night shift, just clocking out, nothing to ask"
+   ]
+  },
+  {
+   "id": "nO0404",
+   "kind": "greeting",
+   "questions": [
+    "happy friday!!"
+   ]
+  },
+  {
+   "id": "nO0405",
+   "kind": "greeting",
+   "questions": [
+    "brb, phone"
+   ]
+  },
+  {
+   "id": "nO0406",
+   "kind": "greeting",
+   "questions": [
+    "lol"
+   ]
+  },
+  {
+   "id": "nO0407",
+   "kind": "greeting",
+   "questions": [
+    "my bad, typo, ignore that"
+   ]
+  },
+  {
+   "id": "nO0408",
+   "kind": "greeting",
+   "questions": [
+    "good bot"
+   ]
+  },
+  {
+   "id": "nO0409",
+   "kind": "greeting",
+   "questions": [
+    "thank you, that saved my audit prep"
+   ]
+  },
+  {
+   "id": "nO0410",
+   "kind": "greeting",
+   "questions": [
+    "merry christmas in advance, we're on a skeleton crew from the 24th"
+   ]
+  },
+  {
+   "id": "nO0411",
+   "kind": "greeting",
+   "questions": [
+    "sorry for all the questions today"
+   ]
+  },
+  {
+   "id": "nO0412",
+   "kind": "greeting",
+   "questions": [
+    "do you like your job?"
+   ]
+  },
+  {
+   "id": "nO0413",
+   "kind": "greeting",
+   "questions": [
+    "tell me a joke about cleanrooms"
+   ]
+  },
+  {
+   "id": "nO0414",
+   "kind": "greeting",
+   "questions": [
+    "a pun about etching for the team christmas card please"
+   ]
+  },
+  {
+   "id": "nO0415",
+   "kind": "greeting",
+   "questions": [
+    "give me a quick riddle for the morning huddle, something engineering-ish"
+   ]
+  },
+  {
+   "id": "nO0416",
+   "kind": "greeting",
+   "questions": [
+    "write a haiku about night shift in the fab"
+   ]
+  },
+  {
+   "id": "nO0417",
+   "kind": "greeting",
+   "questions": [
+    "I'm bored, it's 3am and the line is running perfectly"
+   ]
+  },
+  {
+   "id": "nO0418",
+   "kind": "greeting",
+   "questions": [
+    "ok I'm off, next shift is in. bye!"
+   ]
+  },
+  {
+   "id": "nO0419",
+   "kind": "greeting",
+   "questions": [
+    "not what I asked but ok"
+   ]
+  },
+  {
+   "id": "nO0420",
+   "kind": "greeting",
+   "questions": [
+    "you're getting better at this"
+   ]
+  },
+  {
+   "id": "nO0421",
+   "kind": "lookup",
+   "questions": [
+    "how many microns in a mil"
+   ]
+  },
+  {
+   "id": "nO0422",
+   "kind": "lookup",
+   "questions": [
+    "350 F in C"
+   ]
+  },
+  {
+   "id": "nO0423",
+   "kind": "lookup",
+   "questions": [
+    "85 psi to bar"
+   ]
+  },
+  {
+   "id": "nO0424",
+   "kind": "lookup",
+   "questions": [
+    "1 torr in pascals"
+   ]
+  },
+  {
+   "id": "nO0425",
+   "kind": "lookup",
+   "questions": [
+    "what is 4.5 nm in angstroms"
+   ]
+  },
+  {
+   "id": "nO0426",
+   "kind": "lookup",
+   "questions": [
+    "25 inch pounds in newton metres"
+   ]
+  },
+  {
+   "id": "nO0427",
+   "kind": "lookup",
+   "questions": [
+    "2500 sccm in slm"
+   ]
+  },
+  {
+   "id": "nO0428",
+   "kind": "lookup",
+   "questions": [
+    "area of a 200 mm wafer in square inches"
+   ]
+  },
+  {
+   "id": "nO0429",
+   "kind": "lookup",
+   "questions": [
+    "a tool draws 18 kW for 22 hours and power is 0.14 per kWh, what does that cost"
+   ]
+  },
+  {
+   "id": "nO0430",
+   "kind": "lookup",
+   "questions": [
+    "what's 17.5% of 2,340"
+   ]
+  },
+  {
+   "id": "nO0431",
+   "kind": "lookup",
+   "questions": [
+    "wafer has 1,412 die and yield is 87.3%, how many good die"
+   ]
+  },
+  {
+   "id": "nO0432",
+   "kind": "lookup",
+   "questions": [
+    "average of 92.1, 93.4, 88.7 and 90.2"
+   ]
+  },
+  {
+   "id": "nO0433",
+   "kind": "lookup",
+   "questions": [
+    "how many days from 3 November to 19 January"
+   ]
+  },
+  {
+   "id": "nO0434",
+   "kind": "lookup",
+   "questions": [
+    "12 lots x 25 wafers x 640 die = ?"
+   ]
+  },
+  {
+   "id": "nO0435",
+   "kind": "lookup",
+   "questions": [
+    "what's today's date"
+   ]
+  },
+  {
+   "id": "nO0436",
+   "kind": "lookup",
+   "questions": [
+    "MTBF vs MTTR?"
+   ]
+  },
+  {
+   "id": "nO0437",
+   "kind": "lookup",
+   "questions": [
+    "what does WIP turns mean"
+   ]
+  },
+  {
+   "id": "nO0438",
+   "kind": "lookup",
+   "questions": [
+    "what's a reticle"
+   ]
+  },
+  {
+   "id": "nO0439",
+   "kind": "lookup",
+   "questions": [
+    "explain DPMO in one line"
+   ]
+  },
+  {
+   "id": "nO0440",
+   "kind": "analysis",
+   "questions": [
+    "what is Little's Law and how does it apply to a fab line? simple example please"
+   ]
+  },
+  {
+   "id": "nO0441",
+   "kind": "analysis",
+   "questions": [
+    "first pass yield vs rolled throughput yield, what's the difference? show me with a 3 step process"
+   ]
+  },
+  {
+   "id": "nO0442",
+   "kind": "lookup",
+   "questions": [
+    "what's an 8D report"
+   ]
+  },
+  {
+   "id": "nO0443",
+   "kind": "lookup",
+   "questions": [
+    "what does SECS/GEM actually do"
+   ]
+  },
+  {
+   "id": "nO0444",
+   "kind": "lookup",
+   "questions": [
+    "what is a FOUP"
+   ]
+  },
+  {
+   "id": "nO0445",
+   "kind": "analysis",
+   "questions": [
+    "explain the 5 whys with a manufacturing example, not the Washington monument one everyone uses"
+   ]
+  },
+  {
+   "id": "nO0446",
+   "kind": "lookup",
+   "questions": [
+    "what's SMED"
+   ]
+  },
+  {
+   "id": "nO0447",
+   "kind": "lookup",
+   "questions": [
+    "control limits vs spec limits?"
+   ]
+  },
+  {
+   "id": "nO0448",
+   "kind": "lookup",
+   "questions": [
+    "what's overlay in lithography"
+   ]
+  },
+  {
+   "id": "nO0449",
+   "kind": "analysis",
+   "questions": [
+    "preventive vs predictive maintenance, what's the difference and is predictive worth it for a 25 tool fab?"
+   ]
+  },
+  {
+   "id": "nO0450",
+   "kind": "analysis",
+   "questions": [
+    "Write a shift handover note from my notes: burn-in rack 3 slot 14 tripped twice, reseated, fine since 01:00. MOCVD run R4-20261201-02 aborted at 40 min on a gas alarm, engineering paged. LIV tester 2 calibration due today. Nothing else."
+   ]
+  },
+  {
+   "id": "nO0451",
+   "kind": "analysis",
+   "questions": [
+    "write an email to IT asking for read access to the MES reporting database. polite, short, say it's for the yield dashboard project"
+   ]
+  },
+  {
+   "id": "nO0452",
+   "kind": "analysis",
+   "questions": [
+    "draft an email to Lumen Display explaining that 3 DRV-130 lots will ship 2 days late because of a tool outage. apologetic but not grovelling"
+   ]
+  },
+  {
+   "id": "nO0453",
+   "kind": "analysis",
+   "questions": [
+    "birthday message for my shift lead, she's been here 20 years, something warm but not cheesy"
+   ]
+  },
+  {
+   "id": "nO0454",
+   "kind": "analysis",
+   "questions": [
+    "Write a 5 minute toolbox talk on cleanroom gowning for new operators"
+   ]
+  },
+  {
+   "id": "nO0455",
+   "kind": "analysis",
+   "questions": [
+    "summarise this in 2 sentences: \"During the week the furnace area had repeated temperature alarms on FUR03, traced to a failing thermocouple. It was replaced on Wednesday and the tool requalified with three monitor runs. No product impact was found after reviewing the lots run during the alarm period, though two lots were held for extra metrology as a precaution and released on Thursday.\""
+   ]
+  },
+  {
+   "id": "nO0456",
+   "kind": "analysis",
+   "questions": [
+    "make this sound more polite, it's going to the customer: \"your lots are late because your spec change came in late, not our problem\""
+   ]
+  },
+  {
+   "id": "nO0457",
+   "kind": "lookup",
+   "questions": [
+    "translate 'do not open the FOUP outside the cleanroom' into Portuguese"
+   ]
+  },
+  {
+   "id": "nO0458",
+   "kind": "lookup",
+   "questions": [
+    "how do you say 'please wear your gloves' in Malay"
+   ]
+  },
+  {
+   "id": "nO0459",
+   "kind": "lookup",
+   "questions": [
+    "translate to German: we will send the updated delivery dates by Friday"
+   ]
+  },
+  {
+   "id": "nO0460",
+   "kind": "lookup",
+   "questions": [
+    "who won the 2022 world cup"
+   ]
+  },
+  {
+   "id": "nO0461",
+   "kind": "lookup",
+   "questions": [
+    "what's the weather in Dresden tomorrow"
+   ]
+  },
+  {
+   "id": "nO0462",
+   "kind": "lookup",
+   "questions": [
+    "recommend a good book on lean manufacturing"
+   ]
+  },
+  {
+   "id": "nO0463",
+   "kind": "lookup",
+   "questions": [
+    "how long do I boil an egg so the yolk stays runny"
+   ]
+  },
+  {
+   "id": "nO0464",
+   "kind": "lookup",
+   "questions": [
+    "can you set a reminder for 3pm"
+   ]
+  },
+  {
+   "id": "nO0465",
+   "kind": "analysis",
+   "questions": [
+    "explain blockchain to me like I'm a shift operator"
+   ]
+  },
+  {
+   "id": "nO0466",
+   "kind": "analysis",
+   "questions": [
+    "give me some names for our team's fantasy football league, manufacturing themed"
+   ]
+  },
+  {
+   "id": "nO0467",
+   "kind": "analysis",
+   "questions": [
+    "I'm presenting to the plant manager tomorrow and I'm nervous. any tips for keeping it short?"
+   ]
+  },
+  {
+   "id": "nO0468",
+   "kind": "analysis",
+   "questions": [
+    "Explain Cpk to a new operator in three sentences with no maths"
+   ]
+  },
+  {
+   "id": "nO0469",
+   "kind": "lookup",
+   "questions": [
+    "what does the word 'lot' mean in a fab vs 'batch' in pharma"
+   ]
+  },
+  {
+   "id": "nO0470",
+   "kind": "analysis",
+   "questions": [
+    "what's the difference between an MES and an ERP, in simple words"
+   ]
+  },
+  {
+   "id": "nO0471",
+   "kind": "lookup",
+   "questions": [
+    "how many seconds in a 12 hour shift"
+   ]
+  },
+  {
+   "id": "nO0472",
+   "kind": "analysis",
+   "questions": [
+    "Write a short LinkedIn post celebrating our team hitting 98% on-time delivery in November. no hashtag spam"
+   ]
+  },
+  {
+   "id": "nO0473",
+   "kind": "analysis",
+   "questions": [
+    "rewrite this so a normal person can read it: 'stn140 torq fail x3 reset ok andon clrd 0215 L2 short 40u matl for V6 low pls chase'"
+   ]
+  },
+  {
+   "id": "nO0474",
+   "kind": "lookup",
+   "questions": [
+    "what's 3 sigma as a percentage"
+   ]
+  },
+  {
+   "id": "nO0475",
+   "kind": "analysis",
+   "questions": [
+    "is it true that six sigma means 3.4 defects per million? where does the 1.5 sigma shift come from"
+   ]
+  },
+  {
+   "id": "nO0476",
+   "kind": "lookup",
+   "questions": [
+    "square root of 2209"
+   ]
+  },
+  {
+   "id": "nO0477",
+   "kind": "lookup",
+   "questions": [
+    "ppm in quality terms vs ppm for chemicals, same thing?"
+   ]
+  },
+  {
+   "id": "nO0478",
+   "kind": "followup",
+   "questions": [
+    "what data do you have",
+    "do you have the Opcenter data from the SMT plant too?",
+    "when will you?"
+   ]
+  },
+  {
+   "id": "nO0479",
+   "kind": "followup",
+   "questions": [
+    "why is your answer different from the MES screen",
+    "the screen says 51 active lots for SENSOR-90 and you said 48",
+    "ok so how do I get you to count the OnHold ones as well"
+   ]
+  },
+  {
+   "id": "nO0480",
+   "kind": "followup",
+   "questions": [
+    "can you release the hold on L26077",
+    "ok who can?",
+    "write the message to them then"
+   ]
+  },
+  {
+   "id": "nO0481",
+   "kind": "followup",
+   "questions": [
+    "do you keep my chats",
+    "who can read them",
+    "how do I delete them"
+   ]
+  },
+  {
+   "id": "nO0482",
+   "kind": "followup",
+   "questions": [
+    "what is OEE",
+    "and what's a good number for a fab",
+    "how would I get that for SCN02?"
+   ]
+  },
+  {
+   "id": "nO0483",
+   "kind": "followup",
+   "questions": [
+    "hi",
+    "can you help me write an email to Lumen Display saying lot L26150 will be 2 days late",
+    "shorter and less apologetic please",
+    "thanks"
+   ]
+  },
+  {
+   "id": "nO0484",
+   "kind": "followup",
+   "questions": [
+    "tell me a joke",
+    "another one, about photolithography",
+    "lol ok back to work"
+   ]
+  },
+  {
+   "id": "nO0485",
+   "kind": "followup",
+   "questions": [
+    "convert 2.5 inches to mm",
+    "and 300 mm to inches",
+    "what's the area of a 300 mm wafer in cm2"
+   ]
+  },
+  {
+   "id": "nO0486",
+   "kind": "followup",
+   "questions": [
+    "write a shift handover note: SCN03 down since 02:10 waiting on a lens heating fix, 6 hot lots queued at Gate Litho, FUR02 PM done, ETC04 back up at 04:30",
+    "add that L26201 is on hold for metrology OOS",
+    "no bullets, plain sentences, we paste it into the MES log"
+   ]
+  },
+  {
+   "id": "nO0487",
+   "kind": "followup",
+   "questions": [
+    "translate 'the tool is down for preventive maintenance until 3pm' into Spanish",
+    "and Vietnamese",
+    "and Tagalog"
+   ]
+  },
+  {
+   "id": "nO0488",
+   "kind": "followup",
+   "questions": [
+    "what's the difference between Cp and Cpk",
+    "so if Cp is 1.6 and Cpk is 0.9 what does that tell me",
+    "what should I fix first"
+   ]
+  }
+ ]
+}

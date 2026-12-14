@@ -1,0 +1,15 @@
+bgebase-v3: train 6595, validation 1059, test 909
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 4703.64it/s]
+C:\Users\Chetan\Desktop\fabinsight-poc\data\experiments\finetune-2026-12-14\finetune-v3.py:44: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  dim = model.get_sentence_embedding_dimension()
+C:\Users\Chetan\Desktop\fabinsight-poc\data\experiments\finetune-2026-12-14\finetune-v3.py:114: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  opt.step(); sched.step(); total += float(loss) * len(chunk)
+  epoch 1: train loss 3.749, validation same tier 82.2% (old 83.3%, new 80.9%)  (31.5 min)
+  epoch 2: train loss 1.746, validation same tier 84.8% (old 82.6%, new 87.1%)  (63.7 min)
+  epoch 3: train loss 1.342, validation same tier 85.1% (old 82.6%, new 87.7%)  (95.5 min)
+  epoch 4: train loss 1.132, validation same tier 85.3% (old 83.2%, new 87.5%)  (123.5 min)
+  epoch 5: train loss 1.006, validation same tier 85.4% (old 83.3%, new 87.5%)  (151.8 min)
+bgebase-v3: best epoch 5, validation same tier 85.4%, total 153.6 min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.28it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.27it/s]
+saved to ../../models/finetuned/bge-base-v3

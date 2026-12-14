@@ -1,0 +1,181 @@
+{"id": "nO0343.3", "earlier": ["show me the routing for RF-65", "what's the total standard time"], "question": "compare with MCU-40LP"}
+{"id": "nO0343.4", "earlier": ["show me the routing for RF-65", "what's the total standard time", "compare with MCU-40LP"], "question": "export both to excel"}
+{"id": "nO0344.1", "earlier": [], "question": "are there duplicate suppliers in the vendor master?"}
+{"id": "nO0344.2", "earlier": ["are there duplicate suppliers in the vendor master?"], "question": "merge the two Kyoritsu ones"}
+{"id": "nO0344.3", "earlier": ["are there duplicate suppliers in the vendor master?", "merge the two Kyoritsu ones"], "question": "wait, which of the two has the open POs?"}
+{"id": "nO0345.1", "earlier": [], "question": "list the UoMs in use across our BOMs"}
+{"id": "nO0345.2", "earlier": ["list the UoMs in use across our BOMs"], "question": "which of them mean the same thing"}
+{"id": "nO0345.3", "earlier": ["list the UoMs in use across our BOMs", "which of them mean the same thing"], "question": "make me a mapping table I can hand to IT"}
+{"id": "nO0346.1", "earlier": [], "question": "is ETC05 qualified for Gate Etch"}
+{"id": "nO0346.2", "earlier": ["is ETC05 qualified for Gate Etch"], "question": "since when"}
+{"id": "nO0346.3", "earlier": ["is ETC05 qualified for Gate Etch", "since when"], "question": "who signed off the qualification"}
+{"id": "nO0347.1", "earlier": [], "question": "what master data do I need to create a new customer?"}
+{"id": "nO0347.2", "earlier": ["what master data do I need to create a new customer?"], "question": "it's a startup, they don't have a VAT number yet"}
+{"id": "nO0347.3", "earlier": ["what master data do I need to create a new customer?", "it's a startup, they don't have a VAT number yet"], "question": "ok can I create them as a prospect first and complete it later?"}
+{"id": "nO0348.1", "earlier": [], "question": "which recipes on SCN04 haven't run in 6 months"}
+{"id": "nO0348.2", "earlier": ["which recipes on SCN04 haven't run in 6 months"], "question": "can we deactivate them?"}
+{"id": "nO0348.3", "earlier": ["which recipes on SCN04 haven't run in 6 months", "can we deactivate them?"], "question": "put them in a list the litho team can tick off"}
+{"id": "nO0349.1", "earlier": [], "question": "show the BOM for PCB-7741"}
+{"id": "nO0349.2", "earlier": ["show the BOM for PCB-7741"], "question": "which components are single source"}
+{"id": "nO0349.3", "earlier": ["show the BOM for PCB-7741", "which components are single source"], "question": "and which of those have lead times over 12 weeks"}
+{"id": "nO0350.1", "earlier": [], "question": "why can't I see PMIC-180 in the work order screen?"}
+{"id": "nO0350.2", "earlier": ["why can't I see PMIC-180 in the work order screen?"], "question": "it's active in the product master though"}
+{"id": "nO0350.3", "earlier": ["why can't I see PMIC-180 in the work order screen?", "it's active in the product master though"], "question": "oh the route version is still draft. how do I release it"}
+{"id": "nO0351.1", "earlier": [], "question": "can you also write code or only answer fab data questions?"}
+{"id": "nO0352.1", "earlier": [], "question": "does this work on my phone"}
+{"id": "nO0353.1", "earlier": [], "question": "is there a limit on how many questions I can ask a day"}
+{"id": "nO0354.1", "earlier": [], "question": "which tables can you actually see"}
+{"id": "nO0355.1", "earlier": [], "question": "what time zone are your times in"}
+{"id": "nO0356.1", "earlier": [], "question": "how far back does the lot history go"}
+{"id": "nO0357.1", "earlier": [], "question": "do you have yield per wafer or only per lot"}
+{"id": "nO0358.1", "earlier": [], "question": "which factories are you connected to right now"}
+{"id": "nO0359.1", "earlier": [], "question": "is your data live or a copy from last night"}
+{"id": "nO0360.1", "earlier": [], "question": "what does Auto mean in the model menu"}
+{"id": "nO0361.1", "earlier": [], "question": "how do you pick which model answers my question"}
+{"id": "nO0362.1", "earlier": [], "question": "when I ask you something do you write SQL behind the scenes? can I see it?"}
+{"id": "nO0363.1", "earlier": [], "question": "how do you check your numbers before you give them to me? I need to know whether I can put them in a customer report"}
+{"id": "nO0364.1", "earlier": [], "question": "explain how you'd export this, I don't need the file yet, I just want to know which columns I'd get"}
+{"id": "nO0365.1", "earlier": [], "question": "what's the best way to ask you for a root cause so I don't just get a table back"}
+{"id": "nO0366.1", "earlier": [], "question": "my excel download says file not found when I click it"}
+{"id": "nO0367.1", "earlier": [], "question": "yesterday you told me 31 lots on hold and today the same question gives 29, but nothing was released in between?"}
+{"id": "nO0368.1", "earlier": [], "question": "the dashboard you made me yesterday is just blank today"}
+{"id": "nO0369.1", "earlier": [], "question": "you said 47 lots on hold, the MES hold screen says 45. which one is right"}
+{"id": "nO0370.1", "earlier": [], "question": "do you store what I type?"}
+{"id": "nO0371.1", "earlier": [], "question": "is what I type sent outside the company or used to train anything"}
+{"id": "nO0372.1", "earlier": [], "question": "can you release a hold or change a lot's status for me?"}
+{"id": "nO0373.1", "earlier": [], "question": "can you email the deck to my manager"}
+{"id": "nO0374.1", "earlier": [], "question": "how big an excel can you make? I need about 500k rows"}
+{"id": "nO0375.1", "earlier": [], "question": "can I upload a file for you to read"}
+{"id": "nO0376.1", "earlier": [], "question": "this is useless, you keep mixing up the products"}
+{"id": "nO0378.1", "earlier": [], "question": "the chart you made had the x axis labels cut off and the legend sitting on top of the lines"}
+{"id": "nO0379.1", "earlier": [], "question": "how do I word things so I get a chart instead of a table?"}
+{"id": "nO0380.1", "earlier": [], "question": "do I have to type exact tool ids or can I say 'the third scanner'"}
+{"id": "nO0381.1", "earlier": [], "question": "first day as a planner here, what are the three things people use you for most?"}
+{"id": "nO0382.1", "earlier": [], "question": "what's the difference between the models in the dropdown"}
+{"id": "nO0383.1", "earlier": [], "question": "who do I talk to if you give me a wrong answer"}
+{"id": "nO0384.1", "earlier": [], "question": "Can you explain, in a few sentences I can forward to our IT security team, what FabInsight connects to, what it can and can't change, and where the chat data is kept?"}
+{"id": "nO0385.1", "earlier": [], "question": "I asked for a deck and got 'something went wrong', twice. it was a 10 slide monthly review"}
+{"id": "nO0386.1", "earlier": [], "question": "I asked about 'last week' and you used 23 to 29 November, but our fab week runs Thursday to Wednesday. why"}
+{"id": "nO0387.1", "earlier": [], "question": "can I save a question and have it run every Monday"}
+{"id": "nO0388.1", "earlier": [], "question": "can you watch for new holds and ping me when one comes in"}
+{"id": "nO0389.1", "earlier": [], "question": "what's the difference between asking you and just running a report in the MES? genuinely asking, my boss wants to know why we pay for this"}
+{"id": "nO0390.1", "earlier": [], "question": "is there an admin page"}
+{"id": "nO0391.1", "earlier": [], "question": "can you see SAP data or only the MES"}
+{"id": "nO0392.1", "earlier": [], "question": "does FabInsight know about our new site in Penang yet?"}
+{"id": "nO0393.1", "earlier": [], "question": "I'm writing the shop floor user guide for FabInsight. Give me ten example questions operators could ask, from easy to hard, with a line on what each one returns"}
+{"id": "nO0394.1", "earlier": [], "question": "can I share a dashboard you made with someone who doesn't have a login"}
+{"id": "nO0395.1", "earlier": [], "question": "where do the excel files you make end up and how long are they kept"}
+{"id": "nO0396.1", "earlier": [], "question": "I keep getting 'session expired' every 10 minutes"}
+{"id": "nO0397.1", "earlier": [], "question": "is it faster if I ask one big question or several small ones?"}
+{"id": "nO0398.1", "earlier": [], "question": "do you understand shop floor abbreviations like OOS, UDT and PM?"}
+{"id": "nO0399.1", "earlier": [], "question": "what model are you running on"}
+{"id": "nO0400.1", "earlier": [], "question": "just want to say the particle excursion root cause you did on Tuesday was spot on, the team was impressed"}
+{"id": "nO0401.1", "earlier": [], "question": "the deck opened in PowerPoint with all the text in Times New Roman instead of our font"}
+{"id": "nO0402.1", "earlier": [], "question": "Hi, I'm from internal audit. Is there a log of what questions people asked and what data came back?"}
+{"id": "nO0403.1", "earlier": [], "question": "morning from the night shift, just clocking out, nothing to ask"}
+{"id": "nO0405.1", "earlier": [], "question": "brb, phone"}
+{"id": "nO0407.1", "earlier": [], "question": "my bad, typo, ignore that"}
+{"id": "nO0408.1", "earlier": [], "question": "good bot"}
+{"id": "nO0409.1", "earlier": [], "question": "thank you, that saved my audit prep"}
+{"id": "nO0410.1", "earlier": [], "question": "merry christmas in advance, we're on a skeleton crew from the 24th"}
+{"id": "nO0411.1", "earlier": [], "question": "sorry for all the questions today"}
+{"id": "nO0412.1", "earlier": [], "question": "do you like your job?"}
+{"id": "nO0413.1", "earlier": [], "question": "tell me a joke about cleanrooms"}
+{"id": "nO0414.1", "earlier": [], "question": "a pun about etching for the team christmas card please"}
+{"id": "nO0415.1", "earlier": [], "question": "give me a quick riddle for the morning huddle, something engineering-ish"}
+{"id": "nO0416.1", "earlier": [], "question": "write a haiku about night shift in the fab"}
+{"id": "nO0417.1", "earlier": [], "question": "I'm bored, it's 3am and the line is running perfectly"}
+{"id": "nO0418.1", "earlier": [], "question": "ok I'm off, next shift is in. bye!"}
+{"id": "nO0419.1", "earlier": [], "question": "not what I asked but ok"}
+{"id": "nO0420.1", "earlier": [], "question": "you're getting better at this"}
+{"id": "nO0421.1", "earlier": [], "question": "how many microns in a mil"}
+{"id": "nO0422.1", "earlier": [], "question": "350 F in C"}
+{"id": "nO0423.1", "earlier": [], "question": "85 psi to bar"}
+{"id": "nO0424.1", "earlier": [], "question": "1 torr in pascals"}
+{"id": "nO0425.1", "earlier": [], "question": "what is 4.5 nm in angstroms"}
+{"id": "nO0426.1", "earlier": [], "question": "25 inch pounds in newton metres"}
+{"id": "nO0427.1", "earlier": [], "question": "2500 sccm in slm"}
+{"id": "nO0428.1", "earlier": [], "question": "area of a 200 mm wafer in square inches"}
+{"id": "nO0429.1", "earlier": [], "question": "a tool draws 18 kW for 22 hours and power is 0.14 per kWh, what does that cost"}
+{"id": "nO0430.1", "earlier": [], "question": "what's 17.5% of 2,340"}
+{"id": "nO0431.1", "earlier": [], "question": "wafer has 1,412 die and yield is 87.3%, how many good die"}
+{"id": "nO0432.1", "earlier": [], "question": "average of 92.1, 93.4, 88.7 and 90.2"}
+{"id": "nO0433.1", "earlier": [], "question": "how many days from 3 November to 19 January"}
+{"id": "nO0434.1", "earlier": [], "question": "12 lots x 25 wafers x 640 die = ?"}
+{"id": "nO0435.1", "earlier": [], "question": "what's today's date"}
+{"id": "nO0436.1", "earlier": [], "question": "MTBF vs MTTR?"}
+{"id": "nO0437.1", "earlier": [], "question": "what does WIP turns mean"}
+{"id": "nO0438.1", "earlier": [], "question": "what's a reticle"}
+{"id": "nO0439.1", "earlier": [], "question": "explain DPMO in one line"}
+{"id": "nO0440.1", "earlier": [], "question": "what is Little's Law and how does it apply to a fab line? simple example please"}
+{"id": "nO0441.1", "earlier": [], "question": "first pass yield vs rolled throughput yield, what's the difference? show me with a 3 step process"}
+{"id": "nO0442.1", "earlier": [], "question": "what's an 8D report"}
+{"id": "nO0443.1", "earlier": [], "question": "what does SECS/GEM actually do"}
+{"id": "nO0444.1", "earlier": [], "question": "what is a FOUP"}
+{"id": "nO0445.1", "earlier": [], "question": "explain the 5 whys with a manufacturing example, not the Washington monument one everyone uses"}
+{"id": "nO0446.1", "earlier": [], "question": "what's SMED"}
+{"id": "nO0447.1", "earlier": [], "question": "control limits vs spec limits?"}
+{"id": "nO0448.1", "earlier": [], "question": "what's overlay in lithography"}
+{"id": "nO0449.1", "earlier": [], "question": "preventive vs predictive maintenance, what's the difference and is predictive worth it for a 25 tool fab?"}
+{"id": "nO0450.1", "earlier": [], "question": "Write a shift handover note from my notes: burn-in rack 3 slot 14 tripped twice, reseated, fine since 01:00. MOCVD run R4-20261201-02 aborted at 40 min on a gas alarm, engineering paged. LIV tester 2 calibration due today. Nothing else."}
+{"id": "nO0451.1", "earlier": [], "question": "write an email to IT asking for read access to the MES reporting database. polite, short, say it's for the yield dashboard project"}
+{"id": "nO0452.1", "earlier": [], "question": "draft an email to Lumen Display explaining that 3 DRV-130 lots will ship 2 days late because of a tool outage. apologetic but not grovelling"}
+{"id": "nO0453.1", "earlier": [], "question": "birthday message for my shift lead, she's been here 20 years, something warm but not cheesy"}
+{"id": "nO0454.1", "earlier": [], "question": "Write a 5 minute toolbox talk on cleanroom gowning for new operators"}
+{"id": "nO0455.1", "earlier": [], "question": "summarise this in 2 sentences: \"During the week the furnace area had repeated temperature alarms on FUR03, traced to a failing thermocouple. It was replaced on Wednesday and the tool requalified with three monitor runs. No product impact was found after reviewing the lots run during the alarm period, though two lots were held for extra metrology as a precaution and released on Thursday.\""}
+{"id": "nO0456.1", "earlier": [], "question": "make this sound more polite, it's going to the customer: \"your lots are late because your spec change came in late, not our problem\""}
+{"id": "nO0457.1", "earlier": [], "question": "translate 'do not open the FOUP outside the cleanroom' into Portuguese"}
+{"id": "nO0458.1", "earlier": [], "question": "how do you say 'please wear your gloves' in Malay"}
+{"id": "nO0459.1", "earlier": [], "question": "translate to German: we will send the updated delivery dates by Friday"}
+{"id": "nO0460.1", "earlier": [], "question": "who won the 2022 world cup"}
+{"id": "nO0461.1", "earlier": [], "question": "what's the weather in Dresden tomorrow"}
+{"id": "nO0462.1", "earlier": [], "question": "recommend a good book on lean manufacturing"}
+{"id": "nO0463.1", "earlier": [], "question": "how long do I boil an egg so the yolk stays runny"}
+{"id": "nO0464.1", "earlier": [], "question": "can you set a reminder for 3pm"}
+{"id": "nO0465.1", "earlier": [], "question": "explain blockchain to me like I'm a shift operator"}
+{"id": "nO0466.1", "earlier": [], "question": "give me some names for our team's fantasy football league, manufacturing themed"}
+{"id": "nO0467.1", "earlier": [], "question": "I'm presenting to the plant manager tomorrow and I'm nervous. any tips for keeping it short?"}
+{"id": "nO0468.1", "earlier": [], "question": "Explain Cpk to a new operator in three sentences with no maths"}
+{"id": "nO0469.1", "earlier": [], "question": "what does the word 'lot' mean in a fab vs 'batch' in pharma"}
+{"id": "nO0470.1", "earlier": [], "question": "what's the difference between an MES and an ERP, in simple words"}
+{"id": "nO0471.1", "earlier": [], "question": "how many seconds in a 12 hour shift"}
+{"id": "nO0472.1", "earlier": [], "question": "Write a short LinkedIn post celebrating our team hitting 98% on-time delivery in November. no hashtag spam"}
+{"id": "nO0473.1", "earlier": [], "question": "rewrite this so a normal person can read it: 'stn140 torq fail x3 reset ok andon clrd 0215 L2 short 40u matl for V6 low pls chase'"}
+{"id": "nO0474.1", "earlier": [], "question": "what's 3 sigma as a percentage"}
+{"id": "nO0475.1", "earlier": [], "question": "is it true that six sigma means 3.4 defects per million? where does the 1.5 sigma shift come from"}
+{"id": "nO0476.1", "earlier": [], "question": "square root of 2209"}
+{"id": "nO0477.1", "earlier": [], "question": "ppm in quality terms vs ppm for chemicals, same thing?"}
+{"id": "nO0478.1", "earlier": [], "question": "what data do you have"}
+{"id": "nO0478.2", "earlier": ["what data do you have"], "question": "do you have the Opcenter data from the SMT plant too?"}
+{"id": "nO0478.3", "earlier": ["what data do you have", "do you have the Opcenter data from the SMT plant too?"], "question": "when will you?"}
+{"id": "nO0479.1", "earlier": [], "question": "why is your answer different from the MES screen"}
+{"id": "nO0479.2", "earlier": ["why is your answer different from the MES screen"], "question": "the screen says 51 active lots for SENSOR-90 and you said 48"}
+{"id": "nO0479.3", "earlier": ["why is your answer different from the MES screen", "the screen says 51 active lots for SENSOR-90 and you said 48"], "question": "ok so how do I get you to count the OnHold ones as well"}
+{"id": "nO0480.1", "earlier": [], "question": "can you release the hold on L26077"}
+{"id": "nO0480.2", "earlier": ["can you release the hold on L26077"], "question": "ok who can?"}
+{"id": "nO0480.3", "earlier": ["can you release the hold on L26077", "ok who can?"], "question": "write the message to them then"}
+{"id": "nO0481.1", "earlier": [], "question": "do you keep my chats"}
+{"id": "nO0481.2", "earlier": ["do you keep my chats"], "question": "who can read them"}
+{"id": "nO0481.3", "earlier": ["do you keep my chats", "who can read them"], "question": "how do I delete them"}
+{"id": "nO0482.1", "earlier": [], "question": "what is OEE"}
+{"id": "nO0482.2", "earlier": ["what is OEE"], "question": "and what's a good number for a fab"}
+{"id": "nO0482.3", "earlier": ["what is OEE", "and what's a good number for a fab"], "question": "how would I get that for SCN02?"}
+{"id": "nO0483.1", "earlier": [], "question": "hi"}
+{"id": "nO0483.2", "earlier": ["hi"], "question": "can you help me write an email to Lumen Display saying lot L26150 will be 2 days late"}
+{"id": "nO0483.3", "earlier": ["hi", "can you help me write an email to Lumen Display saying lot L26150 will be 2 days late"], "question": "shorter and less apologetic please"}
+{"id": "nO0483.4", "earlier": ["hi", "can you help me write an email to Lumen Display saying lot L26150 will be 2 days late", "shorter and less apologetic please"], "question": "thanks"}
+{"id": "nO0484.1", "earlier": [], "question": "tell me a joke"}
+{"id": "nO0484.2", "earlier": ["tell me a joke"], "question": "another one, about photolithography"}
+{"id": "nO0484.3", "earlier": ["tell me a joke", "another one, about photolithography"], "question": "lol ok back to work"}
+{"id": "nO0485.1", "earlier": [], "question": "convert 2.5 inches to mm"}
+{"id": "nO0485.2", "earlier": ["convert 2.5 inches to mm"], "question": "and 300 mm to inches"}
+{"id": "nO0485.3", "earlier": ["convert 2.5 inches to mm", "and 300 mm to inches"], "question": "what's the area of a 300 mm wafer in cm2"}
+{"id": "nO0486.1", "earlier": [], "question": "write a shift handover note: SCN03 down since 02:10 waiting on a lens heating fix, 6 hot lots queued at Gate Litho, FUR02 PM done, ETC04 back up at 04:30"}
+{"id": "nO0486.2", "earlier": ["write a shift handover note: SCN03 down since 02:10 waiting on a lens heating fix, 6 hot lots queued at Gate Litho, FUR02 PM done, ETC04 back up at 04:30"], "question": "add that L26201 is on hold for metrology OOS"}
+{"id": "nO0486.3", "earlier": ["write a shift handover note: SCN03 down since 02:10 waiting on a lens heating fix, 6 hot lots queued at Gate Litho, FUR02 PM done, ETC04 back up at 04:30", "add that L26201 is on hold for metrology OOS"], "question": "no bullets, plain sentences, we paste it into the MES log"}
+{"id": "nO0487.1", "earlier": [], "question": "translate 'the tool is down for preventive maintenance until 3pm' into Spanish"}
+{"id": "nO0487.2", "earlier": ["translate 'the tool is down for preventive maintenance until 3pm' into Spanish"], "question": "and Vietnamese"}
+{"id": "nO0487.3", "earlier": ["translate 'the tool is down for preventive maintenance until 3pm' into Spanish", "and Vietnamese"], "question": "and Tagalog"}
+{"id": "nO0488.1", "earlier": [], "question": "what's the difference between Cp and Cpk"}
+{"id": "nO0488.2", "earlier": ["what's the difference between Cp and Cpk"], "question": "so if Cp is 1.6 and Cpk is 0.9 what does that tell me"}
+{"id": "nO0488.3", "earlier": ["what's the difference between Cp and Cpk", "so if Cp is 1.6 and Cpk is 0.9 what does that tell me"], "question": "what should I fix first"}

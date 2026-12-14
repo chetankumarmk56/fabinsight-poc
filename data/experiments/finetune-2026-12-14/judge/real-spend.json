@@ -1,0 +1,37 @@
+{
+ "cap_note": "user limit $5 in all",
+ "total": 1.0341951999999992,
+ "calls": 6858,
+ "failed": 0,
+ "input_tokens": 8004222,
+ "output_tokens": 467546,
+ "history": [
+  {
+   "at": "2026-12-14T09:31:47.874Z",
+   "plan": "pilot",
+   "calls": 20,
+   "failed": 0,
+   "cost": 0.003035,
+   "input_tokens": 23384,
+   "output_tokens": 1394
+  },
+  {
+   "at": "2026-12-14T09:43:46.018Z",
+   "plan": "fair",
+   "calls": 2215,
+   "failed": 0,
+   "cost": 0.333475,
+   "input_tokens": 2583500,
+   "output_tokens": 150251
+  },
+  {
+   "at": "2026-12-14T10:09:31.989Z",
+   "plan": "train",
+   "calls": 4623,
+   "failed": 0,
+   "cost": 0.697684,
+   "input_tokens": 5397338,
+   "output_tokens": 315901
+  }
+ ]
+}

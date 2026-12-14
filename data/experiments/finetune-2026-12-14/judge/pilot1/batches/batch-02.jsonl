@@ -1,0 +1,233 @@
+{"id": "nH0375.1", "earlier": [], "question": "export lots completed late in Q4 with days late, customer, and their longest single hold"}
+{"id": "nH0280.1", "earlier": [], "question": "Who places most of our holds, operators or engineers, and are the ones placed by engineers released faster?"}
+{"id": "nH0397.1", "earlier": [], "question": "export the electronic batch records released in November with QA reviewer and release date"}
+{"id": "nH0259.1", "earlier": [], "question": "Forecast December outs per customer from what's in WIP now and the usual cycle times"}
+{"id": "nH0338.1", "earlier": [], "question": "Why are lots that start on Fridays late more often?"}
+{"id": "nH0362.1", "earlier": [], "question": "can I get an operator timesheet style export: per operator per day, first move, last move and number of moves, for November"}
+{"id": "nH0383.1", "earlier": [], "question": "spreadsheet with the number of lots arriving at each step per day for the last 3 weeks, steps as rows"}
+{"id": "nH0253.1", "earlier": [], "question": "x-factor by product (actual cycle time / sum of standard process times), and what's a normal x-factor for a fab like ours"}
+{"id": "nH0372.1", "earlier": [], "question": "I need the lots that moved backwards in the route (an earlier step logged after a later one) exported for the MES team to look at"}
+{"id": "nH0339.1", "earlier": [], "question": "WIP at Well Implant keeps growing even though IMP01 and IMP02 are both up. Why?"}
+{"id": "nH0341.1", "earlier": [], "question": "Why is L26061 still at Pre-Clean after 3 days?"}
+{"id": "nH0261.1", "earlier": [], "question": "WIP lots went up but WIP wafers went down this week, how does that happen and is it something to worry about"}
+{"id": "nH0348.1", "earlier": [], "question": "L26170 is 6 days late and nobody can tell me why. Dig through its full history, holds, waits and tools and tell me where the time went."}
+{"id": "nH0373.1", "earlier": [], "question": "xlsx: moves per area per operator for last month, operators down the side, areas across"}
+{"id": "nH0371.1", "earlier": [], "question": "Export the queue at each litho step right now: lot, priority, arrival time, hours waiting, due date"}
+{"id": "nZ0024.1", "earlier": [], "question": "how many wafers were probed per product last month"}
+{"id": "nH0351.1", "earlier": [], "question": "Hot lots are sitting longest at Metal CMP of all places. why"}
+{"id": "nZ0030.1", "earlier": ["Throughput of Metal CMP this week", "and CMP01 vs CMP02", "give me both for last week too"], "question": "are they balanced?"}
+{"id": "nH0346.1", "earlier": [], "question": "Why are we missing due dates on the short lead time lots in particular?"}
+{"id": "nH0222.1", "earlier": [], "question": "Don't export anything yet. I only want to know: if I asked for the whole lot history table as a CSV, roughly how many rows would that be?"}
+{"id": "nH0247.1", "earlier": [], "question": "We've got two operators spare tonight. Where would an extra pair of hands do the most good, based on the queues and what's due?"}
+{"id": "nH0250.1", "earlier": [], "question": "October vs November on-time delivery by customer, which ones improved and which got worse"}
+{"id": "nH0399.1", "earlier": [], "question": "the planner wants the WIP list grouped by due week and then by product, with subtotals, in Excel"}
+{"id": "nH0427.1", "earlier": [], "question": "WIP profile along the route right now vs a week ago, two lines, steps in route order on the x axis"}
+{"id": "nH0430.1", "earlier": [], "question": "Night shift lead dashboard: what's waiting where, what's on hold, which hot lots, and a panel that lists the hold comments day shift left behind"}
+{"id": "nZ0026.1", "earlier": [], "question": "Why are scanners at 60% utilisation when Litho is the bottleneck?"}
+{"id": "nH0284.1", "earlier": [], "question": "Compare the time Hot lots spend on hold with Normal lots on hold. Are we releasing Hot lots any quicker?"}
+{"id": "nH0325.1", "earlier": [], "question": "Why were so many lots put on hold on 24 Nov between 14:00 and 16:00?"}
+{"id": "nH0256.1", "earlier": [], "question": "lots started on a Friday vs lots started on a Monday, any difference in cycle time"}
+{"id": "nZ0027.1", "earlier": [], "question": "Is the downtime on CVD tools mostly scheduled or unscheduled?"}
+{"id": "nH0238.1", "earlier": [], "question": "Are Optisense lots systematically waiting longer in queue than other customers' lots at the same steps?"}
+{"id": "nH0228.1", "earlier": [], "question": "number of moves in the whole fab in the last hour"}
+{"id": "nH0360.1", "earlier": [], "question": "Why did cell lots coming out of formation wait so long for ageing slots in November?"}
+{"id": "nH0245.1", "earlier": [], "question": "How much did Customer Request holds hurt on-time delivery for the customers who asked for them? Separate that effect from everything else."}
+{"id": "nZ0032.1", "earlier": [], "question": "Which operator moved the most lots at Active Etch last week?"}
+{"id": "nH0306.1", "earlier": [], "question": "L26133 has been held three times. What keeps happening to it?"}
+{"id": "nH0404.1", "earlier": [], "question": "line-of-balance chart: lots at each step right now vs where they'd need to be to make their due dates"}
+{"id": "nH0366.1", "earlier": [], "question": "Weekly starts by product since August, one column per ISO week, as an xlsx"}
+{"id": "nH0265.1", "earlier": [], "question": "how much of our total hold time falls on weekends when nobody is around to release things"}
+{"id": "nH0236.1", "earlier": [], "question": "Rank active lots by critical ratio (time left to due date divided by remaining standard process time) and tell me which ones are under 1."}
+{"id": "nH0227.1", "earlier": [], "question": "where's the Nordwave lot that got put on hold yesterday"}
+{"id": "nH0317.1", "earlier": [], "question": "Every Tuesday the queue at Anneal backs up. Find out why."}
+{"id": "nH0307.1", "earlier": [], "question": "WIP jumped by about 20 lots on Monday, where did that come from?"}
+{"id": "nH0240.1", "earlier": [], "question": "Does the move rate dip around the 06:00 and 18:00 handovers? hour by hour average for November"}
+{"id": "nH0419.1", "earlier": [], "question": "bar chart of WIP wafers per customer, stacked by priority"}
+{"id": "nH0388.1", "earlier": [], "question": "export lots whose due date is within 5 days of their start, the rush orders basically"}
+{"id": "nH0412.1", "earlier": [], "question": "Hot lot board for the big screen in the fab office. Refresh on its own every few minutes and turn a lot red if it's been idle at a step for more than 2 hours."}
+{"id": "nH0233.1", "earlier": [], "question": "moves by day of week for the last 6 weeks, is there a weekend dip and how big"}
+{"id": "nH0246.1", "earlier": [], "question": "When will L26176 most likely finish, given where it is now and how long lots usually take from that step to the end?"}
+{"id": "nH0315.1", "earlier": [], "question": "No lots were started on 22 Nov. Why?"}
+{"id": "nH0391.1", "earlier": [], "question": "export the hold and release events for Hot lots in November"}
+{"id": "nH0272.1", "earlier": [], "question": "the WIP went from about 240 to 280 lots in 2 weeks, is that a good sign or a bad sign for us"}
+{"id": "nH0407.1", "earlier": [], "question": "customer delivery board: per customer, on-time % by week, open lots, and the next lot due"}
+{"id": "nH0329.1", "earlier": [], "question": "Why did the queue at Spacer Deposition vanish yesterday afternoon? Not complaining, I just want to understand it."}
+{"id": "nH0396.1", "earlier": [], "question": "Excel of quarantined lots with quarantine reason and days in quarantine"}
+{"id": "nH0431.1", "earlier": [], "question": "turn the hold numbers into a few charts I can glance at: per reason, per step, per customer and per week"}
+{"id": "nH0418.1", "earlier": [], "question": "late lots board, days late by customer and by product, and let me click a lot to see its history"}
+{"id": "nH0244.1", "earlier": [], "question": "What happens to our on-time rate if we downgrade every High lot to Normal and keep only Hot as special?"}
+{"id": "nH0321.1", "earlier": [], "question": "why did night shift move half as many wafers as usual on Thursday"}
+{"id": "nH0334.1", "earlier": [], "question": "Engineering Request holds have tripled since mid-Nov. Which engineers, which lots, and what are they chasing?"}
+{"id": "nH0426.1", "earlier": [], "question": "box plot of cycle time per product for lots completed in November"}
+{"id": "nH0374.1", "earlier": [], "question": "Excel of all scrapped lots this year with the wafers lost and the hold that came before each scrap, if there was one"}
+{"id": "nH0311.1", "earlier": [], "question": "Lots are taking ages to get moving again after their holds are released. Why the delay?"}
+{"id": "nH0394.1", "earlier": [], "question": "export all work orders completed last week with labour hours and first pass yield, one row per work order"}
+{"id": "nH0318.1", "earlier": [], "question": "After the scanner PM last week LITHO WIP spiked and it still hasn't come down. Why not?"}
+{"id": "nH0363.1", "earlier": [], "question": "Hold log for the auditors: every hold since 1 Sept with who placed it, who released it, timestamps in local time not UTC, and the comment. xlsx."}
+{"id": "nH0400.1", "earlier": [], "question": "excel: every lot that sat over the weekend (Sat 06:00 to Mon 06:00) without moving, with its step and priority"}
+{"id": "nH0312.1", "earlier": [], "question": "Normal lots keep overtaking High lots at Contact Litho. why is that happening?"}
+{"id": "nH0281.1", "earlier": [], "question": "rank the customers by how reliably we hit their due dates this quarter"}
+{"id": "nH0410.1", "earlier": [], "question": "lot tracker page where I type a lot id and see its moves and holds as a gantt timeline"}
+{"id": "nH0243.1", "earlier": [], "question": "If we hold back 5 Normal PMIC-180 starts this week, what does that do to the queue at Gate Litho next week? rough estimate is fine"}
+{"id": "nH0368.1", "earlier": [], "question": "Export the Optisense lots due in December with current step, steps remaining and a projected finish date"}
+{"id": "nH0335.1", "earlier": [], "question": "Our on-time rate looks fine counted in lots but awful counted in wafers. Why the difference?"}
+{"id": "nH0285.1", "earlier": [], "question": "what share of lots completed in Nov were handled by night shift at more than half their steps"}
+{"id": "nH0305.1", "earlier": [], "question": "why do holds placed on night shift take so much longer to release"}
+{"id": "nH0282.1", "earlier": [], "question": "I'm trying to set a sensible WIP cap for the LITHO area. Using the last 6 weeks, at what WIP level does queue time at the litho steps start climbing fast?"}
+{"id": "nH0411.1", "earlier": [], "question": "WIP age chart: active lots by age in days, stacked by priority"}
+{"id": "nH0283.1", "earlier": [], "question": "Is there a link between the number of holds a lot gets and its final yield, or are those independent?"}
+{"id": "nH0258.1", "earlier": [], "question": "Which steps have the most unpredictable queue times? Rank them by spread, not by average."}
+{"id": "nH0249.1", "earlier": [], "question": "Do holds raised at METRO steps get released faster than ones raised at ETCH steps?"}
+{"id": "nH0251.1", "earlier": [], "question": "For the lots that were late in November, how much of their extra time was queueing, how much was hold time and how much was plain process time?"}
+{"id": "nH0358.1", "earlier": [], "question": "Why are containers piling up at the ICT operation on SMT-L3?"}
+{"id": "nH0322.1", "earlier": [], "question": "MCU-40LP lots keep ending up at the back of every queue. Is it priority, dispatching or something else?"}
+{"id": "nH0353.1", "earlier": [], "question": "why r so many lots late for nordwave this wk"}
+{"id": "nH0290.1", "earlier": [], "question": "Do lots move faster through the furnaces when there are other lots of the same product waiting with them (batching effect)?"}
+{"id": "nH0295.1", "earlier": [], "question": "Compare first pass yield across the three SMT lines for last week's work orders and tell me if line 2's dip is volume related"}
+{"id": "nZ0031.1", "earlier": [], "question": "Can you pull the hold history for lot L26045?"}
+{"id": "nH0435.1", "earlier": [], "question": "andon-style board for assembly line A: each station with takt vs actual and any open andon pulls"}
+{"id": "nH0382.1", "earlier": [], "question": "Can you export the lot history of every lot that went through ETC04 at Contact Etch since 15 Nov? Planning to cross-check something with the equipment guys."}
+{"id": "nH0275.1", "earlier": [], "question": "Do lots that start Hot finish faster than lots that get upgraded to Hot later on? if that's even trackable"}
+{"id": "nH0229.1", "earlier": [], "question": "wafers moved out by OP-09 this week"}
+{"id": "nH0319.1", "earlier": [], "question": "DRV-130 lots are taking about 4 days longer than MCU-40LP lots on the same route. What's eating the time?"}
+{"id": "nH0357.1", "earlier": [], "question": "Burn-in rack 7 throughput dropped by a third, why?"}
+{"id": "nH0314.1", "earlier": [], "question": "The history shows L26158 at two tools at the same time. How can that happen?"}
+{"id": "nH0255.1", "earlier": [], "question": "Does a lot's chance of getting held go up the longer it's been in the line?"}
+{"id": "nH0422.1", "earlier": [], "question": "a dashboard for the planning meeting with three tabs: due in the next 7 days, at-risk lots, and this week's starts"}
+{"id": "nH0304.1", "earlier": [], "question": "There are suddenly loads of lots parked at Gate CD Measure. Why?"}
+{"id": "nH0361.1", "earlier": [], "question": "Export every move-in and move-out from last night's shift to Excel, one row per move, with operator, tool, lot, product, wafers and time."}
+{"id": "nH0355.1", "earlier": [], "question": "Why did work order WO-55374 miss its ship date? It sat at AOI for two days."}
+{"id": "nH0224.1", "earlier": [], "question": "For L26126 please give me its product, customer, wafer count, priority, due date, current step and tool, and whether it has ever been on hold. One line each is fine."}
+{"id": "nH0320.1", "earlier": [], "question": "Why has the average age of WIP gone up even though starts are down?"}
+{"id": "nH0252.1", "earlier": [], "question": "Is our WIP front-loaded? Compare the number of lots in the first eight steps with the last eight and say whether that's healthy."}
+{"id": "nZ0035.1", "earlier": [], "question": "MCU-40LP lots at Gate Etch right now"}
+{"id": "nH0225.1", "earlier": [], "question": "hot lots completed in november, and how many of those were on time"}
+{"id": "nH0390.1", "earlier": [], "question": "excel please: average wait at each step split by priority, last 30 days"}
+{"id": "nH0308.1", "earlier": [], "question": "Three Hot lots missed their dates last week. I want to know exactly where each one lost time and what the common cause is."}
+{"id": "nH0414.1", "earlier": [], "question": "December burn-up chart for wafer outs, starting today, with a line showing what we need per day to make the month"}
+{"id": "nH0409.1", "earlier": [], "question": "just one chart pls, histogram of how long the currently open holds have been open"}
+{"id": "nH0294.1", "earlier": [], "question": "If we stopped starting new SENSOR-90 lots for a week, how much would the queue at Gate Litho drop?"}
+{"id": "nH0277.1", "earlier": [], "question": "Which product's lots spend the biggest share of their life on hold?"}
+{"id": "nH0257.1", "earlier": [], "question": "Which customer gets the most Customer Request holds, and how long do those holds last compared with the ones we raise ourselves?"}
+{"id": "nH0302.1", "earlier": [], "question": "Optisense on-time delivery went from great to poor in November. What happened?"}
+{"id": "nH0310.1", "earlier": [], "question": "L26197 was started with 25 wafers and now shows 22. What happened to the other three?"}
+{"id": "nH0423.1", "earlier": [], "question": "calendar heat map of lots started per day since July"}
+{"id": "nH0367.1", "earlier": [], "question": "flat file of lot history for all November completions, pivot-ready, with a column for shift (day or night) worked out from the move time"}
+{"id": "nH0287.1", "earlier": [], "question": "Explain to me like I'm new: why does a lot with 16 steps take about three weeks when the standard times add up to much less?"}
+{"id": "nH0231.1", "earlier": [], "question": "Are lots being processed in the order they arrive at Gate Etch, or is the queue jumping around? Check first-in-first-out for the last week."}
+{"id": "nH0381.1", "earlier": [], "question": "A workbook for the customer: Skylink RF lots completed this quarter with start, completion, due and on time yes/no. Leave out internal comments and operator ids."}
+{"id": "nH0279.1", "earlier": [], "question": "Should I worry about the queue building at Spacer Deposition or will it clear by itself? Look at what's coming from Gate CD Measure and the CVD capacity."}
+{"id": "nH0398.1", "earlier": [], "question": "excel: lots that waited more than twice the standard process time at any step last week, and which step"}
+{"id": "nH0271.1", "earlier": [], "question": "For lots completed in November, split the life of an average lot into queue, process and hold time, by product."}
+{"id": "nZ0021.1", "earlier": [], "question": "defect count for L26090 at gate etch"}
+{"id": "nH0434.1", "earlier": [], "question": "laser fab dashboard: chip lots per stage from bar cleave through burn-in and LIV test, quarantined count, and split by wavelength bin"}
+{"id": "nH0421.1", "earlier": [], "question": "queue time vs standard process time per step for this week, as a dumbbell chart"}
+{"id": "nH0395.1", "earlier": [], "question": "Export the genealogy for serial SN-4471920 to Excel, all the component lots and containers that went into it"}
+{"id": "nH0392.1", "earlier": [], "question": "Export open holds as CSV, UTF-8 please, so the comments with odd characters don't come out garbled"}
+{"id": "nH0347.1", "earlier": [], "question": "why did the starts mix swing towards RF-65 in the last two weeks, was that planned or did something go wrong"}
+{"id": "nH0337.1", "earlier": [], "question": "Several lots show a move-out at Metal CMP but never arrived at Final Inspection. What's going on?"}
+{"id": "nZ0020.1", "earlier": [], "question": "Could you send me the hold list as xlsx? thanks"}
+{"id": "nH0424.1", "earlier": [], "question": "control chart of daily hold count with the mean and 3-sigma limits, last 90 days"}
+{"id": "nH0276.1", "earlier": [], "question": "Is the starts mix by product in line with the outs mix? i.e. are we starting what we finish"}
+{"id": "nH0432.1", "earlier": [], "question": "Camstar view: work orders by status per line, containers on hold, NCRs opened today"}
+{"id": "nH0241.1", "earlier": [], "question": "do smaller lots (under 20 wafers) get through the line any faster than full lots"}
+{"id": "nH0269.1", "earlier": [], "question": "Lots that had a Customer Request hold vs those that didn't, cycle time difference per product"}
+{"id": "nH0401.1", "earlier": [], "question": "Planner's due-date board: every active lot plotted as days to due against steps remaining, coloured by priority, so the ones in the danger corner jump out."}
+{"id": "nH0408.1", "earlier": [], "question": "Shift scorecard: moves, holds raised, holds released and lots completed for each of the last 14 shifts, day and night side by side."}
+{"id": "nH0324.1", "earlier": [], "question": "Lumen Display complained that 4 of their lots were late in a row. Can you find out what went wrong with each of them and whether it's one cause or several?"}
+{"id": "nZ0023.1", "earlier": [], "question": "donut of hold reasons"}
+{"id": "nH0343.1", "earlier": [], "question": "Why did so many lots arrive at Wafer Probe all at once on Sunday?"}
+{"id": "nH0263.1", "earlier": [], "question": "Compare day vs night on moves per operator-hour, not total moves, so headcount doesn't skew it"}
+{"id": "nH0300.1", "earlier": [], "question": "How full have the burn-in racks been on average this month, and would one more rack actually shorten the queue of chip lots waiting?"}
+{"id": "nH0298.1", "earlier": [], "question": "MOCVD reactor R4 runs per week are down. Is that because of fewer epi wafer starts or because the runs got longer?"}
+{"id": "nH0425.1", "earlier": [], "question": "a page for customer service: pick a customer, see lots completed in the last month and lots coming in the next month"}
+{"id": "nH0365.1", "earlier": [], "question": "Excel of all active lots with a critical ratio column (time left vs remaining standard time) and red fill where it's below 1"}
+{"id": "nH0230.1", "earlier": [], "question": "Lots on Engineering Request hold that are sitting at a litho step"}
+{"id": "nH0234.1", "earlier": [], "question": "are holds mostly released at the start of day shift? look at release times by hour"}
+{"id": "nH0415.1", "earlier": [], "question": "sankey-style flow of how many lots moved from each step to the next over the last 7 days"}
+{"id": "nH0313.1", "earlier": [], "question": "Why does OP-16 have so many move-outs at 3am with timestamps one second apart? Is that real work or a logging thing?"}
+{"id": "nH0387.1", "earlier": [], "question": "Make me a two-tab file: tab one lots due this week, tab two lots due next week, both with current step and priority"}
+{"id": "nH0342.1", "earlier": [], "question": "The night handover log says 'lots lost in the system'. Can you find lots with no move for over 48h and no hold, and work out why they stopped?"}
+{"id": "nH0301.1", "earlier": [], "question": "Why was L26087 late? It was Hot and still missed its due date by four days."}
+{"id": "nH0270.1", "earlier": [], "question": "Are we quoting realistic due dates? Compare quoted lead time (due minus start) with actual cycle time for each product."}
+{"id": "nH0309.1", "earlier": [], "question": "why are Customer Request holds lasting so long this month, who's sitting on them"}
+{"id": "nH0327.1", "earlier": [], "question": "Lots at Final Inspection are waiting far longer than the inspection itself takes. What's the hold-up?"}
+{"id": "nH0428.1", "earlier": [], "question": "single big-number tile: lots completed today. that's all, giant font, for the TV by the cleanroom door"}
+{"id": "nH0273.1", "earlier": [], "question": "Can you explain WIP turns vs cycle time in plain words, using our own numbers, so it makes sense to my team?"}
+{"id": "nH0333.1", "earlier": [], "question": "Why did L26102 sit for 30 hours after being released from hold?"}
+{"id": "nH0359.1", "earlier": [], "question": "Why did TOSA builds slip behind schedule this week? Is it chip supply from the CoC line?"}
+{"id": "nH0254.1", "earlier": [], "question": "Is the share of Hot lots creeping up? Month by month since August. I think everyone is marking everything Hot now."}
+{"id": "nH0316.1", "earlier": [], "question": "starts have been behind plan for 3 weeks running, what's holding them back"}
+{"id": "nH0235.1", "earlier": [], "question": "Is the night crew leaving more work for days? Compare the WIP waiting at 06:00 and at 18:00 over the past two weeks."}
+{"id": "nH0332.1", "earlier": [], "question": "Cycle time went up this month for Normal lots only. High and Hot are unchanged. Why?"}
+{"id": "nH0403.1", "earlier": [], "question": "operator activity heat map, operators down the side and hour of day across, for yesterday"}
+{"id": "nH0384.1", "earlier": [], "question": "excel of all Customer Request holds this year by customer, with duration and the requester's comment"}
+{"id": "nH0289.1", "earlier": [], "question": "Which operators release holds fastest once the hold reason is cleared? Not sure we even have that, tell me what the data can and can't say."}
+{"id": "nH0266.1", "earlier": [], "question": "What if we dispatched by earliest due date instead of first-in-first-out at the litho steps? Would fewer lots be late? Back-of-envelope using last month is fine."}
+{"id": "nH0291.1", "earlier": [], "question": "compare High priority lots against Normal ones on on-time %, is High actually buying us anything"}
+{"id": "nH0248.1", "earlier": [], "question": "After a hold is released, how long does it usually take before the lot is moved in at the next step? Is that delay getting better or worse?"}
+{"id": "nH0239.1", "earlier": [], "question": "is the work spread evenly across operators on nights or are 2 or 3 people doing most of the moves"}
+{"id": "nH0405.1", "earlier": [], "question": "dispatch board for the litho bay: one panel per scanner listing its queue in priority then due-date order"}
+{"id": "nH0385.1", "earlier": [], "question": "Pull a CSV of every lot touched by OP-27 in the last 30 days, with step and time"}
+{"id": "nH0406.1", "earlier": [], "question": "daily starts and daily outs on the same chart since September, wafers"}
+{"id": "nH0264.1", "earlier": [], "question": "Is the number of different operators who touch a lot going up? Too many hand-offs maybe"}
+{"id": "nH0288.1", "earlier": [], "question": "Given the holds open right now, how many wafers of outs are at risk this week if none of them is released by Friday?"}
+{"id": "nH0352.1", "earlier": [], "question": "Why do so many lots have their first move-in more than a day after their start time?"}
+{"id": "nH0299.1", "earlier": [], "question": "work orders on hold in Opcenter vs last month, which resources and specs are behind the increase"}
+{"id": "nH0262.1", "earlier": [], "question": "is 280-ish lots a normal level for us or are we heavy? compare with the past few months"}
+{"id": "nH0379.1", "earlier": [], "question": "Send me an Excel with yesterday's moves per hour per area so I can make my own heat map"}
+{"id": "nH0386.1", "earlier": [], "question": "Export projected outs by day for the next 2 weeks, by product, based on where the WIP is now"}
+{"id": "nH0417.1", "earlier": [], "question": "A customer-facing style page for Optisense: only their lots, a progress bar per lot showing how far along the 16 steps it is, and the due date. Clean, no internal ids except lot numbers."}
+{"id": "nZ0029.1", "earlier": ["whats tool state of cvd01 rn", "what was it 2 hours ago"], "question": "what changed"}
+{"id": "nH0293.1", "earlier": [], "question": "Starts vs outs for each customer over the last month, whose WIP is growing"}
+{"id": "nH0226.1", "earlier": [], "question": "of the lots at Gate Etch right now, which ones came from SCN03 at Gate Litho"}
+{"id": "nH0237.1", "earlier": [], "question": "Based on the remaining route and standard times, which active lots will miss their due date even with zero further queueing?"}
+{"id": "nZ0034.1", "earlier": [], "question": "give me a feel for how the fab is doing"}
+{"id": "nH0402.1", "earlier": [], "question": "hold ageing board: open holds bucketed 0-24h, 1-3d, 3-7d and 7d+, split by reason, with a table of the ten oldest under it"}
+{"id": "nH0364.1", "earlier": [], "question": "csv of lot_id, product, due_date, current_step only, no header row, I'm feeding it into the planning tool"}
+{"id": "nH0278.1", "earlier": [], "question": "Has the time between a lot finishing Wafer Probe and being marked Completed got longer this month?"}
+{"id": "nH0350.1", "earlier": [], "question": "Moves per operator dropped about 15% on day shift this week. What changed?"}
+{"id": "nZ0022.1", "earlier": [], "question": "Visualise the WIP by step"}
+{"id": "nH0296.1", "earlier": [], "question": "Which batches took longest from dispensing to QA release last quarter, and is it the record review or the testing that slows them down?"}
+{"id": "nH0328.1", "earlier": [], "question": "why are completed lots showing up a day after probe finishes"}
+{"id": "nH0378.1", "earlier": [], "question": "Export a sheet of lots on hold sorted by how long they've been held, with a column showing whether they're already past due"}
+{"id": "nH0274.1", "earlier": [], "question": "Based on what's in the line and the standard times, which day this week will Wafer Probe get the biggest wave of arrivals?"}
+{"id": "nH0297.1", "earlier": [], "question": "Compare takt time with actual cycle time at each station on line A for night shift, where are we falling behind"}
+{"id": "nH0349.1", "earlier": [], "question": "Why was L26229 scrapped at Contact Etch? It was held first, then scrapped, what was the chain of events?"}
+{"id": "nH0416.1", "earlier": [], "question": "scatter: hold placed time vs hours until release, coloured by reason, last 60 days"}
+{"id": "nH0330.1", "earlier": [], "question": "Voltera says their lots are always the ones on hold. Is that true and if so, why?"}
+{"id": "nZ0019.1", "earlier": ["Who holds lots most frequently?", "by reason", "just Engineering Request"], "question": "did those ones get released fast"}
+{"id": "nH0436.1", "earlier": [], "question": "one slide for the 7am: lots due today and whether each will make it"}
+{"id": "nH0389.1", "earlier": [], "question": "I need monthly on-time delivery by customer for the year so far in Excel, with live formulas, not just values, so finance can audit how it's calculated"}
+{"id": "nH0326.1", "earlier": [], "question": "Hot lot count doubled this week, why? who's been marking them hot"}
+{"id": "nH0393.1", "earlier": [], "question": "need an excel for the shift lead of lots that should arrive at Wafer Probe in the next 24h based on where they are now"}
+{"id": "nH0336.1", "earlier": [], "question": "Why did Optisense wafer outs collapse last week when their starts were steady?"}
+{"id": "nH0223.1", "earlier": [], "question": "anything been on hold for more than a month?"}
+{"id": "nH0356.1", "earlier": [], "question": "Why were 14 batches quarantined last week? Is it one deviation or several?"}
+{"id": "nH0377.1", "earlier": [], "question": "can u get me excel of todays starts"}
+{"id": "nH0376.1", "earlier": [], "question": "Dump the data quality issues to a file: missing operators, completed-before-start, moves with zero wafers"}
+{"id": "nH0268.1", "earlier": [], "question": "Optisense has asked to pull in all their due dates by a week. How many of their lots would then be at risk, and what would we have to bump to make room?"}
+{"id": "nH0242.1", "earlier": [], "question": "Are holds more common on some days of the week than others, and is it the same reasons every day?"}
+{"id": "nH0370.1", "earlier": [], "question": "pls csv: holds released in the last 7 days with hours held"}
+{"id": "nH0369.1", "earlier": [], "question": "excel with one tab per customer showing their active lots, status and due date, I'll send each tab to the right account manager"}
+{"id": "nH0413.1", "earlier": [], "question": "plot move-outs per hour today against the average for the same weekday over the last month"}
+{"id": "nH0331.1", "earlier": [], "question": "Why do SENSOR-90 lots spend so much longer between Gate Litho and Gate Etch than the other products?"}
+{"id": "nH0354.1", "earlier": [], "question": "Why did the number of lots completed per day fall after 20 Nov?"}
+{"id": "nH0429.1", "earlier": [], "question": "timeline chart for 1 December, one bar per hold from placed to released (or to now if still open)"}
+{"id": "nH0433.1", "earlier": [], "question": "batch release board for QA: batches awaiting review, days waiting, grouped by product"}
+{"id": "nZ0033.1", "earlier": [], "question": "target yields for each product"}
+{"id": "nZ0036.1", "earlier": [], "question": "Could you put together about five slides on equipment downtime for the monthly ops review?"}
+{"id": "nH0232.1", "earlier": [], "question": "Do Hot lots actually jump the queue? For each step, compare how long Hot lots wait after arriving with Normal lots that arrived in the same hour."}
+{"id": "nH0420.1", "earlier": [], "question": "For the shift lead: live moves per operator for the current shift with a team average line, so I can see who needs help"}
+{"id": "nH0303.1", "earlier": [], "question": "Outs dropped hard on 26 Nov. What caused it: holds, tools, or just nothing arriving at probe?"}
+{"id": "nH0323.1", "earlier": [], "question": "Why did L26240 jump ahead of 12 other lots at Gate Etch? Who made that call and on what basis?"}
+{"id": "nH0260.1", "earlier": [], "question": "If I could expedite only five lots this week, which five would save the most on-time deliveries? Explain your pick."}
+{"id": "nZ0028.1", "earlier": [], "question": "Do night shift lots have lower yield than day shift ones?"}
+{"id": "nH0267.1", "earlier": [], "question": "Lumen Display wants 10 extra DRV-130 lots out by mid-January. Can the line absorb that without hurting everyone else's due dates?"}
+{"id": "nH0286.1", "earlier": [], "question": "Look at starts over the last 8 weeks and tell me whether they were smooth or lumpy, and whether the lumps show up later as queue spikes downstream"}
+{"id": "nH0292.1", "earlier": [], "question": "Before you build anything, explain how you'd structure an export of hold history for the auditors: which columns, which tabs, and which time zone."}
+{"id": "nZ0025.1", "earlier": [], "question": "why did throughput drop on Tuesday"}
+{"id": "nH0345.1", "earlier": [], "question": "Hold count went down but hold hours went up. why?"}
+{"id": "nH0344.1", "earlier": [], "question": "why are there so many Customer Request holds on PMIC-180 lately"}
+{"id": "nH0340.1", "earlier": [], "question": "So we promised Skylink 12 lots by end of November and only 9 came out, I need the honest story of why, lot by lot, before I call them back this afternoon"}
+{"id": "nH0380.1", "earlier": [], "question": "export the hot lot list for the morning meeting: lot, product, customer, step, hours at step, due"}

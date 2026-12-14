@@ -1,0 +1,1199 @@
+{
+ "threads": [
+  {
+   "id": "nO0183",
+   "kind": "lookup",
+   "questions": [
+    "which FAB-7 products have no target yield in the product master"
+   ]
+  },
+  {
+   "id": "nO0184",
+   "kind": "lookup",
+   "questions": [
+    "die per wafer for SENSOR-90?"
+   ]
+  },
+  {
+   "id": "nO0185",
+   "kind": "lookup",
+   "questions": [
+    "list the route steps for PMIC-180 in order with their standard process times"
+   ]
+  },
+  {
+   "id": "nO0186",
+   "kind": "lookup",
+   "questions": [
+    "Which route steps have no tool qualified to run them?"
+   ]
+  },
+  {
+   "id": "nO0187",
+   "kind": "analysis",
+   "questions": [
+    "We're adding a new product, MCU-28HP, a 28nm high-performance micro for Nordwave Systems. What master data has to exist in the MES before the first lot can start? Give me a checklist in the order I should set it up."
+   ]
+  },
+  {
+   "id": "nO0188",
+   "kind": "lookup",
+   "questions": [
+    "which part numbers in Opcenter have no workflow assigned"
+   ]
+  },
+  {
+   "id": "nO0189",
+   "kind": "analysis",
+   "questions": [
+    "Our units of measure are a mess: EA, ea, Each, PCS, pc, PC, pce. Propose a clean list and the mapping from the old ones."
+   ]
+  },
+  {
+   "id": "nO0190",
+   "kind": "export",
+   "questions": [
+    "Export every material whose UoM isn't on the approved list, with plant, material type, created by and created date, to Excel"
+   ]
+  },
+  {
+   "id": "nO0191",
+   "kind": "analysis",
+   "questions": [
+    "how should we name recipes on the scanners? right now it's stuff like GATE_new2_final and ACT-LITHO-v3-JS and nobody knows which one is live"
+   ]
+  },
+  {
+   "id": "nO0192",
+   "kind": "root_cause",
+   "questions": [
+    "why does DRV-130 show up twice in the product dropdown"
+   ]
+  },
+  {
+   "id": "nO0193",
+   "kind": "lookup",
+   "questions": [
+    "who approved the last change to the PMIC-180 route and when"
+   ]
+  },
+  {
+   "id": "nO0194",
+   "kind": "lookup",
+   "questions": [
+    "is ETC04 qualified for Contact Etch"
+   ]
+  },
+  {
+   "id": "nO0195",
+   "kind": "analysis",
+   "questions": [
+    "compare the BOM for module TX-400G-LR4 rev C against rev D, what changed"
+   ]
+  },
+  {
+   "id": "nO0196",
+   "kind": "root_cause",
+   "questions": [
+    "work order WO-55210 consumed rev B parts even though rev C was released last week. what could make it pick the wrong BOM revision?"
+   ]
+  },
+  {
+   "id": "nO0197",
+   "kind": "lookup",
+   "questions": [
+    "customers with more than one record in the customer master"
+   ]
+  },
+  {
+   "id": "nO0198",
+   "kind": "analysis",
+   "questions": [
+    "Find likely duplicate suppliers: same tax id, or names that are nearly the same like 'Kyoritsu Chem Co.' and 'Kyoritsu Chemical Company Ltd'. How would you score how likely two records are the same?"
+   ]
+  },
+  {
+   "id": "nO0199",
+   "kind": "export",
+   "questions": [
+    "CSV mapping SAP material numbers to MES product ids, include the ones with no match on either side"
+   ]
+  },
+  {
+   "id": "nO0200",
+   "kind": "lookup",
+   "questions": [
+    "sap material number for RF-65"
+   ]
+  },
+  {
+   "id": "nO0201",
+   "kind": "lookup",
+   "questions": [
+    "what's the MES site code for SAP plant 1100"
+   ]
+  },
+  {
+   "id": "nO0202",
+   "kind": "analysis",
+   "questions": [
+    "We're merging two sites' resource masters. Site A names resources like SMT-L3-PNP2, site B like L03_PP_02. Suggest a common convention and a migration that doesn't break history or open work orders."
+   ]
+  },
+  {
+   "id": "nO0203",
+   "kind": "dashboard",
+   "questions": [
+    "master data quality dashboard: % of materials with every required field filled, duplicates found per week, open change requests by age, worst plants"
+   ]
+  },
+  {
+   "id": "nO0204",
+   "kind": "deck",
+   "questions": [
+    "6 slides for the MDM steering committee: data quality today, top 5 issues, proposed roles, approval workflow, plan for next quarter"
+   ]
+  },
+  {
+   "id": "nO0205",
+   "kind": "lookup",
+   "questions": [
+    "how many active recipes per scanner"
+   ]
+  },
+  {
+   "id": "nO0206",
+   "kind": "root_cause",
+   "questions": [
+    "move-in at Gate Litho fails with 'no valid recipe for product/step/tool combination' for SENSOR-90 on SCN03. why"
+   ]
+  },
+  {
+   "id": "nO0207",
+   "kind": "analysis",
+   "questions": [
+    "difference between a routing and a recipe? I'm new to semis, came over from food manufacturing"
+   ]
+  },
+  {
+   "id": "nO0208",
+   "kind": "lookup",
+   "questions": [
+    "which equipment in the master has no PM schedule attached"
+   ]
+  },
+  {
+   "id": "nO0209",
+   "kind": "lookup",
+   "questions": [
+    "retired tools in the equipment master that still appear in dispatch rules"
+   ]
+  },
+  {
+   "id": "nO0210",
+   "kind": "export",
+   "questions": [
+    "full routing for all five products in one Excel, one tab each, steps in order with area and standard time"
+   ]
+  },
+  {
+   "id": "nO0211",
+   "kind": "analysis",
+   "questions": [
+    "can we reuse a retired material number for a new part? the SAP team says fine, quality says absolutely not. who's right"
+   ]
+  },
+  {
+   "id": "nO0212",
+   "kind": "analysis",
+   "questions": [
+    "Draft an approval workflow for BOM changes at our medical device plant: who requests, who reviews (engineering, quality, planning), what triggers requalification, and where Part 11 e-signatures are needed"
+   ]
+  },
+  {
+   "id": "nO0213",
+   "kind": "lookup",
+   "questions": [
+    "what shelf life is set for photoresist PR-KrF-220 in the material master?"
+   ]
+  },
+  {
+   "id": "nO0214",
+   "kind": "root_cause",
+   "questions": [
+    "Why are 40 raw material containers showing 'expired' at weigh and dispense when the CoA says they're good until March? pharma site, started right after Monday's master data upload"
+   ]
+  },
+  {
+   "id": "nO0215",
+   "kind": "lookup",
+   "questions": [
+    "which products belong to Voltera Power"
+   ]
+  },
+  {
+   "id": "nO0216",
+   "kind": "analysis",
+   "questions": [
+    "Optisense changed its legal name to Optisense Imaging GmbH. what do I change in the customer master and what must stay so old orders, holds and yield reports still link up?"
+   ]
+  },
+  {
+   "id": "nO0217",
+   "kind": "lookup",
+   "questions": [
+    "standard time for Metal CMP?"
+   ]
+  },
+  {
+   "id": "nO0218",
+   "kind": "analysis",
+   "questions": [
+    "the standard process time for Anneal looks off compared with what lots actually take. how would you check whether the master value needs changing, and by how much"
+   ]
+  },
+  {
+   "id": "nO0219",
+   "kind": "export",
+   "questions": [
+    "xlsx of all resources on SMT line 3: type, family, location, calibration due date"
+   ]
+  },
+  {
+   "id": "nO0220",
+   "kind": "lookup",
+   "questions": [
+    "what resource family is AOI-L2-01 in"
+   ]
+  },
+  {
+   "id": "nO0221",
+   "kind": "root_cause",
+   "questions": [
+    "last night's material sync from SAP only brought over about half the new part numbers. where do I start looking"
+   ]
+  },
+  {
+   "id": "nO0222",
+   "kind": "lookup",
+   "questions": [
+    "approved suppliers for InP substrates"
+   ]
+  },
+  {
+   "id": "nO0223",
+   "kind": "analysis",
+   "questions": [
+    "Data model for code mapping between SAP, the MES and the LIMS: one material can have a different code in each and codes change over time. Tables, keys, effective dating, and how to ask 'what was it called on date X'"
+   ]
+  },
+  {
+   "id": "nO0224",
+   "kind": "lookup",
+   "questions": [
+    "how many materials were created last month with an empty description"
+   ]
+  },
+  {
+   "id": "nO0225",
+   "kind": "analysis",
+   "questions": [
+    "does PMIC-180-B fit our product id naming rules? and what are the rules actually, I've never seen them written down"
+   ]
+  },
+  {
+   "id": "nO0226",
+   "kind": "lookup",
+   "questions": [
+    "BOM lines where quantity per is zero"
+   ]
+  },
+  {
+   "id": "nO0227",
+   "kind": "root_cause",
+   "questions": [
+    "why does board PCB-7741 have two active reflow profiles"
+   ]
+  },
+  {
+   "id": "nO0228",
+   "kind": "analysis",
+   "questions": [
+    "how would you set up a recipe master for a battery formation line so each cell chemistry (NMC811, LFP) gets its own charge profile, with versions and sign-off"
+   ]
+  },
+  {
+   "id": "nO0229",
+   "kind": "lookup",
+   "questions": [
+    "recipes changed in the last 7 days and who changed them"
+   ]
+  },
+  {
+   "id": "nO0230",
+   "kind": "export",
+   "questions": [
+    "recipe change log for Q4 as CSV for the auditors"
+   ]
+  },
+  {
+   "id": "nO0231",
+   "kind": "deck",
+   "questions": [
+    "3 slides explaining the new product introduction checklist to the planners, keep it simple"
+   ]
+  },
+  {
+   "id": "nO0232",
+   "kind": "analysis",
+   "questions": [
+    "what's a golden record"
+   ]
+  },
+  {
+   "id": "nO0233",
+   "kind": "lookup",
+   "questions": [
+    "materials where the base UoM is KG but BOMs consume them in G"
+   ]
+  },
+  {
+   "id": "nO0234",
+   "kind": "analysis",
+   "questions": [
+    "We use pcs, EA and units for the same thing across BOMs. Write the conversion rules and tell me which BOMs would break if we standardised on EA tomorrow"
+   ]
+  },
+  {
+   "id": "nO0235",
+   "kind": "root_cause",
+   "questions": [
+    "BOM explosion says we need about 1000 times more gold bond wire than we actually use. smells like a UoM problem. which line is it?"
+   ]
+  },
+  {
+   "id": "nO0236",
+   "kind": "lookup",
+   "questions": [
+    "table of die per wafer and target yield for every product"
+   ]
+  },
+  {
+   "id": "nO0237",
+   "kind": "analysis",
+   "questions": [
+    "We have 60 scrap codes and half are never used. Suggest a shorter list grouped by cause, and how to map the old codes onto it"
+   ]
+  },
+  {
+   "id": "nO0238",
+   "kind": "export",
+   "questions": [
+    "Excel template for requesting a new material code: required fields, dropdowns for UoM and material type, approvals block at the bottom"
+   ]
+  },
+  {
+   "id": "nO0239",
+   "kind": "lookup",
+   "questions": [
+    "mandatory fields when creating a new resource in Opcenter?"
+   ]
+  },
+  {
+   "id": "nO0240",
+   "kind": "dashboard",
+   "questions": [
+    "dashboard for the MDM request queue: requests by type, average approval time, slowest approvers, backlog trend"
+   ]
+  },
+  {
+   "id": "nO0241",
+   "kind": "root_cause",
+   "questions": [
+    "why are there 2 customers called Skylink RF"
+   ]
+  },
+  {
+   "id": "nO0242",
+   "kind": "analysis",
+   "questions": [
+    "how do we stop people creating duplicates in the first place, some check at creation time? what should it check"
+   ]
+  },
+  {
+   "id": "nO0243",
+   "kind": "lookup",
+   "questions": [
+    "does PRB02 have a calibration record"
+   ]
+  },
+  {
+   "id": "nO0244",
+   "kind": "lookup",
+   "questions": [
+    "which area is Spacer Deposition in"
+   ]
+  },
+  {
+   "id": "nO0245",
+   "kind": "analysis",
+   "questions": [
+    "Propose a RACI for product, routing, recipe, equipment and customer master data across process engineering, IE, equipment engineering, planning and sales ops"
+   ]
+  },
+  {
+   "id": "nO0246",
+   "kind": "lookup",
+   "questions": [
+    "all routings that use the operation 'Rework Inspect'"
+   ]
+  },
+  {
+   "id": "nO0247",
+   "kind": "lookup",
+   "questions": [
+    "work centers with no cost center"
+   ]
+  },
+  {
+   "id": "nO0248",
+   "kind": "export",
+   "questions": [
+    "all products with route name, number of steps and total standard time, Excel"
+   ]
+  },
+  {
+   "id": "nO0249",
+   "kind": "analysis",
+   "questions": [
+    "If we add an extra Post-Etch Clean step after Contact Etch for RF-65 only, what master data changes, and what else gets hit downstream? dispatch, cycle time targets, SPC plans, anything else"
+   ]
+  },
+  {
+   "id": "nO0250",
+   "kind": "lookup",
+   "questions": [
+    "who owns the DRV-130 routing"
+   ]
+  },
+  {
+   "id": "nO0251",
+   "kind": "root_cause",
+   "questions": [
+    "New supplier Hanwa Gases got blocked on creation with 'duplicate tax id', but it's a different legal entity from the Hanwa record we already have. what now"
+   ]
+  },
+  {
+   "id": "nO0252",
+   "kind": "analysis",
+   "questions": [
+    "write the naming convention section for equipment ids: area prefix, number, chamber suffix, examples, and what not to do"
+   ]
+  },
+  {
+   "id": "nO0253",
+   "kind": "lookup",
+   "questions": [
+    "alternate BOM for TOSA-25G?"
+   ]
+  },
+  {
+   "id": "nO0254",
+   "kind": "lookup",
+   "questions": [
+    "multi-level BOM for transceiver QSFP-DD-800"
+   ]
+  },
+  {
+   "id": "nO0255",
+   "kind": "export",
+   "questions": [
+    "where-used for part 1203-4471 (laser driver IC) across all BOM levels, to Excel"
+   ]
+  },
+  {
+   "id": "nO0256",
+   "kind": "analysis",
+   "questions": [
+    "ERP routing says operation 30 takes 12 min, the MES says 9. which one should win and how should the sync work from now on"
+   ]
+  },
+  {
+   "id": "nO0257",
+   "kind": "lookup",
+   "questions": [
+    "is SENSOR-120 set up in the system?"
+   ]
+  },
+  {
+   "id": "nO0258",
+   "kind": "lookup",
+   "questions": [
+    "tools in the equipment master grouped by area, with their type"
+   ]
+  },
+  {
+   "id": "nO0259",
+   "kind": "analysis",
+   "questions": [
+    "We're about to bulk load 3,000 materials from a spreadsheet a contractor made. What checks should I run on it before loading?"
+   ]
+  },
+  {
+   "id": "nO0260",
+   "kind": "export",
+   "questions": [
+    "find materials whose description has special characters, double spaces or trailing spaces and give me an Excel with the cleaned description next to the original"
+   ]
+  },
+  {
+   "id": "nO0261",
+   "kind": "root_cause",
+   "questions": [
+    "PMIC-180 lots are being dispatched to FUR04 for Field Oxidation but FUR04 isn't qualified for that step. how is that even possible"
+   ]
+  },
+  {
+   "id": "nO0262",
+   "kind": "lookup",
+   "questions": [
+    "tools qualified for Well Implant"
+   ]
+  },
+  {
+   "id": "nO0263",
+   "kind": "analysis",
+   "questions": [
+    "routing versions: new version on every change, or effective dates on the lines? pros and cons for a fab"
+   ]
+  },
+  {
+   "id": "nO0264",
+   "kind": "deck",
+   "questions": [
+    "deck for the quarterly audit: master data changes made, approvals inside SLA, exceptions and how they were closed"
+   ]
+  },
+  {
+   "id": "nO0265",
+   "kind": "lookup",
+   "questions": [
+    "customers with no account manager assigned pls"
+   ]
+  },
+  {
+   "id": "nO0266",
+   "kind": "analysis",
+   "questions": [
+    "I have to map 400 old PROMIS step codes to the new Critical Manufacturing operations and lots of them are one-to-many. how should I structure the mapping table and how do I test it before cutover?"
+   ]
+  },
+  {
+   "id": "nO0267",
+   "kind": "export",
+   "questions": [
+    "mapping sheet: PROMIS stage code, description, proposed CM operation, area, and an empty notes column for the engineers to fill in"
+   ]
+  },
+  {
+   "id": "nO0268",
+   "kind": "lookup",
+   "questions": [
+    "allowed values for hold reason"
+   ]
+  },
+  {
+   "id": "nO0269",
+   "kind": "analysis",
+   "questions": [
+    "should 'Customer Request' be a hold reason or a hold category? we're redesigning the hold codes and going round in circles"
+   ]
+  },
+  {
+   "id": "nO0270",
+   "kind": "root_cause",
+   "questions": [
+    "planning report shows the SENSOR-90 cycle time target as 0 days. where is that coming from?"
+   ]
+  },
+  {
+   "id": "nO0271",
+   "kind": "dashboard",
+   "questions": [
+    "charts of master data completeness by object type (material, product, routing, resource) month by month for the last 6 months"
+   ]
+  },
+  {
+   "id": "nO0272",
+   "kind": "lookup",
+   "questions": [
+    "how many BOMs contain blocked or obsolete components"
+   ]
+  },
+  {
+   "id": "nO0273",
+   "kind": "analysis",
+   "questions": [
+    "what's a phantom BOM and should we use one for the subassemblies on the TOSA line"
+   ]
+  },
+  {
+   "id": "nO0274",
+   "kind": "lookup",
+   "questions": [
+    "which master recipe version is approved for AMX-500mg tablets at site 2"
+   ]
+  },
+  {
+   "id": "nO0275",
+   "kind": "root_cause",
+   "questions": [
+    "the batch record for B-24-1187 pulled an older master recipe version. how do I find which version was effective on that day and why it picked that one"
+   ]
+  },
+  {
+   "id": "nO0276",
+   "kind": "analysis",
+   "questions": [
+    "naming rules for burn-in rack slots, and how slots should hang off the resource master"
+   ]
+  },
+  {
+   "id": "nO0277",
+   "kind": "lookup",
+   "questions": [
+    "active epi recipes on MOCVD reactor R4"
+   ]
+  },
+  {
+   "id": "nO0278",
+   "kind": "lookup",
+   "questions": [
+    "count of materials by material type"
+   ]
+  },
+  {
+   "id": "nO0279",
+   "kind": "export",
+   "questions": [
+    "customer master extract: name, code, country, payment terms, linked products, xlsx"
+   ]
+  },
+  {
+   "id": "nO0280",
+   "kind": "analysis",
+   "questions": [
+    "Two plants use the same material number with different descriptions ('Gasket, PTFE 2in' vs 'Seal ring 50mm'). How do we decide which is right, and what happens to the plant that's wrong?"
+   ]
+  },
+  {
+   "id": "nO0281",
+   "kind": "lookup",
+   "questions": [
+    "what is SAP MDG"
+   ]
+  },
+  {
+   "id": "nO0282",
+   "kind": "analysis",
+   "questions": [
+    "Hello, I've just joined the master data team and my manager wants me to understand how product, route, step and recipe records relate in our MES before I start approving changes next week. Could you explain it simply, using MCU-40LP as the example?"
+   ]
+  },
+  {
+   "id": "nO0283",
+   "kind": "lookup",
+   "questions": [
+    "stations on assembly line 2 with no torque program assigned"
+   ]
+  },
+  {
+   "id": "nO0284",
+   "kind": "lookup",
+   "questions": [
+    "takt time in the station master for each station on line 2"
+   ]
+  },
+  {
+   "id": "nO0285",
+   "kind": "root_cause",
+   "questions": [
+    "the andon board shows station 140 as 'unknown' since the weekend. I think someone renamed it in the station master"
+   ]
+  },
+  {
+   "id": "nO0286",
+   "kind": "analysis",
+   "questions": [
+    "How should torque programs be versioned and linked to stations and part variants so the wrong program can never be loaded?"
+   ]
+  },
+  {
+   "id": "nO0287",
+   "kind": "lookup",
+   "questions": [
+    "formation channels flagged out of service in the channel master"
+   ]
+  },
+  {
+   "id": "nO0288",
+   "kind": "analysis",
+   "questions": [
+    "we have cell chemistry codes in three places, ERP, MES and the cycler software, and they don't match. propose one code list and how to roll it out"
+   ]
+  },
+  {
+   "id": "nO0289",
+   "kind": "lookup",
+   "questions": [
+    "package type master: all package codes with their pin counts"
+   ]
+  },
+  {
+   "id": "nO0290",
+   "kind": "root_cause",
+   "questions": [
+    "final test bins don't match between the test program and the ERP bin map for package QFN-48, ERP treats bin 7 as good. find where the mapping is wrong"
+   ]
+  },
+  {
+   "id": "nO0291",
+   "kind": "export",
+   "questions": [
+    "bin code mapping for all test programs against the ERP bin categories, to Excel, mismatches flagged"
+   ]
+  },
+  {
+   "id": "nO0292",
+   "kind": "lookup",
+   "questions": [
+    "component library: how many entries are duplicates, like the same 0402 100nF cap under two part numbers"
+   ]
+  },
+  {
+   "id": "nO0293",
+   "kind": "analysis",
+   "questions": [
+    "how would you clean up the SMT component library? 18,000 parts, lots of duplicates with different descriptions, some with the wrong package size"
+   ]
+  },
+  {
+   "id": "nO0294",
+   "kind": "lookup",
+   "questions": [
+    "feeder setup master for SMT-L3: which feeders have no component assigned"
+   ]
+  },
+  {
+   "id": "nO0295",
+   "kind": "lookup",
+   "questions": [
+    "wavelength bin definitions for the 1310nm DFB product"
+   ]
+  },
+  {
+   "id": "nO0296",
+   "kind": "analysis",
+   "questions": [
+    "We want one chip type master for lasers across the InP and GaAs lines. What attributes belong in it and what should live in a separate spec table?"
+   ]
+  },
+  {
+   "id": "nO0297",
+   "kind": "root_cause",
+   "questions": [
+    "chips from bar EP-7731-B12 got labelled with the wrong part number at CoC. the part number comes from the chip type master. what could have gone wrong"
+   ]
+  },
+  {
+   "id": "nO0298",
+   "kind": "lookup",
+   "questions": [
+    "suppliers whose ISO 9001 certificate has expired according to the supplier master"
+   ]
+  },
+  {
+   "id": "nO0299",
+   "kind": "export",
+   "questions": [
+    "supplier records missing payment terms or tax id, as an Excel for procurement to chase"
+   ]
+  },
+  {
+   "id": "nO0300",
+   "kind": "analysis",
+   "questions": [
+    "how often should we review the equipment master? we keep finding tools in there that were scrapped years ago"
+   ]
+  },
+  {
+   "id": "nO0301",
+   "kind": "lookup",
+   "questions": [
+    "who can approve a new customer record"
+   ]
+  },
+  {
+   "id": "nO0302",
+   "kind": "analysis",
+   "questions": [
+    "what approval levels make sense for master data changes? e.g. a typo in a description vs changing a routing step vs changing a recipe parameter"
+   ]
+  },
+  {
+   "id": "nO0303",
+   "kind": "lookup",
+   "questions": [
+    "list every product with its customer and route"
+   ]
+  },
+  {
+   "id": "nO0304",
+   "kind": "root_cause",
+   "questions": [
+    "why is RF-65 missing from the yield report when it's in the product master?"
+   ]
+  },
+  {
+   "id": "nO0305",
+   "kind": "lookup",
+   "questions": [
+    "equipment ids in the master that don't follow 3 letters plus 2 digits"
+   ]
+  },
+  {
+   "id": "nO0306",
+   "kind": "lookup",
+   "questions": [
+    "how many tools of each type do we have, scanners, etchers, furnaces and so on"
+   ]
+  },
+  {
+   "id": "nO0307",
+   "kind": "export",
+   "questions": [
+    "equipment master plus qualification matrix (tool against step) as an excel grid with an X where qualified"
+   ]
+  },
+  {
+   "id": "nO0308",
+   "kind": "dashboard",
+   "questions": [
+    "qualification matrix as a heatmap: steps down the side, tools across, coloured qualified, pending, not qualified"
+   ]
+  },
+  {
+   "id": "nO0309",
+   "kind": "analysis",
+   "questions": [
+    "Is it better to keep hold reasons as a code plus free text, or codes only? our hold comments are a mess"
+   ]
+  },
+  {
+   "id": "nO0310",
+   "kind": "lookup",
+   "questions": [
+    "who is the account owner for Optisense"
+   ]
+  },
+  {
+   "id": "nO0311",
+   "kind": "analysis",
+   "questions": [
+    "Write a short master data policy paragraph on who can create customers, what's mandatory, and when records get blocked. plain language, it's for the intranet"
+   ]
+  },
+  {
+   "id": "nO0312",
+   "kind": "lookup",
+   "questions": [
+    "are there materials with no plant extension?"
+   ]
+  },
+  {
+   "id": "nO0313",
+   "kind": "root_cause",
+   "questions": [
+    "We created part 4471-220 in SAP on Friday but it still isn't in the MES. other parts from the same day came through fine"
+   ]
+  },
+  {
+   "id": "nO0314",
+   "kind": "analysis",
+   "questions": [
+    "How should master data flow between ERP and MES in an ISA-95 setup? which system is master for what"
+   ]
+  },
+  {
+   "id": "nO0315",
+   "kind": "deck",
+   "questions": [
+    "one slide: how a new product gets set up end to end, for the onboarding pack"
+   ]
+  },
+  {
+   "id": "nO0316",
+   "kind": "export",
+   "questions": [
+    "material master extract for the auditors: everything created or changed in November, with who and when"
+   ]
+  },
+  {
+   "id": "nO0317",
+   "kind": "lookup",
+   "questions": [
+    "standard wafer qty per lot for MCU-40LP in the product master"
+   ]
+  },
+  {
+   "id": "nO0318",
+   "kind": "analysis",
+   "questions": [
+    "Our routings have a step called 'Final Inspection' on some products and 'Final Insp.' on others. Same thing? how would I check they really are the same before merging them"
+   ]
+  },
+  {
+   "id": "nO0319",
+   "kind": "lookup",
+   "questions": [
+    "any product ids with lowercase letters or spaces in them?"
+   ]
+  },
+  {
+   "id": "nO0320",
+   "kind": "analysis",
+   "questions": [
+    "is a code mapping table enough or do we need a proper MDM tool? 3 plants, about 40k materials, two ERPs since the acquisition"
+   ]
+  },
+  {
+   "id": "nO0321",
+   "kind": "root_cause",
+   "questions": [
+    "the new resource CVD04 was created yesterday but doesn't show in the tool list and I can't assign it to Spacer Deposition"
+   ]
+  },
+  {
+   "id": "nO0322",
+   "kind": "lookup",
+   "questions": [
+    "when was the MCU-40LP target yield last changed"
+   ]
+  },
+  {
+   "id": "nO0323",
+   "kind": "deck",
+   "questions": [
+    "slides for the plant managers: why master data quality matters, 3 examples from our own incidents this year, and what we need from them"
+   ]
+  },
+  {
+   "id": "nO0324",
+   "kind": "analysis",
+   "questions": [
+    "A planner wants to change PMIC-180 die per wafer from 1,850 to 1,920 because of a new reticle. What else has to change at the same time?"
+   ]
+  },
+  {
+   "id": "nO0325",
+   "kind": "analysis",
+   "questions": [
+    "pharma: what's the difference between a master batch record, a master recipe and a general recipe, and which need QA approval"
+   ]
+  },
+  {
+   "id": "nO0326",
+   "kind": "lookup",
+   "questions": [
+    "UoM conversion factors maintained for PR-KrF-220"
+   ]
+  },
+  {
+   "id": "nO0327",
+   "kind": "root_cause",
+   "questions": [
+    "goods issue for material ACE-IPA-99 fails with 'no conversion from L to KG'"
+   ]
+  },
+  {
+   "id": "nO0328",
+   "kind": "lookup",
+   "questions": [
+    "what density is maintained for IPA in the material master"
+   ]
+  },
+  {
+   "id": "nO0329",
+   "kind": "analysis",
+   "questions": [
+    "i am planner in new plant, we must create 220 new routings from excel of the old company. what is best way to do it fast but without mistakes, and who must approve"
+   ]
+  },
+  {
+   "id": "nO0330",
+   "kind": "lookup",
+   "questions": [
+    "does every FAB-7 product use the same route?"
+   ]
+  },
+  {
+   "id": "nO0331",
+   "kind": "root_cause",
+   "questions": [
+    "someone set the standard time for Wafer Probe to 0.1 minutes and now every cycle time report says probe is our fastest step. how do I find out who and when"
+   ]
+  },
+  {
+   "id": "nO0332",
+   "kind": "export",
+   "questions": [
+    "list of all master data changes in the last 30 days across product, route and equipment, one sheet each, with old value and new value"
+   ]
+  },
+  {
+   "id": "nO0333",
+   "kind": "dashboard",
+   "questions": [
+    "a page for the data stewards: duplicates waiting for review, records missing owners, oldest open change requests, and a trend of fixes per week"
+   ]
+  },
+  {
+   "id": "nO0334",
+   "kind": "analysis",
+   "questions": [
+    "Customer codes: Nordwave is NWS in the ERP, NORDW in the MES and 10442 in the CRM. Do we keep three codes with a mapping or force one everywhere? what breaks either way"
+   ]
+  },
+  {
+   "id": "nO0335",
+   "kind": "lookup",
+   "questions": [
+    "what's the hold reason code for Defect Excursion"
+   ]
+  },
+  {
+   "id": "nO0336",
+   "kind": "root_cause",
+   "questions": [
+    "the new supplier record for Kestrel Optics is stuck in 'pending approval' for 9 days, nobody seems to own it"
+   ]
+  },
+  {
+   "id": "nO0337",
+   "kind": "analysis",
+   "questions": [
+    "quick sanity check: is it normal for a fab route to have no rework steps defined at all? ours has none"
+   ]
+  },
+  {
+   "id": "nO0338",
+   "kind": "lookup",
+   "questions": [
+    "Which equipment has two different serial numbers in the asset register and the MES?"
+   ]
+  },
+  {
+   "id": "nO0339",
+   "kind": "analysis",
+   "questions": [
+    "I need to write the rules for a new product id format that will last us 10 years: node, product family, variant, revision. give me a proposal with examples and the edge cases"
+   ]
+  },
+  {
+   "id": "nO0340",
+   "kind": "deck",
+   "questions": [
+    "short deck for the IT steering group on why we need an MDM tool: the cost of bad master data, what we tried, options and a rough budget"
+   ]
+  },
+  {
+   "id": "nO0341",
+   "kind": "lookup",
+   "questions": [
+    "open master data change requests assigned to me"
+   ]
+  },
+  {
+   "id": "nO0342",
+   "kind": "followup",
+   "questions": [
+    "which products have no target yield set",
+    "set 92% for DRV-130",
+    "who has to approve that?"
+   ]
+  },
+  {
+   "id": "nO0343",
+   "kind": "followup",
+   "questions": [
+    "show me the routing for RF-65",
+    "what's the total standard time",
+    "compare with MCU-40LP",
+    "export both to excel"
+   ]
+  },
+  {
+   "id": "nO0344",
+   "kind": "followup",
+   "questions": [
+    "are there duplicate suppliers in the vendor master?",
+    "merge the two Kyoritsu ones",
+    "wait, which of the two has the open POs?"
+   ]
+  },
+  {
+   "id": "nO0345",
+   "kind": "followup",
+   "questions": [
+    "list the UoMs in use across our BOMs",
+    "which of them mean the same thing",
+    "make me a mapping table I can hand to IT"
+   ]
+  },
+  {
+   "id": "nO0346",
+   "kind": "followup",
+   "questions": [
+    "is ETC05 qualified for Gate Etch",
+    "since when",
+    "who signed off the qualification"
+   ]
+  },
+  {
+   "id": "nO0347",
+   "kind": "followup",
+   "questions": [
+    "what master data do I need to create a new customer?",
+    "it's a startup, they don't have a VAT number yet",
+    "ok can I create them as a prospect first and complete it later?"
+   ]
+  },
+  {
+   "id": "nO0348",
+   "kind": "followup",
+   "questions": [
+    "which recipes on SCN04 haven't run in 6 months",
+    "can we deactivate them?",
+    "put them in a list the litho team can tick off"
+   ]
+  },
+  {
+   "id": "nO0349",
+   "kind": "followup",
+   "questions": [
+    "show the BOM for PCB-7741",
+    "which components are single source",
+    "and which of those have lead times over 12 weeks"
+   ]
+  },
+  {
+   "id": "nO0350",
+   "kind": "followup",
+   "questions": [
+    "why can't I see PMIC-180 in the work order screen?",
+    "it's active in the product master though",
+    "oh the route version is still draft. how do I release it"
+   ]
+  }
+ ]
+}

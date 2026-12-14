@@ -1,0 +1,233 @@
+{"id": "nO0140.1", "earlier": [], "question": "convert my R control chart script to python, the new server has no R on it:\nlibrary(qcc)\nd <- read.csv('gatecd.csv')\nq <- qcc(d$cd_nm, type='xbar.one', nsigmas=3)\nplot(q)"}
+{"id": "nO0176.1", "earlier": [], "question": "excel formula for the hours between the timestamps in A2 and B2"}
+{"id": "nO0289.1", "earlier": [], "question": "package type master: all package codes with their pin counts"}
+{"id": "nO0239.1", "earlier": [], "question": "mandatory fields when creating a new resource in Opcenter?"}
+{"id": "nO0199.1", "earlier": [], "question": "CSV mapping SAP material numbers to MES product ids, include the ones with no match on either side"}
+{"id": "nO0295.1", "earlier": [], "question": "wavelength bin definitions for the 1310nm DFB product"}
+{"id": "nO0180.2", "earlier": ["bash loop to grep every log in /var/log/secsgem for alarm 4021"], "question": "only today's"}
+{"id": "nZ0406.1", "earlier": [], "question": "Is there any correlation between Residue defects and final yield on PMIC-180 lots?"}
+{"id": "nO0193.1", "earlier": [], "question": "who approved the last change to the PMIC-180 route and when"}
+{"id": "nO0287.1", "earlier": [], "question": "formation channels flagged out of service in the channel master"}
+{"id": "nO0261.1", "earlier": [], "question": "PMIC-180 lots are being dispatched to FUR04 for Field Oxidation but FUR04 isn't qualified for that step. how is that even possible"}
+{"id": "nO0214.1", "earlier": [], "question": "Why are 40 raw material containers showing 'expired' at weigh and dispense when the CoA says they're good until March? pharma site, started right after Monday's master data upload"}
+{"id": "nO0177.3", "earlier": ["write a regex for MOCVD run ids like R4-20261130-07", "it also needs to accept R12, two digit reactors"], "question": "now the same in javascript please"}
+{"id": "nO0303.1", "earlier": [], "question": "list every product with its customer and route"}
+{"id": "nO0178.2", "earlier": ["write a python function that calculates Cpk from a list of measurements and spec limits"], "question": "add a unit test"}
+{"id": "nO0176.2", "earlier": ["excel formula for the hours between the timestamps in A2 and B2"], "question": "it shows 0.4583"}
+{"id": "nO0163.1", "earlier": [], "question": "write the SQL and python to produce the daily output report for the battery formation line: cells per channel, pass or fail at the OCV check, into formation_YYYYMMDD.csv"}
+{"id": "nO0276.1", "earlier": [], "question": "naming rules for burn-in rack slots, and how slots should hang off the resource master"}
+{"id": "nO0179.2", "earlier": ["getting ORA-00942: table or view does not exist on select * from mes.lot_hist"], "question": "it exists, I can see it in SQL Developer"}
+{"id": "nO0191.1", "earlier": [], "question": "how should we name recipes on the scanners? right now it's stuff like GATE_new2_final and ACT-LITHO-v3-JS and nobody knows which one is live"}
+{"id": "nO0236.1", "earlier": [], "question": "table of die per wafer and target yield for every product"}
+{"id": "nO0133.1", "earlier": [], "question": "Rockwell FactoryTalk Historian: can I query it from SQL, is there an OLE DB provider?"}
+{"id": "nO0192.1", "earlier": [], "question": "why does DRV-130 show up twice in the product dropdown"}
+{"id": "nO0313.1", "earlier": [], "question": "We created part 4471-220 in SAP on Friday but it still isn't in the MES. other parts from the same day came through fine"}
+{"id": "nO0187.1", "earlier": [], "question": "We're adding a new product, MCU-28HP, a 28nm high-performance micro for Nordwave Systems. What master data has to exist in the MES before the first lot can start? Give me a checklist in the order I should set it up."}
+{"id": "nO0207.1", "earlier": [], "question": "difference between a routing and a recipe? I'm new to semis, came over from food manufacturing"}
+{"id": "nO0181.2", "earlier": ["build me a script that sends the hot lots list at 7am every day"], "question": "we're on Exchange Online"}
+{"id": "nZ0399.1", "earlier": [], "question": "tool state history for IMP02 this month"}
+{"id": "nO0279.1", "earlier": [], "question": "customer master extract: name, code, country, payment terms, linked products, xlsx"}
+{"id": "nO0241.1", "earlier": [], "question": "why are there 2 customers called Skylink RF"}
+{"id": "nO0221.1", "earlier": [], "question": "last night's material sync from SAP only brought over about half the new part numbers. where do I start looking"}
+{"id": "nO0148.1", "earlier": [], "question": "Power BI refresh fails with: The column 'Lot ID' of the table wasn't found. IT renamed some view columns last week"}
+{"id": "nO0202.1", "earlier": [], "question": "We're merging two sites' resource masters. Site A names resources like SMT-L3-PNP2, site B like L03_PP_02. Suggest a common convention and a migration that doesn't break history or open work orders."}
+{"id": "nO0206.1", "earlier": [], "question": "move-in at Gate Litho fails with 'no valid recipe for product/step/tool combination' for SENSOR-90 on SCN03. why"}
+{"id": "nO0284.1", "earlier": [], "question": "takt time in the station master for each station on line 2"}
+{"id": "nO0292.1", "earlier": [], "question": "component library: how many entries are duplicates, like the same 0402 100nF cap under two part numbers"}
+{"id": "nO0169.1", "earlier": [], "question": "I've been asked to write a unit test for this but I don't know what to test:\ndef is_late(lot, now):\n    return lot.status != 'Completed' and lot.due < now"}
+{"id": "nO0171.1", "earlier": [], "question": "Python: take the tool state history from the database, compute daily hours in each state per tool, and write it to an xlsx with a stacked bar chart per area made with openpyxl"}
+{"id": "nO0300.1", "earlier": [], "question": "how often should we review the equipment master? we keep finding tools in there that were scrapped years ago"}
+{"id": "nO0200.1", "earlier": [], "question": "sap material number for RF-65"}
+{"id": "nO0242.1", "earlier": [], "question": "how do we stop people creating duplicates in the first place, some check at creation time? what should it check"}
+{"id": "nO0245.1", "earlier": [], "question": "Propose a RACI for product, routing, recipe, equipment and customer master data across process engineering, IE, equipment engineering, planning and sales ops"}
+{"id": "nO0278.1", "earlier": [], "question": "count of materials by material type"}
+{"id": "nO0203.1", "earlier": [], "question": "master data quality dashboard: % of materials with every required field filled, duplicates found per week, open change requests by age, worst plants"}
+{"id": "nO0159.1", "earlier": [], "question": "write the HTML and JS for a wall display showing the 10 oldest open holds with a timer counting up on each, pulling json from /api/holds every 30 s"}
+{"id": "nZ0409.1", "earlier": [], "question": "why did PRB03 yield get worse"}
+{"id": "nO0294.1", "earlier": [], "question": "feeder setup master for SMT-L3: which feeders have no component assigned"}
+{"id": "nO0315.1", "earlier": [], "question": "one slide: how a new product gets set up end to end, for the onboarding pack"}
+{"id": "nO0285.1", "earlier": [], "question": "the andon board shows station 140 as 'unknown' since the weekend. I think someone renamed it in the station master"}
+{"id": "nO0240.1", "earlier": [], "question": "dashboard for the MDM request queue: requests by type, average approval time, slowest approvers, backlog trend"}
+{"id": "nO0160.1", "earlier": [], "question": "python: one Excel file per customer with their active lots, due dates and current step, named Customer_YYYYMMDD.xlsx"}
+{"id": "nO0223.1", "earlier": [], "question": "Data model for code mapping between SAP, the MES and the LIMS: one material can have a different code in each and codes change over time. Tables, keys, effective dating, and how to ask 'what was it called on date X'"}
+{"id": "nO0258.1", "earlier": [], "question": "tools in the equipment master grouped by area, with their type"}
+{"id": "nO0181.1", "earlier": [], "question": "build me a script that sends the hot lots list at 7am every day"}
+{"id": "nO0288.1", "earlier": [], "question": "we have cell chemistry codes in three places, ERP, MES and the cycler software, and they don't match. propose one code list and how to roll it out"}
+{"id": "nO0268.1", "earlier": [], "question": "allowed values for hold reason"}
+{"id": "nO0307.1", "earlier": [], "question": "equipment master plus qualification matrix (tool against step) as an excel grid with an X where qualified"}
+{"id": "nO0170.1", "earlier": [], "question": "write a python script that builds a 4 slide pptx from our weekly yield csv: title slide, yield by product chart, top 5 worst lots table, and a notes slide"}
+{"id": "nO0256.1", "earlier": [], "question": "ERP routing says operation 30 takes 12 min, the MES says 9. which one should win and how should the sync work from now on"}
+{"id": "nO0165.1", "earlier": [], "question": "hey so quick question but maybe not quick, we log reflow oven zone temps every second into a csv per day per oven and I want something that tells me when a zone drifts more than 3 degrees from the profile for more than a minute and emails the line lead, what would you build and can you write it"}
+{"id": "nO0248.1", "earlier": [], "question": "all products with route name, number of steps and total standard time, Excel"}
+{"id": "nO0195.1", "earlier": [], "question": "compare the BOM for module TX-400G-LR4 rev C against rev D, what changed"}
+{"id": "nZ0412.1", "earlier": [], "question": "What's the impact of the CMP02 outage on throughput?"}
+{"id": "nO0168.1", "earlier": [], "question": "how do I connect to the Critical Manufacturing database from python, which driver"}
+{"id": "nO0218.1", "earlier": [], "question": "the standard process time for Anneal looks off compared with what lots actually take. how would you check whether the master value needs changing, and by how much"}
+{"id": "nO0180.3", "earlier": ["bash loop to grep every log in /var/log/secsgem for alarm 4021", "only today's"], "question": "and count them per tool"}
+{"id": "nO0228.1", "earlier": [], "question": "how would you set up a recipe master for a battery formation line so each cell chemistry (NMC811, LFP) gets its own charge profile, with versions and sign-off"}
+{"id": "nO0147.1", "earlier": [], "question": "what's $__timeGroupAlias in grafana"}
+{"id": "nO0273.1", "earlier": [], "question": "what's a phantom BOM and should we use one for the subassemblies on the TOSA line"}
+{"id": "nZ0400.1", "earlier": [], "question": "piechart of wafers by product"}
+{"id": "nO0197.1", "earlier": [], "question": "customers with more than one record in the customer master"}
+{"id": "nO0211.1", "earlier": [], "question": "can we reuse a retired material number for a new part? the SAP team says fine, quality says absolutely not. who's right"}
+{"id": "nO0138.1", "earlier": [], "question": "write pytest tests for an oee(availability, performance, quality) function, cover zero planned time, values over 1 and None"}
+{"id": "nO0174.2", "earlier": ["my python script that reads the prober csvs is super slow"], "question": "here: for f in files: df = df.append(pd.read_csv(f))"}
+{"id": "nO0204.1", "earlier": [], "question": "6 slides for the MDM steering committee: data quality today, top 5 issues, proposed roles, approval workflow, plan for next quarter"}
+{"id": "nO0131.1", "earlier": [], "question": "simple PowerShell to ping PRB01 to PRB03 and tell me which ones don't answer"}
+{"id": "nZ0401.1", "earlier": [], "question": "Why were there four holds on PMIC-180 lots yesterday"}
+{"id": "nO0222.1", "earlier": [], "question": "approved suppliers for InP substrates"}
+{"id": "nO0173.3", "earlier": ["sql to list lots with more than 2 holds in november", "now add the total hold hours per lot"], "question": "and only Hot priority"}
+{"id": "nO0233.1", "earlier": [], "question": "materials where the base UoM is KG but BOMs consume them in G"}
+{"id": "nO0182.3", "earlier": ["convert this VBA to python: Sub Clean() Range(\"A:A\").Replace \" \", \"\" End Sub", "and do it for every xlsx in a folder"], "question": "cheers"}
+{"id": "nO0299.1", "earlier": [], "question": "supplier records missing payment terms or tax id, as an Excel for procurement to chase"}
+{"id": "nZ0408.1", "earlier": ["Are there any lots at Wafer Probe with yield below target?"], "question": "list them"}
+{"id": "nO0326.1", "earlier": [], "question": "UoM conversion factors maintained for PR-KrF-220"}
+{"id": "nO0232.1", "earlier": [], "question": "what's a golden record"}
+{"id": "nO0263.1", "earlier": [], "question": "routing versions: new version on every change, or effective dates on the lines? pros and cons for a fab"}
+{"id": "nO0243.1", "earlier": [], "question": "does PRB02 have a calibration record"}
+{"id": "nO0308.1", "earlier": [], "question": "qualification matrix as a heatmap: steps down the side, tools across, coloured qualified, pending, not qualified"}
+{"id": "nO0209.1", "earlier": [], "question": "retired tools in the equipment master that still appear in dispatch rules"}
+{"id": "nO0304.1", "earlier": [], "question": "why is RF-65 missing from the yield report when it's in the product master?"}
+{"id": "nO0136.1", "earlier": [], "question": "R: read an excel sheet and boxplot yield by product"}
+{"id": "nO0164.1", "earlier": [], "question": "small script that takes a list of lot ids from a txt file and writes each lot's full move history to one excel, one sheet per lot"}
+{"id": "nO0153.1", "earlier": [], "question": "plotly dash app: yield by product over time as a line chart, a date range picker, and a download button for the filtered rows"}
+{"id": "nO0189.1", "earlier": [], "question": "Our units of measure are a mess: EA, ea, Each, PCS, pc, PC, pce. Propose a clean list and the mapping from the old ones."}
+{"id": "nO0152.1", "earlier": [], "question": "write a python script that exports the last 30 days of AOI defect records from SQL Server (table aoi_defects) into one CSV per SMT line, gzips them and pushes them to an S3 bucket"}
+{"id": "nO0269.1", "earlier": [], "question": "should 'Customer Request' be a hold reason or a hold category? we're redesigning the hold codes and going round in circles"}
+{"id": "nO0283.1", "earlier": [], "question": "stations on assembly line 2 with no torque program assigned"}
+{"id": "nO0297.1", "earlier": [], "question": "chips from bar EP-7731-B12 got labelled with the wrong part number at CoC. the part number comes from the chip type master. what could have gone wrong"}
+{"id": "nO0252.1", "earlier": [], "question": "write the naming convention section for equipment ids: area prefix, number, chamber suffix, examples, and what not to do"}
+{"id": "nZ0397.1", "earlier": [], "question": "can you build an excel that shows, for each product, wafers started, wafers completed, wafers scrapped and scrap % for the last quarter"}
+{"id": "nO0254.1", "earlier": [], "question": "multi-level BOM for transceiver QSFP-DD-800"}
+{"id": "nO0275.1", "earlier": [], "question": "the batch record for B-24-1187 pulled an older master recipe version. how do I find which version was effective on that day and why it picked that one"}
+{"id": "nO0205.1", "earlier": [], "question": "how many active recipes per scanner"}
+{"id": "nO0277.1", "earlier": [], "question": "active epi recipes on MOCVD reactor R4"}
+{"id": "nO0151.1", "earlier": [], "question": "build a python package with a CLI that connects to the MES read replica, pulls the last 24 h of moves, computes moves per tool per hour, flags tools below half their 30-day average, posts the list to a Teams webhook, and ships with tests and a Dockerfile"}
+{"id": "nZ0414.1", "earlier": [], "question": "yield excursion SENSOR-90 early Nov, cause?"}
+{"id": "nO0139.1", "earlier": [], "question": "convert this VBA to python: Function Yld(g, t) If t = 0 Then Yld = 0 Else Yld = g / t End Function"}
+{"id": "nO0253.1", "earlier": [], "question": "alternate BOM for TOSA-25G?"}
+{"id": "nO0157.1", "earlier": [], "question": "Write a script that walks a folder of SPI (solder paste inspection) result files, picks out volume %, height and area for every failing pad, and puts it all in one xlsx with a summary pivot by component reference"}
+{"id": "nO0306.1", "earlier": [], "question": "how many tools of each type do we have, scanners, etchers, furnaces and so on"}
+{"id": "nO0213.1", "earlier": [], "question": "what shelf life is set for photoresist PR-KrF-220 in the material master?"}
+{"id": "nO0257.1", "earlier": [], "question": "is SENSOR-120 set up in the system?"}
+{"id": "nO0175.1", "earlier": [], "question": "what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do"}
+{"id": "nO0220.1", "earlier": [], "question": "what resource family is AOI-L2-01 in"}
+{"id": "nO0320.1", "earlier": [], "question": "is a code mapping table enough or do we need a proper MDM tool? 3 plants, about 40k materials, two ERPs since the acquisition"}
+{"id": "nO0301.1", "earlier": [], "question": "who can approve a new customer record"}
+{"id": "nO0134.1", "earlier": [], "question": "Our Ignition gateway script that writes station torque into the MES database fails at random with 'connection is closed'. Jython, runs on a tag change event. any idea?"}
+{"id": "nO0149.1", "earlier": [], "question": "SQL Server bcp: dump the holds table to a pipe-delimited file with a header row"}
+{"id": "nO0132.1", "earlier": [], "question": "bash: tail a log live and only show ERROR or FATAL lines"}
+{"id": "nO0267.1", "earlier": [], "question": "mapping sheet: PROMIS stage code, description, proposed CM operation, area, and an empty notes column for the engineers to fill in"}
+{"id": "nO0161.1", "earlier": [], "question": "Is it a bad idea to let a chat assistant run SQL directly on the production MES database? what guard rails would you put in place"}
+{"id": "nO0282.1", "earlier": [], "question": "Hello, I've just joined the master data team and my manager wants me to understand how product, route, step and recipe records relate in our MES before I start approving changes next week. Could you explain it simply, using MCU-40LP as the example?"}
+{"id": "nO0198.1", "earlier": [], "question": "Find likely duplicate suppliers: same tax id, or names that are nearly the same like 'Kyoritsu Chem Co.' and 'Kyoritsu Chemical Company Ltd'. How would you score how likely two records are the same?"}
+{"id": "nO0130.1", "earlier": [], "question": "KQL to count errors per hour from the mes-gateway logs in App Insights"}
+{"id": "nO0319.1", "earlier": [], "question": "any product ids with lowercase letters or spaces in them?"}
+{"id": "nO0293.1", "earlier": [], "question": "how would you clean up the SMT component library? 18,000 parts, lots of duplicates with different descriptions, some with the wrong package size"}
+{"id": "nO0291.1", "earlier": [], "question": "bin code mapping for all test programs against the ERP bin categories, to Excel, mismatches flagged"}
+{"id": "nO0173.2", "earlier": ["sql to list lots with more than 2 holds in november"], "question": "now add the total hold hours per lot"}
+{"id": "nO0246.1", "earlier": [], "question": "all routings that use the operation 'Rework Inspect'"}
+{"id": "nZ0407.1", "earlier": [], "question": "What's the target yield for each product?"}
+{"id": "nO0325.1", "earlier": [], "question": "pharma: what's the difference between a master batch record, a master recipe and a general recipe, and which need QA approval"}
+{"id": "nO0175.3", "earlier": ["what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do", "and why would you filter rn = 1 after that"], "question": "is there something faster in postgres"}
+{"id": "nO0324.1", "earlier": [], "question": "A planner wants to change PMIC-180 die per wafer from 1,850 to 1,920 because of a new reticle. What else has to change at the same time?"}
+{"id": "nO0317.1", "earlier": [], "question": "standard wafer qty per lot for MCU-40LP in the product master"}
+{"id": "nO0255.1", "earlier": [], "question": "where-used for part 1203-4471 (laser driver IC) across all BOM levels, to Excel"}
+{"id": "nO0155.1", "earlier": [], "question": "pull the hot lots from the MES db every morning and write them to an excel on the shared drive with the date in the file name. python plus task scheduler"}
+{"id": "nO0264.1", "earlier": [], "question": "deck for the quarterly audit: master data changes made, approvals inside SLA, exceptions and how they were closed"}
+{"id": "nO0230.1", "earlier": [], "question": "recipe change log for Q4 as CSV for the auditors"}
+{"id": "nO0210.1", "earlier": [], "question": "full routing for all five products in one Excel, one tab each, steps in order with area and standard time"}
+{"id": "nO0158.1", "earlier": [], "question": "we want a tiny internal tool where operators scan a FOUP barcode and see the lot, its next step and any holds. what stack would you use, and can you write the first version?"}
+{"id": "nZ0413.1", "earlier": [], "question": "thanks for the help earlier, really handy"}
+{"id": "nO0143.1", "earlier": [], "question": "code review pls, is this ok? query = f\"SELECT * FROM lots WHERE lot_id = '{lot}'\" then cursor.execute(query)"}
+{"id": "nO0185.1", "earlier": [], "question": "list the route steps for PMIC-180 in order with their standard process times"}
+{"id": "nO0302.1", "earlier": [], "question": "what approval levels make sense for master data changes? e.g. a typo in a description vs changing a routing step vs changing a recipe parameter"}
+{"id": "nO0260.1", "earlier": [], "question": "find materials whose description has special characters, double spaces or trailing spaces and give me an Excel with the cleaned description next to the original"}
+{"id": "nO0141.1", "earlier": [], "question": "small Flask page that lists tools that are down right now, refreshes every minute, red for unscheduled and amber for scheduled, data from the tool_states table"}
+{"id": "nO0190.1", "earlier": [], "question": "Export every material whose UoM isn't on the approved list, with plant, material type, created by and created date, to Excel"}
+{"id": "nO0180.1", "earlier": [], "question": "bash loop to grep every log in /var/log/secsgem for alarm 4021"}
+{"id": "nO0172.1", "earlier": [], "question": "excel: what's the shortcut to paste values only"}
+{"id": "nO0175.2", "earlier": ["what does ROW_NUMBER() OVER (PARTITION BY lot_id ORDER BY event_time DESC) do"], "question": "and why would you filter rn = 1 after that"}
+{"id": "nO0154.1", "earlier": [], "question": "I'm on the data team and we move from PROMIS to Critical Manufacturing next year. Sketch a python skeleton for the history migration: extract, map step codes through a lookup table, validate counts, load, with a dry run mode"}
+{"id": "nZ0404.1", "earlier": [], "question": "Which scanners are running at the moment?"}
+{"id": "nO0298.1", "earlier": [], "question": "suppliers whose ISO 9001 certificate has expired according to the supplier master"}
+{"id": "nO0146.1", "earlier": [], "question": "Grafana: SQL for a time series panel of chamber pressure on CVD02 using $__timeFilter, postgres datasource"}
+{"id": "nO0237.1", "earlier": [], "question": "We have 60 scrap codes and half are never used. Suggest a shorter list grouped by cause, and how to map the old codes onto it"}
+{"id": "nO0266.1", "earlier": [], "question": "I have to map 400 old PROMIS step codes to the new Critical Manufacturing operations and lots of them are one-to-many. how should I structure the mapping table and how do I test it before cutover?"}
+{"id": "nO0173.4", "earlier": ["sql to list lots with more than 2 holds in november", "now add the total hold hours per lot", "and only Hot priority"], "question": "can you make that a view"}
+{"id": "nO0311.1", "earlier": [], "question": "Write a short master data policy paragraph on who can create customers, what's mandatory, and when records get blocked. plain language, it's for the intranet"}
+{"id": "nO0290.1", "earlier": [], "question": "final test bins don't match between the test program and the ERP bin map for package QFN-48, ERP treats bin 7 as good. find where the mapping is wrong"}
+{"id": "nO0286.1", "earlier": [], "question": "How should torque programs be versioned and linked to stations and part variants so the wrong program can never be loaded?"}
+{"id": "nO0194.1", "earlier": [], "question": "is ETC04 qualified for Contact Etch"}
+{"id": "nO0272.1", "earlier": [], "question": "how many BOMs contain blocked or obsolete components"}
+{"id": "nO0318.1", "earlier": [], "question": "Our routings have a step called 'Final Inspection' on some products and 'Final Insp.' on others. Same thing? how would I check they really are the same before merging them"}
+{"id": "nO0323.1", "earlier": [], "question": "slides for the plant managers: why master data quality matters, 3 examples from our own incidents this year, and what we need from them"}
+{"id": "nO0142.1", "earlier": [], "question": "CLI tool in python: you give it a lot id, it calls the MES API and writes a PDF traveller with every step, tool, time in and out, and operator"}
+{"id": "nO0174.3", "earlier": ["my python script that reads the prober csvs is super slow", "here: for f in files: df = df.append(pd.read_csv(f))"], "question": "ok that worked, way faster. can it also skip the corrupt files instead of crashing?"}
+{"id": "nO0173.1", "earlier": [], "question": "sql to list lots with more than 2 holds in november"}
+{"id": "nO0251.1", "earlier": [], "question": "New supplier Hanwa Gases got blocked on creation with 'duplicate tax id', but it's a different legal entity from the Hanwa record we already have. what now"}
+{"id": "nO0247.1", "earlier": [], "question": "work centers with no cost center"}
+{"id": "nO0182.2", "earlier": ["convert this VBA to python: Sub Clean() Range(\"A:A\").Replace \" \", \"\" End Sub"], "question": "and do it for every xlsx in a folder"}
+{"id": "nZ0403.1", "earlier": [], "question": "What state is PRB02 in? Dont need a dashboard or anything, one line is fine"}
+{"id": "nO0177.2", "earlier": ["write a regex for MOCVD run ids like R4-20261130-07"], "question": "it also needs to accept R12, two digit reactors"}
+{"id": "nO0177.1", "earlier": [], "question": "write a regex for MOCVD run ids like R4-20261130-07"}
+{"id": "nO0305.1", "earlier": [], "question": "equipment ids in the master that don't follow 3 letters plus 2 digits"}
+{"id": "nO0314.1", "earlier": [], "question": "How should master data flow between ERP and MES in an ISA-95 setup? which system is master for what"}
+{"id": "nO0309.1", "earlier": [], "question": "Is it better to keep hold reasons as a code plus free text, or codes only? our hold comments are a mess"}
+{"id": "nO0219.1", "earlier": [], "question": "xlsx of all resources on SMT line 3: type, family, location, calibration due date"}
+{"id": "nO0212.1", "earlier": [], "question": "Draft an approval workflow for BOM changes at our medical device plant: who requests, who reviews (engineering, quality, planning), what triggers requalification, and where Part 11 e-signatures are needed"}
+{"id": "nO0265.1", "earlier": [], "question": "customers with no account manager assigned pls"}
+{"id": "nO0178.1", "earlier": [], "question": "write a python function that calculates Cpk from a list of measurements and spec limits"}
+{"id": "nZ0411.1", "earlier": [], "question": "Why did MET01 go Down-Unscheduled for so long"}
+{"id": "nO0259.1", "earlier": [], "question": "We're about to bulk load 3,000 materials from a spreadsheet a contractor made. What checks should I run on it before loading?"}
+{"id": "nO0310.1", "earlier": [], "question": "who is the account owner for Optisense"}
+{"id": "nO0227.1", "earlier": [], "question": "why does board PCB-7741 have two active reflow profiles"}
+{"id": "nZ0402.1", "earlier": [], "question": "a deck on unscheduled downtime, split by cause, with the expected payback of fixing the top two causes"}
+{"id": "nO0262.1", "earlier": [], "question": "tools qualified for Well Implant"}
+{"id": "nO0176.3", "earlier": ["excel formula for the hours between the timestamps in A2 and B2", "it shows 0.4583"], "question": "perfect. now leave out weekends"}
+{"id": "nO0250.1", "earlier": [], "question": "who owns the DRV-130 routing"}
+{"id": "nO0162.1", "earlier": [], "question": "what's the cleanest way to store recipe parameters that differ per tool type (scanner, etcher, furnace) in a relational db? JSON column, EAV, a table per type?"}
+{"id": "nO0174.1", "earlier": [], "question": "my python script that reads the prober csvs is super slow"}
+{"id": "nO0181.3", "earlier": ["build me a script that sends the hot lots list at 7am every day", "we're on Exchange Online"], "question": "actually make it post to a Teams channel instead, email gets ignored"}
+{"id": "nO0234.1", "earlier": [], "question": "We use pcs, EA and units for the same thing across BOMs. Write the conversion rules and tell me which BOMs would break if we standardised on EA tomorrow"}
+{"id": "nO0270.1", "earlier": [], "question": "planning report shows the SENSOR-90 cycle time target as 0 days. where is that coming from?"}
+{"id": "nO0179.1", "earlier": [], "question": "getting ORA-00942: table or view does not exist on select * from mes.lot_hist"}
+{"id": "nO0196.1", "earlier": [], "question": "work order WO-55210 consumed rev B parts even though rev C was released last week. what could make it pick the wrong BOM revision?"}
+{"id": "nO0188.1", "earlier": [], "question": "which part numbers in Opcenter have no workflow assigned"}
+{"id": "nO0186.1", "earlier": [], "question": "Which route steps have no tool qualified to run them?"}
+{"id": "nO0226.1", "earlier": [], "question": "BOM lines where quantity per is zero"}
+{"id": "nO0216.1", "earlier": [], "question": "Optisense changed its legal name to Optisense Imaging GmbH. what do I change in the customer master and what must stay so old orders, holds and yield reports still link up?"}
+{"id": "nZ0405.1", "earlier": [], "question": "How is Wafer Probe yield spread between lots, tight or all over the place?"}
+{"id": "nO0215.1", "earlier": [], "question": "which products belong to Voltera Power"}
+{"id": "nO0274.1", "earlier": [], "question": "which master recipe version is approved for AMX-500mg tablets at site 2"}
+{"id": "nO0150.1", "earlier": [], "question": "sql agent job every 15 min but only between 06:00 and 22:00"}
+{"id": "nO0178.3", "earlier": ["write a python function that calculates Cpk from a list of measurements and spec limits", "add a unit test"], "question": "what happens if the std dev is zero?"}
+{"id": "nO0321.1", "earlier": [], "question": "the new resource CVD04 was created yesterday but doesn't show in the tool list and I can't assign it to Spacer Deposition"}
+{"id": "nO0312.1", "earlier": [], "question": "are there materials with no plant extension?"}
+{"id": "nO0235.1", "earlier": [], "question": "BOM explosion says we need about 1000 times more gold bond wire than we actually use. smells like a UoM problem. which line is it?"}
+{"id": "nZ0410.1", "earlier": [], "question": "what alarms did IMP01 throw in the last 24 hrs"}
+{"id": "nO0144.1", "earlier": [], "question": "LEFT JOIN vs LEFT OUTER JOIN, any difference?"}
+{"id": "nO0229.1", "earlier": [], "question": "recipes changed in the last 7 days and who changed them"}
+{"id": "nO0156.1", "earlier": [], "question": "what's wrong with computing cycle time as completed_time minus start_time per lot and then averaging per product? my manager wants it that way"}
+{"id": "nZ0398.1", "earlier": [], "question": "Compare DRV-130 and SENSOR-90 on cycle time, yield and holds for November"}
+{"id": "nO0145.1", "earlier": [], "question": "Make me a reusable python function for takt time (shifts, shift length, breaks, daily demand), then run it for 2 shifts of 7.5 h with 30 min breaks and 840 units a day"}
+{"id": "nO0231.1", "earlier": [], "question": "3 slides explaining the new product introduction checklist to the planners, keep it simple"}
+{"id": "nO0280.1", "earlier": [], "question": "Two plants use the same material number with different descriptions ('Gasket, PTFE 2in' vs 'Seal ring 50mm'). How do we decide which is right, and what happens to the plant that's wrong?"}
+{"id": "nO0296.1", "earlier": [], "question": "We want one chip type master for lasers across the InP and GaAs lines. What attributes belong in it and what should live in a separate spec table?"}
+{"id": "nO0238.1", "earlier": [], "question": "Excel template for requesting a new material code: required fields, dropdowns for UoM and material type, approvals block at the bottom"}
+{"id": "nO0281.1", "earlier": [], "question": "what is SAP MDG"}
+{"id": "nO0179.3", "earlier": ["getting ORA-00942: table or view does not exist on select * from mes.lot_hist", "it exists, I can see it in SQL Developer"], "question": "ah it's under MESRPT, not MES. how do I make a synonym so I don't have to type the schema"}
+{"id": "nO0182.1", "earlier": [], "question": "convert this VBA to python: Sub Clean() Range(\"A:A\").Replace \" \", \"\" End Sub"}
+{"id": "nO0135.1", "earlier": [], "question": "explain this code please, I don't do JavaScript: const late = lots.filter(l => l.status !== 'Completed' && new Date(l.due) < Date.now()).map(l => ({...l, daysLate: Math.ceil((Date.now() - new Date(l.due)) / 864e5)}));"}
+{"id": "nO0183.1", "earlier": [], "question": "which FAB-7 products have no target yield in the product master"}
+{"id": "nO0249.1", "earlier": [], "question": "If we add an extra Post-Etch Clean step after Contact Etch for RF-65 only, what master data changes, and what else gets hit downstream? dispatch, cycle time targets, SPC plans, anything else"}
+{"id": "nO0166.1", "earlier": [], "question": "what's the python equivalent of excel's VLOOKUP in pandas"}
+{"id": "nO0225.1", "earlier": [], "question": "does PMIC-180-B fit our product id naming rules? and what are the rules actually, I've never seen them written down"}
+{"id": "nO0271.1", "earlier": [], "question": "charts of master data completeness by object type (material, product, routing, resource) month by month for the last 6 months"}
+{"id": "nO0224.1", "earlier": [], "question": "how many materials were created last month with an empty description"}
+{"id": "nO0322.1", "earlier": [], "question": "when was the MCU-40LP target yield last changed"}
+{"id": "nO0208.1", "earlier": [], "question": "which equipment in the master has no PM schedule attached"}
+{"id": "nO0167.1", "earlier": [], "question": "ETC09 isn't in the result of my query SELECT * FROM tools WHERE tool_id LIKE 'ETC%', is my LIKE wrong?"}
+{"id": "nO0201.1", "earlier": [], "question": "what's the MES site code for SAP plant 1100"}
+{"id": "nO0316.1", "earlier": [], "question": "material master extract for the auditors: everything created or changed in November, with who and when"}
+{"id": "nO0137.1", "earlier": [], "question": "how do I unit test a function that queries the MES database without touching the real database? python, sqlalchemy"}

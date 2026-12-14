@@ -1,0 +1,233 @@
+{"id": "nL0515.1", "earlier": [], "question": "how long is the queue at FCT-1"}
+{"id": "nL0503.3", "earlier": ["show me the HT-05 bin summary for today", "and yesterday"], "question": "whats HB7 again"}
+{"id": "nL0466.1", "earlier": [], "question": "1 slider on the HT-05 HB7 issue"}
+{"id": "nL0448.1", "earlier": [], "question": "plot aperture size vs threshold for V850"}
+{"id": "nZ0258.1", "earlier": [], "question": "Why is MCU-40LP yield above target on some lots and far below on others?"}
+{"id": "nZ0267.1", "earlier": [], "question": "Do lots with more than 2 holds in their life have worse yield"}
+{"id": "nL0514.2", "earlier": ["list chips that failed COD this month"], "question": "same reactor?"}
+{"id": "nL0395.1", "earlier": [], "question": "facet coat run log Nov to excel"}
+{"id": "nL0427.1", "earlier": [], "question": "trend chart of COD fails per week"}
+{"id": "nL0472.1", "earlier": [], "question": "can you make a PowerPoint on the mould compound change, before and after"}
+{"id": "nL0405.1", "earlier": [], "question": "Can you export all module test results for lot MT-26-1188 as CSV? The customer wants the raw data."}
+{"id": "nL0471.1", "earlier": [], "question": "pls create slides for the shift handover with the open issues on the TOSA line"}
+{"id": "nL0387.1", "earlier": [], "question": "xlsx of die bank inventory by product, grade and age"}
+{"id": "nL0433.1", "earlier": [], "question": "plot die attach voids per tool per day"}
+{"id": "nL0391.1", "earlier": [], "question": "pls send TOSA WIP list to excel by station"}
+{"id": "nL0426.1", "earlier": [], "question": "scatter of PL wavelength vs final lasing wavelength"}
+{"id": "nL0523.3", "earlier": ["Ith distribution for the last V850 lot", "outliers?"], "question": "which die"}
+{"id": "nL0497.3", "earlier": ["hi", "how many PL-980 chips are in burn-in right now"], "question": "thanks"}
+{"id": "nL0397.1", "earlier": [], "question": "I'm sending this to the customer quality contact at Brightpath so keep it clean: Excel with their lots shipped in November, yield at each test step, and any NCRs raised against them"}
+{"id": "nZ0261.1", "earlier": [], "question": "why is MCU-40LP yield down since mid November"}
+{"id": "nL0413.1", "earlier": [], "question": "chart SMSR distribution by LIV station"}
+{"id": "nL0487.1", "earlier": [], "question": "I want a deck that argues for moving V850-25G to sample burn-in, include the risk honestly"}
+{"id": "nZ0255.1", "earlier": [], "question": "holds released today?"}
+{"id": "nL0398.1", "earlier": [], "question": "export pls: epoxy and AuSn material lots used per CoC lot this month"}
+{"id": "nL0468.1", "earlier": [], "question": "presentation of the LIV station correlation study"}
+{"id": "nL0493.1", "earlier": [], "question": "final test yield for AV-2204 this week"}
+{"id": "nL0461.1", "earlier": [], "question": "make a short presentation on the PL-980 burn-in reduction proposal with the data behind it"}
+{"id": "nL0409.1", "earlier": [], "question": "export the 2026 quarantine history to csv"}
+{"id": "nL0429.1", "earlier": [], "question": "plot reactor uptime R1-R6 last 3 months"}
+{"id": "nL0499.3", "earlier": ["open MRB lots at the back end", "for Arvel only"], "question": "why are they on MRB"}
+{"id": "nL0469.1", "earlier": [], "question": "slides for the monthly reliability report"}
+{"id": "nL0511.3", "earlier": ["top 3 NCR causes on the pump line this quarter", "and last quarter?"], "question": "make it a bar chart, both quarters side by side"}
+{"id": "nZ0259.1", "earlier": [], "question": "for tomorrow, slides about CMP queue problem, causes and fixes"}
+{"id": "nL0476.1", "earlier": [], "question": "slides summarising the R3 leak and the requalification"}
+{"id": "nL0512.3", "earlier": ["what's T0 for EP-7748", "is that normal"], "question": "compare with the last 10 wafers"}
+{"id": "nL0420.1", "earlier": [], "question": "OSAT floor dashboard: WIP by step, lots on hold, handlers down, UPH today"}
+{"id": "nL0504.4", "earlier": ["module output today vs plan", "per line", "why is line 3 low"], "question": "put it in a slide for the 5pm"}
+{"id": "nZ0268.1", "earlier": ["Tell me about lot L26050", "what step is it at"], "question": "and what happened to it at Gate Etch? there was a hold I think"}
+{"id": "nL0474.1", "earlier": [], "question": "make a slide deck that explains the root cause of the SMSR fails on lane 1331 with the evidence"}
+{"id": "nL0445.1", "earlier": [], "question": "mould UPH and void rate trend on the same chart, two axes"}
+{"id": "nL0505.2", "earlier": ["R2 status"], "question": "when is it back up"}
+{"id": "nL0492.3", "earlier": ["Ith by reactor this month", "why is R4 higher"], "question": "ok put that in two slides for the epi review"}
+{"id": "nL0508.3", "earlier": ["QFN-56 final test yield trend for 6 weeks", "what happened in week 47"], "question": "ok"}
+{"id": "nL0412.1", "earlier": [], "question": "plot Ith vs wafer for the last 30 DFB wafers"}
+{"id": "nL0506.2", "earlier": ["genealogy for serial QDD4-26K05501"], "question": "any other modules with chips from the same bar?"}
+{"id": "nL0453.1", "earlier": [], "question": "slides for the epi review: reactor uptime, run count, PL uniformity and open issues per reactor"}
+{"id": "nL0437.1", "earlier": [], "question": "dashboard for the Kestrel V940 program: wafers in line, yield, ship plan vs actual"}
+{"id": "nZ0260.1", "earlier": [], "question": "monitor hold ageing and who's holding most"}
+{"id": "nL0444.1", "earlier": [], "question": "plot ER vs bar position for EML"}
+{"id": "nL0519.2", "earlier": ["What's the yield for the 1291 lane on EP-7755"], "question": "and the other lanes"}
+{"id": "nZ0262.1", "earlier": [], "question": "Could we get an Excel with each product's target yield next to its actual last 4 weeks, and the number of lots needed to move to hit target"}
+{"id": "nL0501.3", "earlier": ["wire bond yield by bonder last week", "WB-12 looks bad, why"], "question": "is it the same operator every time?"}
+{"id": "nL0504.3", "earlier": ["module output today vs plan", "per line"], "question": "why is line 3 low"}
+{"id": "nL0493.2", "earlier": ["final test yield for AV-2204 this week"], "question": "vs last week?"}
+{"id": "nL0517.2", "earlier": ["total RMAs in 2026"], "question": "by customer"}
+{"id": "nL0463.1", "earlier": [], "question": "deck comparing R1-R6 for the capex discussion, do we need a 7th reactor"}
+{"id": "nL0507.3", "earlier": ["epi runs this week", "which ones failed PL"], "question": "what was wrong with them"}
+{"id": "nL0407.1", "earlier": [], "question": "excel list of every Quantira OSAT lot in Q4 with assembly yield, test yield and ship date"}
+{"id": "nZ0263.1", "earlier": [], "question": "How many lots are past due?"}
+{"id": "nL0509.1", "earlier": [], "question": "how many TOSAs failed hermetic leak this month"}
+{"id": "nL0425.1", "earlier": [], "question": "dashboard for the module line supervisor, refreshed every shift: output vs plan, FPY per station, top 3 failure modes and units waiting"}
+{"id": "nL0498.3", "earlier": ["SMSR fail rate for EML last 4 weeks", "split by bar position"], "question": "interesting, put it on a chart"}
+{"id": "nL0522.1", "earlier": [], "question": "how many 800G DR8 modules passed test this week"}
+{"id": "nL0515.2", "earlier": ["how long is the queue at FCT-1"], "question": "and FCT-2"}
+{"id": "nL0441.1", "earlier": [], "question": "can you draw the cycle time by stage for the 800G line as a waterfall"}
+{"id": "nL0449.1", "earlier": [], "question": "Could you put together a few graphs on the AA-05 problem? Coupling efficiency over time, cycle time and alarms, all on one page."}
+{"id": "nL0408.1", "earlier": [], "question": "give me an excel file of the VCSEL probe maps for G6-1129 and G6-1130, die by die"}
+{"id": "nL0511.1", "earlier": [], "question": "top 3 NCR causes on the pump line this quarter"}
+{"id": "nL0505.3", "earlier": ["R2 status", "when is it back up"], "question": "what lots are waiting for it"}
+{"id": "nL0417.1", "earlier": [], "question": "wavelength bin chart per wafer, stacked bars, for this week's DFB-27 wafers"}
+{"id": "nL0389.1", "earlier": [], "question": "I need a CSV for the data team: every LIV test since 1 Sept with station id, chip id and timestamp, nothing else"}
+{"id": "nL0515.3", "earlier": ["how long is the queue at FCT-1", "and FCT-2"], "question": "can we move some bars over"}
+{"id": "nL0506.3", "earlier": ["genealogy for serial QDD4-26K05501", "any other modules with chips from the same bar?"], "question": "are any of them shipped"}
+{"id": "nL0521.3", "earlier": ["show handler states", "HT-11 still down?"], "question": "since when"}
+{"id": "nL0500.2", "earlier": ["What's the due date for Corvane PO 4471-22?"], "question": "are we going to make it"}
+{"id": "nL0494.3", "earlier": ["list lots in quarantine at the module line", "the oldest one, what's the story"], "question": "who needs to sign it off"}
+{"id": "nL0484.1", "earlier": [], "question": "can you do the december ops review deck for the back end, same structure as always"}
+{"id": "nL0522.3", "earlier": ["how many 800G DR8 modules passed test this week", "how many shipped"], "question": "where are the rest"}
+{"id": "nZ0266.1", "earlier": [], "question": "How many lots has Nordwave got on hold"}
+{"id": "nL0443.1", "earlier": [], "question": "dashboard I can put on the TV in the cleave and coat room: bars waiting, FCT states, today's cleave yield"}
+{"id": "nL0523.2", "earlier": ["Ith distribution for the last V850 lot"], "question": "outliers?"}
+{"id": "nZ0253.1", "earlier": ["how many lots went on hold yesterday", "what were the reasons"], "question": "export those to excel for me"}
+{"id": "nL0489.1", "earlier": [], "question": "make a presentation for the board, 5 slides max, about our pump laser business: volumes, yields, quality"}
+{"id": "nL0507.1", "earlier": [], "question": "epi runs this week"}
+{"id": "nL0455.1", "earlier": [], "question": "deck on the V940 HTOL failures for Kestrel, root cause and containment"}
+{"id": "nL0439.1", "earlier": [], "question": "chart the TDECQ distribution of 400G modules month by month"}
+{"id": "nL0462.1", "earlier": [], "question": "ppt for the customer audit tomorrow, a traceability example from module serial back to epi wafer"}
+{"id": "nZ0265.1", "earlier": [], "question": "slides explaining our bottleneck and options to relieve it"}
+{"id": "nL0500.1", "earlier": [], "question": "What's the due date for Corvane PO 4471-22?"}
+{"id": "nL0501.2", "earlier": ["wire bond yield by bonder last week"], "question": "WB-12 looks bad, why"}
+{"id": "nL0410.1", "earlier": [], "question": "spreadsheet: every bar from EP-7731 through EP-7745 with bar test yield, chip count, and the FCT run it was coated in"}
+{"id": "nL0506.4", "earlier": ["genealogy for serial QDD4-26K05501", "any other modules with chips from the same bar?", "are any of them shipped"], "question": "export that list"}
+{"id": "nL0495.2", "earlier": ["which LIV station tested the most chips today"], "question": "and the least"}
+{"id": "nL0516.3", "earlier": ["test time per unit HT-09", "that looks high, what was it last month"], "question": "why the jump"}
+{"id": "nL0504.2", "earlier": ["module output today vs plan"], "question": "per line"}
+{"id": "nL0385.1", "earlier": [], "question": "dump the golden chip daily check for all LIV stations, 3 months, csv"}
+{"id": "nL0509.2", "earlier": ["how many TOSAs failed hermetic leak this month"], "question": "by seal station"}
+{"id": "nL0390.1", "earlier": [], "question": "excel of all VCSEL wafers this quarter with yield, aperture mean and which oxidation furnace"}
+{"id": "nZ0264.1", "earlier": [], "question": "A leadership deck on fab health: three KPIs per area and a heat map of risk. Offer a recommendation for the top three problem areas."}
+{"id": "nL0496.4", "earlier": ["whats coupling efficiency on AA-05 today", "that's low. since when", "what changed on the station around then"], "question": "dashboard of it pls so I can keep an eye on it"}
+{"id": "nL0450.1", "earlier": [], "question": "weekly on-time delivery by customer for the photonics site, as a dashboard"}
+{"id": "nL0400.1", "earlier": [], "question": "excel of operator training records for the burn-in area with expiry dates highlighted"}
+{"id": "nL0486.1", "earlier": [], "question": "slides that walk through the TDECQ investigation"}
+{"id": "nL0438.1", "earlier": [], "question": "plot wire bond yield by bonder, colour by wire type"}
+{"id": "nL0497.1", "earlier": [], "question": "hi"}
+{"id": "nL0440.1", "earlier": [], "question": "heatmap of burn-in failures by rack and slot"}
+{"id": "nL0517.4", "earlier": ["total RMAs in 2026", "by customer", "by failure mode for Helix"], "question": "excel please"}
+{"id": "nL0508.2", "earlier": ["QFN-56 final test yield trend for 6 weeks"], "question": "what happened in week 47"}
+{"id": "nL0520.3", "earlier": ["average days in quarantine this month", "per customer"], "question": "anything over 30 days?"}
+{"id": "nL0399.1", "earlier": [], "question": "csv of PL map data for all this week's wafers"}
+{"id": "nL0496.1", "earlier": [], "question": "whats coupling efficiency on AA-05 today"}
+{"id": "nL0436.1", "earlier": [], "question": "make me a simple chart of chips through LIV per day, I want to show the team we're getting better"}
+{"id": "nL0494.4", "earlier": ["list lots in quarantine at the module line", "the oldest one, what's the story", "who needs to sign it off"], "question": "send me the list as excel"}
+{"id": "nL0521.1", "earlier": [], "question": "show handler states"}
+{"id": "nL0388.1", "earlier": [], "question": "Export x-ray and CSAM results for this month's BGA-169 lots to Excel, with a column flagging anything over 5% voids"}
+{"id": "nL0419.1", "earlier": [], "question": "final test yield by handler, bar chart, today"}
+{"id": "nL0442.1", "earlier": [], "question": "chart RMA rate by product per quarter"}
+{"id": "nL0492.2", "earlier": ["Ith by reactor this month"], "question": "why is R4 higher"}
+{"id": "nL0491.3", "earlier": ["how many CoCs failed burn-in yesterday", "which racks"], "question": "and the epi wafers they came from?"}
+{"id": "nL0382.1", "earlier": [], "question": "csv: handler downtime events, last two weeks"}
+{"id": "nL0404.1", "earlier": [], "question": "xls of mould press downtime last month with reason codes"}
+{"id": "nL0384.1", "earlier": [], "question": "Export the coupling efficiency per unit on AA-01 to AA-06 for the last 7 days to Excel, one tab per station"}
+{"id": "nL0467.1", "earlier": [], "question": "a deck for Corvane with their 400G deliveries and why some were late"}
+{"id": "nZ0270.1", "earlier": [], "question": "powerpoint for the shift supervisors: what changed last week and what to watch this week"}
+{"id": "nL0494.1", "earlier": [], "question": "list lots in quarantine at the module line"}
+{"id": "nL0518.2", "earlier": ["Is DA-03 running"], "question": "voids on the last lot?"}
+{"id": "nL0491.1", "earlier": [], "question": "how many CoCs failed burn-in yesterday"}
+{"id": "nL0522.2", "earlier": ["how many 800G DR8 modules passed test this week"], "question": "how many shipped"}
+{"id": "nL0514.1", "earlier": [], "question": "list chips that failed COD this month"}
+{"id": "nL0470.1", "earlier": [], "question": "deck: wire bond capillary trial results"}
+{"id": "nL0477.1", "earlier": [], "question": "Northgate is visiting Thursday and I need a deck on our 800G DR8 readiness: capacity, yields, qual status and risks"}
+{"id": "nL0509.3", "earlier": ["how many TOSAs failed hermetic leak this month", "by seal station"], "question": "SS-02 is double the others, why"}
+{"id": "nL0512.1", "earlier": [], "question": "what's T0 for EP-7748"}
+{"id": "nL0505.1", "earlier": [], "question": "R2 status"}
+{"id": "nL0475.1", "earlier": [], "question": "short deck on quarantine ageing and who owns what"}
+{"id": "nL0508.1", "earlier": [], "question": "QFN-56 final test yield trend for 6 weeks"}
+{"id": "nL0402.1", "earlier": [], "question": "Make me a spreadsheet my planners can work from: each TOSA work order with quantity, CoCs kitted vs needed, current station, due date and a late flag. Separate tab for the work orders that are short of CoCs."}
+{"id": "nL0501.4", "earlier": ["wire bond yield by bonder last week", "WB-12 looks bad, why", "is it the same operator every time?"], "question": "ok thanks"}
+{"id": "nL0513.3", "earlier": ["Kestrel's V940 lots in line", "which ones will ship this week"], "question": "and the yield on them so far"}
+{"id": "nL0460.1", "earlier": [], "question": "deck for new hires on the laser chip flow, epi, fab, cleave, coat, test, burn-in and CoC, a slide on each with today's WIP at that stage"}
+{"id": "nL0457.1", "earlier": [], "question": "one slide with the quarantine numbers for the site manager"}
+{"id": "nL0500.3", "earlier": ["What's the due date for Corvane PO 4471-22?", "are we going to make it"], "question": "what would we need to do to pull it in by 3 days"}
+{"id": "nL0483.1", "earlier": [], "question": "weekly KPI slides for the InP fab"}
+{"id": "nL0516.1", "earlier": [], "question": "test time per unit HT-09"}
+{"id": "nL0465.1", "earlier": [], "question": "Make a deck for the quarterly business review of the module line: output vs plan per month, FPY trend, top failure modes as a pareto, RMA status, capacity outlook for next quarter, and three asks for management"}
+{"id": "nL0519.3", "earlier": ["What's the yield for the 1291 lane on EP-7755", "and the other lanes"], "question": "is that typical for R5 wafers"}
+{"id": "nL0513.1", "earlier": [], "question": "Kestrel's V940 lots in line"}
+{"id": "nL0517.1", "earlier": [], "question": "total RMAs in 2026"}
+{"id": "nL0421.1", "earlier": [], "question": "wafer map of V940 probe yield for G6-1132"}
+{"id": "nL0502.3", "earlier": ["how many V850 wafers did we probe this week", "yield?"], "question": "compare to the month average"}
+{"id": "nL0418.1", "earlier": [], "question": "plot coupling efficiency by AA station over the last 2 weeks, one line each"}
+{"id": "nL0428.1", "earlier": [], "question": "a few charts for the reliability team: HTOL drift curves by lot, failure counts, and burn-in fallout trend"}
+{"id": "nL0490.1", "earlier": [], "question": "deck with the cleave yield story, day vs night"}
+{"id": "nL0464.1", "earlier": [], "question": "slides: VCSEL yield improvement since August"}
+{"id": "nL0510.1", "earlier": [], "question": "burn-in rack occupancy now"}
+{"id": "nL0502.2", "earlier": ["how many V850 wafers did we probe this week"], "question": "yield?"}
+{"id": "nL0422.1", "earlier": [], "question": "pareto chart of final test fail bins for AV-2204"}
+{"id": "nL0447.1", "earlier": [], "question": "visual of how one epi wafer fans out: wafer to bars to chips to CoCs to modules, use EP-7740-W06 as the example"}
+{"id": "nL0510.2", "earlier": ["burn-in rack occupancy now"], "question": "how about tomorrow morning when the big PL-980 lot comes in"}
+{"id": "nL0503.2", "earlier": ["show me the HT-05 bin summary for today"], "question": "and yesterday"}
+{"id": "nL0432.1", "earlier": [], "question": "box plot of Ith by reactor"}
+{"id": "nL0381.1", "earlier": [], "question": "need an excel of all NCRs this month with disposition and cost"}
+{"id": "nL0524.1", "earlier": [], "question": "module FPY by station this month"}
+{"id": "nL0509.4", "earlier": ["how many TOSAs failed hermetic leak this month", "by seal station", "SS-02 is double the others, why"], "question": "what's the fix"}
+{"id": "nL0414.1", "earlier": [], "question": "Make a live view for the epi area: reactor states, current runs, queue, and the last 10 PL results"}
+{"id": "nL0480.1", "earlier": [], "question": "presentation for the plant manager about burn-in capacity, do we need more racks"}
+{"id": "nL0396.1", "earlier": [], "question": "export lot genealogy for Kestrel shipment KS-2611 down to the VCSEL wafer"}
+{"id": "nZ0256.1", "earlier": [], "question": "The ops review is tomorrow and I just want a sense of the story before I make anything: where did we win and lose this month?"}
+{"id": "nL0507.2", "earlier": ["epi runs this week"], "question": "which ones failed PL"}
+{"id": "nL0495.3", "earlier": ["which LIV station tested the most chips today", "and the least"], "question": "is LIV-7 down?"}
+{"id": "nL0503.4", "earlier": ["show me the HT-05 bin summary for today", "and yesterday", "whats HB7 again"], "question": "chart HB7 by hour"}
+{"id": "nL0509.5", "earlier": ["by seal station", "SS-02 is double the others, why", "what's the fix"], "question": "deck for the quality meeting with all of that"}
+{"id": "nZ0269.1", "earlier": [], "question": "quick one: why did SCN02 go down on Nov 24"}
+{"id": "nL0423.1", "earlier": [], "question": "can i get a chart of quarantined lot count over time"}
+{"id": "nL0523.1", "earlier": [], "question": "Ith distribution for the last V850 lot"}
+{"id": "nL0501.1", "earlier": [], "question": "wire bond yield by bonder last week"}
+{"id": "nL0424.1", "earlier": [], "question": "plot when in the burn-in cycle the PL-980 failures happen"}
+{"id": "nL0394.1", "earlier": [], "question": "sheet with OSAT cycle time per lot per step for Arvel Semi lots in Q4"}
+{"id": "nL0383.1", "earlier": [], "question": "pls export the RMA list w/ failure analysis results"}
+{"id": "nL0451.1", "earlier": [], "question": "quick deck, one slide: burn-in fallout this week"}
+{"id": "nL0492.1", "earlier": [], "question": "Ith by reactor this month"}
+{"id": "nL0504.1", "earlier": [], "question": "module output today vs plan"}
+{"id": "nL0491.2", "earlier": ["how many CoCs failed burn-in yesterday"], "question": "which racks"}
+{"id": "nL0520.2", "earlier": ["average days in quarantine this month"], "question": "per customer"}
+{"id": "nL0496.2", "earlier": ["whats coupling efficiency on AA-05 today"], "question": "that's low. since when"}
+{"id": "nL0458.1", "earlier": [], "question": "build an 8D style deck for the Arvel Semi intermittent open complaint"}
+{"id": "nL0415.1", "earlier": [], "question": "histogram of slope efficiency for CW-70 this month"}
+{"id": "nL0511.2", "earlier": ["top 3 NCR causes on the pump line this quarter"], "question": "and last quarter?"}
+{"id": "nZ0257.1", "earlier": [], "question": "What's the reason SCN03 keeps alarming?"}
+{"id": "nL0502.1", "earlier": [], "question": "how many V850 wafers did we probe this week"}
+{"id": "nL0431.1", "earlier": [], "question": "Create a dashboard for the VP of operations covering the whole photonics site: chip output, module output, yield at each test step, quarantine count and on-time delivery by customer, each with week over week change."}
+{"id": "nL0503.1", "earlier": [], "question": "show me the HT-05 bin summary for today"}
+{"id": "nL0513.2", "earlier": ["Kestrel's V940 lots in line"], "question": "which ones will ship this week"}
+{"id": "nL0406.1", "earlier": [], "question": "export MOCVD run summary for R1 to R6 since September, one sheet per reactor plus a sheet comparing them"}
+{"id": "nL0519.1", "earlier": [], "question": "What's the yield for the 1291 lane on EP-7755"}
+{"id": "nL0482.1", "earlier": [], "question": "deck for our OSAT customer Quantira on their wafer quality problems and the incoming quarantine data"}
+{"id": "nL0401.1", "earlier": [], "question": "export the chips that passed LIV but failed spectrum test in the last 30 days, with which LIV station and OSA each ran on"}
+{"id": "nL0481.1", "earlier": [], "question": "make slides from the pocket position vs Ith analysis"}
+{"id": "nL0520.1", "earlier": [], "question": "average days in quarantine this month"}
+{"id": "nL0496.3", "earlier": ["whats coupling efficiency on AA-05 today", "that's low. since when"], "question": "what changed on the station around then"}
+{"id": "nL0478.1", "earlier": [], "question": "two slides: final test yield by package and the worst three lots"}
+{"id": "nL0506.1", "earlier": [], "question": "genealogy for serial QDD4-26K05501"}
+{"id": "nL0517.3", "earlier": ["total RMAs in 2026", "by customer"], "question": "by failure mode for Helix"}
+{"id": "nL0403.1", "earlier": [], "question": "csv w/ the burn-in rack slot map as it is right now"}
+{"id": "nL0497.2", "earlier": ["hi"], "question": "how many PL-980 chips are in burn-in right now"}
+{"id": "nL0459.1", "earlier": [], "question": "slides on why the module line missed plan last week"}
+{"id": "nL0516.2", "earlier": ["test time per unit HT-09"], "question": "that looks high, what was it last month"}
+{"id": "nL0494.2", "earlier": ["list lots in quarantine at the module line"], "question": "the oldest one, what's the story"}
+{"id": "nL0386.1", "earlier": [], "question": "can you make an excel with the CoC lots that failed burn-in and the epi wafer and bar each one came from"}
+{"id": "nL0446.1", "earlier": [], "question": "Chart the daily quarantine in and out for the last month"}
+{"id": "nL0499.1", "earlier": [], "question": "open MRB lots at the back end"}
+{"id": "nL0485.1", "earlier": [], "question": "ppt on die attach void reduction, DA-03 case study"}
+{"id": "nL0479.1", "earlier": [], "question": "deck on CoC die bond process health"}
+{"id": "nL0521.2", "earlier": ["show handler states"], "question": "HT-11 still down?"}
+{"id": "nL0411.1", "earlier": [], "question": "dashboard for burn-in: rack occupancy, units in, units due out in the next 8h, and failures today"}
+{"id": "nL0392.1", "earlier": [], "question": "workbook for the reliability review: HTOL readouts by lot and hour, damp heat results, and a summary tab of failures"}
+{"id": "nL0488.1", "earlier": [], "question": "deck: lens attach shift problem and fix"}
+{"id": "nL0416.1", "earlier": [], "question": "dashboard for Helix Datacom: modules shipped per week, test yield, open RMAs"}
+{"id": "nL0393.1", "earlier": [], "question": "export the HT-05 bin results for the last 5 lots"}
+{"id": "nL0499.2", "earlier": ["open MRB lots at the back end"], "question": "for Arvel only"}
+{"id": "nZ0254.1", "earlier": [], "question": "Set up a live view of tool states for the big screen in the fab office"}
+{"id": "nL0520.4", "earlier": ["average days in quarantine this month", "per customer", "anything over 30 days?"], "question": "remind me who owns QT-1203"}
+{"id": "nL0452.1", "earlier": [], "question": "make a deck for the Helix Datacom QBR: shipments, yield, RMAs, corrective actions and the outlook for Q1"}
+{"id": "nL0495.1", "earlier": [], "question": "which LIV station tested the most chips today"}
+{"id": "nL0498.1", "earlier": [], "question": "SMSR fail rate for EML last 4 weeks"}
+{"id": "nL0435.1", "earlier": [], "question": "graph of handler OEE trend"}
+{"id": "nL0454.1", "earlier": [], "question": "I need 3 slides for the ops meeting on the AA-05 coupling drop"}
+{"id": "nL0498.2", "earlier": ["SMSR fail rate for EML last 4 weeks"], "question": "split by bar position"}
+{"id": "nL0518.1", "earlier": [], "question": "Is DA-03 running"}
+{"id": "nL0473.1", "earlier": [], "question": "deck for the steering committee: the photonics site in numbers this year"}
+{"id": "nL0456.1", "earlier": [], "question": "powerpoint: OSAT monthly review for November, yields, cycle time, top bins, MRB"}
+{"id": "nL0512.2", "earlier": ["what's T0 for EP-7748"], "question": "is that normal"}
+{"id": "nL0430.1", "earlier": [], "question": "show T0 by wafer as a chart"}

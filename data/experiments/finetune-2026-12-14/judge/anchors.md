@@ -1,0 +1,47 @@
+- "appreciate it" → greeting, reasoning 1, subtasks 1, output 1, context 1
+- "hello" → greeting, reasoning 1, subtasks 1, output 1, context 1
+- "Hi, can you help me with some fab questions?" → greeting, reasoning 1, subtasks 1, output 1, context 1
+- "Who is the customer for SENSOR-90?" → lookup, reasoning 1, subtasks 1, output 1, context 1
+- "My manager asked whether we had any big defect numbers on SENSOR-90 lots recently, so can you list the top 10 inspections by defect count for SENSOR-90 over the last 30 days with the lot, step, tool and defect type?" → lookup, reasoning 2, subtasks 2, output 2, context 1
+- "Which lots are past due?" → lookup, reasoning 1, subtasks 1, output 2, context 1
+- "excursion?? or is it just one hold on Defect Excursion, how many open holds have that reason" → lookup, reasoning 2, subtasks 2, output 1, context 3
+- "process time Gate Etch" → lookup, reasoning 2, subtasks 1, output 2, context 1
+- "Which lots ran through SCN02 yesterday?" → lookup, reasoning 1, subtasks 2, output 2, context 1
+- "PRB02 downtime yesterday" → lookup, reasoning 1, subtasks 1, output 1, context 1
+- "Total wafers moved out per step yesterday" → lookup, reasoning 2, subtasks 2, output 2, context 1
+- "Which tools ran Gate Etch this week?" → lookup, reasoning 1, subtasks 1, output 2, context 1
+- "How many lots have yield below target?" → lookup, reasoning 2, subtasks 2, output 1, context 1
+- "whats the oldest hold" → lookup, reasoning 1, subtasks 1, output 1, context 1
+- "Is there a relationship between particle counts and yield on PMIC-180?" → analysis, reasoning 3, subtasks 3, output 3, context 1
+- "Compare lots that went on hold at least once with lots that never did, on yield and cycle time" → analysis, reasoning 3, subtasks 3, output 3, context 1
+- "which products are at risk of missing target yield" → analysis, reasoning 3, subtasks 3, output 2, context 1
+- "is there a day-of-week pattern in downtime" → analysis, reasoning 3, subtasks 2, output 3, context 1
+- "probe yield low for lots through FUR01?" → analysis, reasoning 3, subtasks 3, output 3, context 1
+- "Compare Fridays against Mondays for lots on hold" → analysis, reasoning 3, subtasks 2, output 3, context 1
+- "Something's off with probe yield on PRB02. Can you look into it?" → root_cause, reasoning 4, subtasks 4, output 3, context 1
+- "How come CMP02 has more downtime than CMP01?" → root_cause, reasoning 4, subtasks 3, output 3, context 1
+- "why are CVD chambers unavailable so much" → root_cause, reasoning 4, subtasks 4, output 3, context 1
+- "Lots keep failing metrology after Spacer Deposition. What's the common thread?" → root_cause, reasoning 5, subtasks 4, output 3, context 1
+- "What's making the hot lots late?" → root_cause, reasoning 4, subtasks 4, output 3, context 2
+- "What happened to yield on PMIC-180 around 20 November?" → root_cause, reasoning 4, subtasks 3, output 3, context 1
+- "defect inspection data for etch steps, last 30 days, spreadsheet" → export, reasoning 2, subtasks 2, output 4, context 1
+- "Xlsx with the 5 products' route-step WIP, a delta vs yesterday column, and tabs for each product" → export, reasoning 3, subtasks 4, output 4, context 1
+- "Could I get lot cycle times (start to complete) for everything finished since October, grouped by product, with median and 90th percentile on a summary tab?" → export, reasoning 3, subtasks 3, output 4, context 1
+- "excel for tool utilisation by week" → export, reasoning 2, subtasks 2, output 4, context 1
+- "Customer scorecard dashboard for Nordwave: yield, cycle time, on-time, hold count, defects - last 3 months with monthly points" → dashboard, reasoning 3, subtasks 4, output 4, context 1
+- "Can you put together an equipment health dashboard I can refresh every morning?" → dashboard, reasoning 3, subtasks 4, output 4, context 1
+- "chart tool availability per area over the last month" → dashboard, reasoning 3, subtasks 3, output 4, context 1
+- "Design a mobile-friendly status page for managers walking the floor: three numbers, tools down list, hot lots list" → dashboard, reasoning 3, subtasks 3, output 4, context 1
+- "Create a presentation comparing the three probers" → deck, reasoning 3, subtasks 3, output 5, context 1
+- "ops review pptx, with a section that digs into why ETC03 keeps going down" → deck, reasoning 5, subtasks 5, output 5, context 2
+- "slides showing the progress on reducing holds since Oct" → deck, reasoning 3, subtasks 3, output 5, context 3
+- "Can you make me a few slides on how DRV-130 yield has recovered, I want to show Lumen Display some good news on Thursday." → deck, reasoning 4, subtasks 4, output 5, context 2
+- "scheduled only" | earlier: tool downtime ranked, nov → lookup, reasoning 2, subtasks 1, output 2, context 5
+- "what's the comment on the longest one" | earlier: hold list for ETC03 / released ones too / last 90 days → lookup, reasoning 1, subtasks 1, output 1, context 5
+- "for LITHO only" | earlier: Total downtime hours by area this month / scheduled vs unscheduled split → lookup, reasoning 2, subtasks 1, output 2, context 5
+- "explain the top one" | earlier: Top 5 tools by downtime this month → root_cause, reasoning 4, subtasks 3, output 3, context 5
+- "is it healthier than SCN01?" | earlier: Tell me everything about SCN03 this month: states, downtime, lots processed, defects on its lots → analysis, reasoning 3, subtasks 3, output 3, context 5
+- "which tools" | earlier: How much of the downtime this month was unscheduled? → lookup, reasoning 1, subtasks 1, output 2, context 4
+- "same but by reason" | earlier: Downtime by tool for this month → lookup, reasoning 2, subtasks 2, output 2, context 5
+- "hmm ok. unrelated, how many tools are in Engineering state?" | earlier: Count of scrapped lots in the last 60 days / by product / what was the scrap reason → lookup, reasoning 1, subtasks 1, output 1, context 2
+- "is that new or has it always been that way over the last quarter?" | earlier: defect count per wafer by product / highest / which defect type dominates → analysis, reasoning 3, subtasks 3, output 3, context 5

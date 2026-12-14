@@ -1,0 +1,233 @@
+{"id": "nH0214.1", "earlier": [], "question": "on hold for over 72 hours with no comment at all, how many"}
+{"id": "nH0149.1", "earlier": [], "question": "lots that ran on SCN04 at Gate Litho in the past 48h"}
+{"id": "nZ0001.1", "earlier": [], "question": "Management summary deck, December 1 snapshot: WIP, holds, tools, lots due this month, yield trend, and top risks"}
+{"id": "nH0188.1", "earlier": [], "question": "how many of today's starts are Hot"}
+{"id": "nH0101.1", "earlier": [], "question": "wich day in november had the most lot completions"}
+{"id": "nH0070.1", "earlier": [], "question": "for the audit next week, how many holds in December so far... sorry, November, were released by the same person who placed them"}
+{"id": "nH0201.1", "earlier": [], "question": "lots that skipped Gate CD Measure, i.e. went straight from Gate Etch to Spacer Deposition"}
+{"id": "nH0073.1", "earlier": [], "question": "longest open hold right now, how many hours"}
+{"id": "nH0066.1", "earlier": [], "question": "What moved through the CVD chambers on swing shift yesterday?"}
+{"id": "nH0202.1", "earlier": [], "question": "has any lot gone through Anneal twice?"}
+{"id": "nH0025.1", "earlier": [], "question": "how many High priority lots does Voltera Power have running"}
+{"id": "nZ0017.1", "earlier": [], "question": "Shortest cycle time among completed lots"}
+{"id": "nH0067.1", "earlier": [], "question": "moves logged between 06:00 and 07:00 this morning, around handover"}
+{"id": "nH0144.1", "earlier": [], "question": "VCSEL lots in queue for facet coating"}
+{"id": "nH0130.1", "earlier": [], "question": "Good morning. For the 8:30 planning stand-up I need one figure only: lots due in the next 48 hours that haven't got past Contact Etch yet."}
+{"id": "nH0068.1", "earlier": [], "question": "open holds older than 10 days. ids only"}
+{"id": "nH0042.1", "earlier": [], "question": "lots that ran on FUR02 for field ox on 28 november"}
+{"id": "nH0200.1", "earlier": [], "question": "is any lot waiting specifically for CVD02"}
+{"id": "nH0191.1", "earlier": [], "question": "lots completed more than 5 days before due"}
+{"id": "nH0176.1", "earlier": [], "question": "which lots were on hold at noon on 15 Nov"}
+{"id": "nH0108.1", "earlier": [], "question": "who's our customer for the image sensor"}
+{"id": "nH0110.1", "earlier": [], "question": "Is there a product MCU-28HP in the system?"}
+{"id": "nH0012.1", "earlier": [], "question": "Which DRV-130 lots arrived at their current step in the last two hours?"}
+{"id": "nH0199.1", "earlier": [], "question": "Metal Deposition move-ins vs move-outs yesterday"}
+{"id": "nH0167.1", "earlier": [], "question": "L26090, arrival time at the step it's on now"}
+{"id": "nH0137.1", "earlier": [], "question": "chip lots loaded on burn-in rack 12"}
+{"id": "nH0019.1", "earlier": [], "question": "Anything due on 3 December that hasn't reached Gate Etch yet?"}
+{"id": "nH0072.1", "earlier": [], "question": "which lot has the most holds in its history"}
+{"id": "nH0096.1", "earlier": [], "question": "lots started Monday 30 Nov"}
+{"id": "nH0155.1", "earlier": [], "question": "lots completed on 30 Nov with product and wafer count"}
+{"id": "nH0165.1", "earlier": [], "question": "which lot is on each prober right now"}
+{"id": "nH0184.1", "earlier": [], "question": "on-hold lots due within 3 days"}
+{"id": "nH0152.1", "earlier": [], "question": "L26300 status"}
+{"id": "nH0078.1", "earlier": [], "question": "average duration of Customer Request holds, released ones only"}
+{"id": "nH0001.1", "earlier": [], "question": "L26137, what step is it at and since when?"}
+{"id": "nH0027.1", "earlier": [], "question": "Hot lots idling more than 4 hours at their current step"}
+{"id": "nH0063.1", "earlier": [], "question": "which lots did night shift complete? the 18:00 to 06:00 one that just finished"}
+{"id": "nH0141.1", "earlier": [], "question": "PROMIS question: how many lots are in HOLD with hold code ENG"}
+{"id": "nH0157.1", "earlier": [], "question": "any lots due on a Saturday or Sunday"}
+{"id": "nZ0013.1", "earlier": [], "question": "ok cool thx"}
+{"id": "nH0080.1", "earlier": [], "question": "Which step has the most open holds right now?"}
+{"id": "nH0004.1", "earlier": [], "question": "is L26019 a hot lot"}
+{"id": "nH0079.1", "earlier": [], "question": "holds placed at Gate CD Measure this week"}
+{"id": "nH0197.1", "earlier": [], "question": "lots stuck at the same step for 3+ days, not counting ones on hold"}
+{"id": "nH0196.1", "earlier": [], "question": "timestamp of the most recent completion"}
+{"id": "nH0052.1", "earlier": [], "question": "operators who did moves in both LITHO and ETCH yesterday"}
+{"id": "nH0024.1", "earlier": [], "question": "number of active lots already past due, split Normal / High / Hot"}
+{"id": "nH0051.1", "earlier": [], "question": "how many different operators handled lots at CMP this week"}
+{"id": "nH0085.1", "earlier": [], "question": "Optisense's planner is on the phone with me. How many of their lots are on hold, and how many wafers does that add up to?"}
+{"id": "nH0014.1", "earlier": [], "question": "is anything for Skylink RF sitting on a hold at the moment"}
+{"id": "nH0041.1", "earlier": [], "question": "Did L26077 and L26078 go into the same furnace together at Anneal?"}
+{"id": "nZ0009.1", "earlier": [], "question": "state of every furnace"}
+{"id": "nH0071.1", "earlier": [], "question": "lots that have been put on hold more than once"}
+{"id": "nH0043.1", "earlier": [], "question": "first move of the day today - which lot, which operator, what time"}
+{"id": "nH0087.1", "earlier": [], "question": "holds placed per day this week"}
+{"id": "nH0095.1", "earlier": [], "question": "any scrap events on MCU-40LP after 20 Nov"}
+{"id": "nH0220.1", "earlier": [], "question": "so I'm on the phone with the Optisense buyer right now and she wants to know how many of their lots are due in December, just the number please, quick"}
+{"id": "nH0122.1", "earlier": [], "question": "lots still in WIP that were started befor 1 November, list with product"}
+{"id": "nH0183.1", "earlier": [], "question": "lots on hold that are already past due"}
+{"id": "nH0006.1", "earlier": [], "question": "What was the most recent lot started? id + product is enough"}
+{"id": "nH0114.1", "earlier": [], "question": "lots queued in front of SCN02"}
+{"id": "nH0030.1", "earlier": [], "question": "L26066 move history, litho steps only"}
+{"id": "nH0045.1", "earlier": [], "question": "lots that were started but have no move-in recorded yet"}
+{"id": "nH0015.1", "earlier": [], "question": "SENSOR-90 lot status breakdown: active / on hold / completed / scrapped"}
+{"id": "nH0192.1", "earlier": [], "question": "wafers completed per customer, last 30 days"}
+{"id": "nH0031.1", "earlier": [], "question": "When did L26208 come out of Field Oxidation and which furnace did it run on?"}
+{"id": "nH0140.1", "earlier": [], "question": "serial numbers that passed functional test today on SMT-L2"}
+{"id": "nH0003.1", "earlier": [], "question": "Are there lots at Metal CMP that have arrived but haven't been moved in to CMP01 or CMP02 yet?"}
+{"id": "nH0102.1", "earlier": [], "question": "RF-65 starts per day, last 14 days"}
+{"id": "nH0207.1", "earlier": [], "question": "lots started for Lumen Display last week"}
+{"id": "nH0077.1", "earlier": [], "question": "today's new holds with their reasons"}
+{"id": "nH0013.1", "earlier": [], "question": "lots that reached Final Inspection today"}
+{"id": "nH0204.1", "earlier": [], "question": "Why is L26032 on hold? Just the reason and the comment please, I don't need an investigation."}
+{"id": "nH0211.1", "earlier": [], "question": "data check: lots that have a due date but no start time"}
+{"id": "nH0143.1", "earlier": [], "question": "which work orders are held waiting on an MRB disposition"}
+{"id": "nH0010.1", "earlier": [], "question": "smallest lot currently in WIP by wafer qty"}
+{"id": "nH0151.1", "earlier": [], "question": "is L26283 the newest lot id or are there more after it"}
+{"id": "nH0147.1", "earlier": [], "question": "quarantined lots older than a week"}
+{"id": "nH0084.1", "earlier": [], "question": "whats the hold comment on L26227"}
+{"id": "nH0182.1", "earlier": [], "question": "earliest due date among lots on hold"}
+{"id": "nH0048.1", "earlier": [], "question": "history of L26180 from Gate Etch onwards"}
+{"id": "nH0011.1", "earlier": [], "question": "whats on IMP02 at this moment"}
+{"id": "nH0142.1", "earlier": [], "question": "how many strips are queued at wire bond"}
+{"id": "nZ0014.1", "earlier": [], "question": "lots qeued at wafer probe rn"}
+{"id": "nH0180.1", "earlier": [], "question": "total lot-hours on hold this week across the fab"}
+{"id": "nH0116.1", "earlier": [], "question": "lots waiting more than 24 h at any etch step"}
+{"id": "nH0054.1", "earlier": [], "question": "has OP-31 placed any holds this month"}
+{"id": "nH0112.1", "earlier": [], "question": "Lumen Display, total wafers completed this year"}
+{"id": "nH0158.1", "earlier": [], "question": "active lots whose due date is more than 60 days away"}
+{"id": "nH0060.1", "earlier": [], "question": "what time did night shift log its first move-out today"}
+{"id": "nH0061.1", "earlier": [], "question": "top 3 operators by moves in DIFF on 30 Nov"}
+{"id": "nH0216.1", "earlier": [], "question": "busiest DIFF tool by lot move-outs this week"}
+{"id": "nH0093.1", "earlier": [], "question": "wafers scrapped on DRV-130 this quarter"}
+{"id": "nH0198.1", "earlier": [], "question": "anything stuck at Pre-Clean?"}
+{"id": "nH0021.1", "earlier": [], "question": "so the account manager for Lumen is asking me which of our finished lots was the most overdue when it finally completed, can you find the one that finished the furthest past its due date and tell me by how many days"}
+{"id": "nH0213.1", "earlier": [], "question": "lots with status Completed whose last move wasn't at Wafer Probe"}
+{"id": "nH0115.1", "earlier": [], "question": "how many LITHO lots are waiting vs actually being processed"}
+{"id": "nH0098.1", "earlier": [], "question": "lots started in november vs october, two numbers"}
+{"id": "nZ0015.1", "earlier": [], "question": "CMP01 vs CMP02, who's got more downtime in Nov"}
+{"id": "nH0218.1", "earlier": [], "question": "hot SENSOR-90 lots due this week"}
+{"id": "nH0209.1", "earlier": [], "question": "operator id on each move of L26219, step by step"}
+{"id": "nH0139.1", "earlier": [], "question": "work orders due this week that have not started yet"}
+{"id": "nH0053.1", "earlier": [], "question": "who released the most holds in November"}
+{"id": "nH0089.1", "earlier": [], "question": "who released L26164"}
+{"id": "nH0035.1", "earlier": [], "question": "Customer says they received 23 wafers on L26015 but the lot was started with 25. Can you check the wafer counts at each move in its history and tell me where the 2 wafers dropped off?"}
+{"id": "nH0205.1", "earlier": [], "question": "why is L26248 sitting on hold"}
+{"id": "nZ0003.1", "earlier": [], "question": "Did WET01 have any downtime this week?"}
+{"id": "nH0007.1", "earlier": [], "question": "active lots with fewer than 20 wafers"}
+{"id": "nH0206.1", "earlier": [], "question": "full 25-wafer lots vs partial lots in WIP right now"}
+{"id": "nH0136.1", "earlier": [], "question": "production orders released but not started on line 3"}
+{"id": "nH0146.1", "earlier": [], "question": "TOSA builds started today"}
+{"id": "nZ0011.1", "earlier": ["Who holds lots most frequently?"], "question": "by reason"}
+{"id": "nH0065.1", "earlier": [], "question": "holds released over the weekend, Saturday and Sunday"}
+{"id": "nH0133.1", "earlier": [], "question": "Which laser bars from epi wafer EP-7731 are quarantined right now?"}
+{"id": "nH0129.1", "earlier": [], "question": "which holds placed by OP-12 are still open"}
+{"id": "nH0118.1", "earlier": [], "question": "which tool has the longest line of lots in front of it right now"}
+{"id": "nH0099.1", "earlier": [], "question": "yesterday's outs, but in die rather than wafers please, the sales guys only think in die"}
+{"id": "nH0008.1", "earlier": [], "question": "How many wafers are physically sitting at Spacer Deposition right now, all products combined?"}
+{"id": "nH0179.1", "earlier": [], "question": "most common hold reason for Hot lots"}
+{"id": "nH0056.1", "earlier": [], "question": "last person to touch L26203"}
+{"id": "nH0160.1", "earlier": [], "question": "How many lots are full 25-wafer lots and how many are smaller? Give me the count for each wafer quantity."}
+{"id": "nH0123.1", "earlier": [], "question": "average age of active lots in days"}
+{"id": "nH0117.1", "earlier": [], "question": "I've got a feeling Contact Litho is backed up today. Before I go and shout at anyone, what's the average time the lots currently sitting there have waited so far?"}
+{"id": "nH0195.1", "earlier": [], "question": "first lot ever started, and when"}
+{"id": "nH0097.1", "earlier": [], "question": "starts by product this week in wafers"}
+{"id": "nH0028.1", "earlier": [], "question": "do we have any hot lots for Lumen Display at all"}
+{"id": "nH0017.1", "earlier": [], "question": "L26250 due when"}
+{"id": "nH0138.1", "earlier": [], "question": "batch B-24-0917 current status in the EBR"}
+{"id": "nH0090.1", "earlier": [], "question": "total time on hold for L26099, all of its holds added up"}
+{"id": "nH0055.1", "earlier": [], "question": "Not looking to name and shame anybody, I'm just balancing the rota. Which operator logged the fewest moves last week, among those who logged any at all?"}
+{"id": "nH0171.1", "earlier": [], "question": "lots released from hold and then put back on hold within 24 hours"}
+{"id": "nH0221.1", "earlier": [], "question": "Quick sanity check before I email Voltera: how many PMIC-180 wafers did we complete in November? Wafers, not lots."}
+{"id": "nH0185.1", "earlier": [], "question": "Looking at the SCN01 queue on the floor and it looks like there are Normal lots ahead of a Hot one. Can you confirm from the arrival times which lots are in that queue and in what order they arrived?"}
+{"id": "nH0026.1", "earlier": [], "question": "total wafers in Hot lots that are currently on hold"}
+{"id": "nH0128.1", "earlier": [], "question": "wip at CVD?? asap"}
+{"id": "nH0086.1", "earlier": [], "question": "the earliest-placed hold that's still open, when was it"}
+{"id": "nH0162.1", "earlier": [], "question": "highest-priority lot at Gate CD Measure right now"}
+{"id": "nH0154.1", "earlier": [], "question": "anything started in December yet"}
+{"id": "nH0181.1", "earlier": [], "question": "Metrology OOS holds: how many at Final Inspection vs Gate CD Measure?"}
+{"id": "nH0074.1", "earlier": [], "question": "open holds with an empty comment"}
+{"id": "nH0023.1", "earlier": [], "question": "lots due today - where are they right now"}
+{"id": "nH0037.1", "earlier": [], "question": "total moves logged between 18:00 yesterday and 06:00 today"}
+{"id": "nH0039.1", "earlier": [], "question": "whats the last thing that happened to L26230"}
+{"id": "nH0046.1", "earlier": [], "question": "any lots with a move-in but no matching move-out? leave out the ones that are in process right now"}
+{"id": "nH0125.1", "earlier": [], "question": "hot lots @ implant?"}
+{"id": "nH0050.1", "earlier": [], "question": "What did OP-22 move out between 02:00 and 04:00 last night?"}
+{"id": "nZ0010.1", "earlier": [], "question": "bottleneck rn?"}
+{"id": "nH0107.1", "earlier": [], "question": "what node is DRV-130 on"}
+{"id": "nH0175.1", "earlier": [], "question": "how many hours has L26118 been at Contact Litho so far"}
+{"id": "nH0219.1", "earlier": [], "question": "lots started per week for the last 8 weeks"}
+{"id": "nH0177.1", "earlier": [], "question": "Do we keep snapshots? If so, how many lots were in WIP at midnight on 1 November?"}
+{"id": "nH0203.1", "earlier": [], "question": "Which lots were scrapped after having been on hold, and what was the hold reason just before the scrap?"}
+{"id": "nH0124.1", "earlier": [], "question": "l26111 where"}
+{"id": "nH0049.1", "earlier": [], "question": "which lot moved the most times in the last 24 hours"}
+{"id": "nH0059.1", "earlier": [], "question": "Is there an operator OP-77? I saw it written on a traveller and nobody here has heard of them"}
+{"id": "nH0075.1", "earlier": [], "question": "Open Engineering Request holds, and who placed each one"}
+{"id": "nH0150.1", "earlier": [], "question": "standard time for Spacer Deposition vs how long L26150 has actually been there"}
+{"id": "nH0104.1", "earlier": [], "question": "lots completed today and their yield"}
+{"id": "nH0106.1", "earlier": [], "question": "On paper, which product should yield best? Going by the targets only."}
+{"id": "nH0036.1", "earlier": [], "question": "lots where the wafer count at move-out was lower than at move-in, last 7 days"}
+{"id": "nZ0007.1", "earlier": [], "question": "customer update for Lumen Display, honest but not scary"}
+{"id": "nH0016.1", "earlier": [], "question": "How many Nordwave lots have we completd since 1 October?"}
+{"id": "nH0083.1", "earlier": [], "question": "any hold comments mentioning reticle?"}
+{"id": "nH0058.1", "earlier": [], "question": "which operators do the moves at Wafer Probe"}
+{"id": "nH0172.1", "earlier": [], "question": "Defect Excursion holds still open, with the step each lot is at"}
+{"id": "nH0018.1", "earlier": [], "question": "ten unfinished lots with the nearest due dates"}
+{"id": "nH0217.1", "earlier": [], "question": "gap between L26012's last move-out at Wafer Probe and its completed timestamp"}
+{"id": "nH0153.1", "earlier": [], "question": "L26045: who released its hold, and how long was it held for?"}
+{"id": "nH0145.1", "earlier": [], "question": "batches released in November, count only"}
+{"id": "nH0126.1", "earlier": [], "question": "Hey there, sorry to bug you. I'm on the planning desk and someone from Nordwave rang about one lot, L26034. All I need is whether it's finished, nothing else. Thanks so much!"}
+{"id": "nH0044.1", "earlier": [], "question": "How long between L26261 being started and its first move-in?"}
+{"id": "nH0032.1", "earlier": [], "question": "which scanner did L26093 go through at contact litho"}
+{"id": "nH0076.1", "earlier": [], "question": "how many holds were released within an hour of being placed"}
+{"id": "nH0186.1", "earlier": [], "question": "priority of each lot in the Anneal queue"}
+{"id": "nH0081.1", "earlier": [], "question": "did anyone release a hold on a hot lot yesterday"}
+{"id": "nH0166.1", "earlier": [], "question": "how many lots went through Contact Etch on ETC05 this week"}
+{"id": "nH0109.1", "earlier": [], "question": "what products do we run for Voltera"}
+{"id": "nH0047.1", "earlier": [], "question": "how many history rows does L26004 have"}
+{"id": "nH0178.1", "earlier": [], "question": "how many holds did OP-05 both place and release themselves"}
+{"id": "nH0212.1", "earlier": [], "question": "any lots where the completed time is earlier than the start time? I suspect a timestamp bug"}
+{"id": "nH0193.1", "earlier": [], "question": "lot ids of every Skylink lot in ETCH right now"}
+{"id": "nZ0008.1", "earlier": ["Where is lot L26170?"], "question": "what's its history?"}
+{"id": "nH0020.1", "earlier": [], "question": "just the count: lots completed after their due date in November"}
+{"id": "nH0064.1", "earlier": [], "question": "how many holds were opened on the 18:00 to 06:00 shift last night"}
+{"id": "nH0127.1", "earlier": [], "question": "ok so um can you tell me how many lots uh came off probe since midnight"}
+{"id": "nH0069.1", "earlier": [], "question": "who put the Customer Request hold on L26158 and what does the comment say"}
+{"id": "nH0034.1", "earlier": [], "question": "How long was L26172 at Gate CD Measure, from arrival to move-out?"}
+{"id": "nH0132.1", "earlier": [], "question": "work order WO-55210 - which operation is it sitting at"}
+{"id": "nH0156.1", "earlier": [], "question": "how many lots finished within a day of their due date, either side"}
+{"id": "nH0038.1", "earlier": [], "question": "number of move-ins at Pre-Clean on Sunday 29 Nov"}
+{"id": "nH0121.1", "earlier": [], "question": "lots sitting at the last two steps of the route"}
+{"id": "nZ0006.1", "earlier": [], "question": "What is the last step in the route?"}
+{"id": "nH0029.1", "earlier": [], "question": "which customer has the most High + Hot lots in the line right now"}
+{"id": "nH0159.1", "earlier": [], "question": "earliest and latest due date among the active MCU-40LP lots"}
+{"id": "nH0033.1", "earlier": [], "question": "who moved L26141 in at Anneal"}
+{"id": "nH0103.1", "earlier": [], "question": "did we start anything on sunday"}
+{"id": "nH0009.1", "earlier": [], "question": "active lot count per area (WET, DIFF, LITHO, ETCH and so on)"}
+{"id": "nH0134.1", "earlier": [], "question": "how many batches are waiting on QA release"}
+{"id": "nH0082.1", "earlier": [], "question": "SPC Violation holds on PMIC-180 since 15 Nov"}
+{"id": "nZ0005.1", "earlier": [], "question": "Scratch defects at Metal CMP last month"}
+{"id": "nH0119.1", "earlier": [], "question": "WIP at Metal Deposition, Normal priority only"}
+{"id": "nH0002.1", "earlier": [], "question": "which lot has been sitting at Spacer Deposition the longest"}
+{"id": "nH0208.1", "earlier": [], "question": "DRV-130 lots completed on time this month, count"}
+{"id": "nH0168.1", "earlier": [], "question": "move-outs at WET01 vs WET02 yesterday"}
+{"id": "nH0210.1", "earlier": [], "question": "Lots due before Christmas that are still in the first half of the route, how many?"}
+{"id": "nH0131.1", "earlier": [], "question": "how many containers are on hold at the moment"}
+{"id": "nH0005.1", "earlier": [], "question": "I'm new to the planning team and trying to get a feel for things, which of the lots that are still running was started first, and what date was that?"}
+{"id": "nH0161.1", "earlier": [], "question": "wafers lost to scrap all time, per customer"}
+{"id": "nH0092.1", "earlier": [], "question": "scrapped lots in the last 10 days and the step each one was scrapped at"}
+{"id": "nH0189.1", "earlier": [], "question": "lots started as Hot in the last week"}
+{"id": "nH0113.1", "earlier": [], "question": "need a quick split for the morning email: what percentage of the wafers in WIP belongs to each customer"}
+{"id": "nH0040.1", "earlier": [], "question": "every tool L26119 has touched so far, in order"}
+{"id": "nH0057.1", "earlier": [], "question": "OP-03 vs OP-19, move count yesterday"}
+{"id": "nH0190.1", "earlier": [], "question": "hi! how many High lots finished late in November?"}
+{"id": "nH0120.1", "earlier": [], "question": "How many lots are in the back half of the route, so Gate Etch through Wafer Probe?"}
+{"id": "nH0170.1", "earlier": [], "question": "november completions by customer"}
+{"id": "nZ0018.1", "earlier": [], "question": "heatmap of defect counts by tool and defect type"}
+{"id": "nH0215.1", "earlier": [], "question": "who released the most Defect Excursion holds"}
+{"id": "nZ0004.1", "earlier": [], "question": "pls make deck on lot L26120 investigation, why was it scrapped"}
+{"id": "nH0062.1", "earlier": [], "question": "night of 29 to 30 Nov: total move-outs in ETCH"}
+{"id": "nH0148.1", "earlier": [], "question": "whats running on IMP01 and whats queued for it"}
+{"id": "nH0174.1", "earlier": [], "question": "exact timestamp L26205 went on hold"}
+{"id": "nZ0002.1", "earlier": [], "question": "I think CVD02 is the real cause of low yield on RF-65. Can you confirm or tell me what else it could be?"}
+{"id": "nH0088.1", "earlier": [], "question": "open holds by reason, counted in wafers not lots"}
+{"id": "nH0094.1", "earlier": [], "question": "was L26044 actually scrapped or just held"}
+{"id": "nH0022.1", "earlier": [], "question": "Which completed lot beat its due date by the widest margin?"}
+{"id": "nH0100.1", "earlier": [], "question": "Optisense wafer outs so far this week"}
+{"id": "nH0173.1", "earlier": [], "question": "what hold reasons exist in the system"}
+{"id": "nZ0016.1", "earlier": [], "question": "Why did the PRB02 prober go Down-Unscheduled on the 27th?"}
+{"id": "nH0091.1", "earlier": [], "question": "Holds placed by ENG-05 this month?"}
+{"id": "nH0164.1", "earlier": [], "question": "lots that arrived at Gate Litho in the last 6 hours"}
+{"id": "nH0135.1", "earlier": [], "question": "pull up the traveller for container C-88213"}
+{"id": "nZ0012.1", "earlier": ["cyc time for RF-65 last month"], "question": "and for the other products"}

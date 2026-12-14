@@ -1,0 +1,233 @@
+{"id": "nM0297.1", "earlier": [], "question": "why are Q-time violations up at the gate clean"}
+{"id": "nM0257.1", "earlier": [], "question": "how do moves per operator compare between day and night at Fab 2"}
+{"id": "nM0219.1", "earlier": [], "question": "what's the yield gap between Fab 300B and Fab 2 on the 28nm part and is it consistent week to week"}
+{"id": "nZ0306.1", "earlier": [], "question": "Walk me through how this month compares to last month, throughput, yield, downtime, holds. Keep it simple, I only have a minute."}
+{"id": "nM0224.1", "earlier": [], "question": "Which ageing room gives us the most consistent OCV drop? Comparing AG-1 to AG-4."}
+{"id": "nM0240.1", "earlier": [], "question": "OEE losses split into availability, performance and quality for line 4, last month"}
+{"id": "nM0327.1", "earlier": [], "question": "the tomato base batch SB-26-3350 failed the Brix check, why? was it the raw material or the evaporator"}
+{"id": "nM0156.1", "earlier": [], "question": "can you analyse and give me the one number I need: scrap cost on line 3 yesterday"}
+{"id": "nM0312.1", "earlier": [], "question": "LITH12 WPH dropped 20% after the PM, why"}
+{"id": "nM0169.1", "earlier": [], "question": "which equipment class is FL-3 assigned to in our ISA-95 model"}
+{"id": "nM0190.1", "earlier": [], "question": "Current WIP at Apriso work centre PACK-02"}
+{"id": "nM0266.1", "earlier": [], "question": "Compare rework rates for the three paint colours that had the most defects"}
+{"id": "nM0315.1", "earlier": [], "question": "why is the D0 on the 28nm part higher at Fab 300B than at Fab 2"}
+{"id": "nM0233.1", "earlier": [], "question": "Do batches that sit longer than 48h between granulation and compression have lower dissolution?"}
+{"id": "nM0351.1", "earlier": [], "question": "why are cells from line 3 always lower capacity than line 1"}
+{"id": "nM0255.1", "earlier": [], "question": "mean time between failures for the nutrunners on the engine dress line, ranked"}
+{"id": "nZ0297.1", "earlier": [], "question": "Why are Hot lots waiting at Active Etch?"}
+{"id": "nM0189.1", "earlier": [], "question": "How many work orders were closed yesterday in the assembly plant?"}
+{"id": "nM0166.1", "earlier": [], "question": "list the reticles due for inspection this week"}
+{"id": "nZ0300.1", "earlier": ["only this quarter", "by product", "which step is most associated with the low ones"], "question": "thanks"}
+{"id": "nM0353.1", "earlier": [], "question": "torque values on J-22 drifting upward over the past fortnight, why"}
+{"id": "nM0175.1", "earlier": [], "question": "Last calibration date of balance BAL-DSP-07 in dispensing"}
+{"id": "nM0245.1", "earlier": [], "question": "lyo cycle time by product over the year, is it creeping"}
+{"id": "nM0319.1", "earlier": [], "question": "Line 6 case packer jams every hour or so whats the cause"}
+{"id": "nM0329.1", "earlier": [], "question": "Why are deviations in the weigh and dispense area up this month?"}
+{"id": "nM0265.1", "earlier": [], "question": "battery plant manager here, I want a plain words summary of how formation and ageing did this month compared to plan"}
+{"id": "nM0179.1", "earlier": [], "question": "yield of batch 2611-0388 at compression, as a %"}
+{"id": "nM0208.1", "earlier": [], "question": "grade A ratio per week since the start of the year for the 21700 product"}
+{"id": "nM0305.1", "earlier": [], "question": "we had three deviations for the same thing on FL-2 in two weeks, temperature excursion in the filling room. what's the common factor"}
+{"id": "nM0170.1", "earlier": [], "question": "how many units of the K4 hybrid built this month"}
+{"id": "nM0359.1", "earlier": [], "question": "why are we suddenly getting electrolyte fill weight errors"}
+{"id": "nM0344.1", "earlier": [], "question": "paletiser stoping randomly on line 4, root cause pls"}
+{"id": "nM0212.1", "earlier": [], "question": "Which production orders are at risk of missing their due date if work centre WC-PRS-01 stays down until Thursday?"}
+{"id": "nM0285.1", "earlier": [], "question": "Would moving the PM on LITH12 to Sunday night lose us fewer moves than Wednesday afternoon, based on the last 8 weeks of loading?"}
+{"id": "nM0218.1", "earlier": [], "question": "We're thinking of moving the 400ml SKU from line 3 to line 5. Based on line speed and changeover history, would that free up capacity or just move the problem?"}
+{"id": "nM0196.1", "earlier": [], "question": "who built you and can you see the EBR system?"}
+{"id": "nM0213.1", "earlier": [], "question": "compare changeover times on line 2 for allergen vs non-allergen changeovers"}
+{"id": "nM0256.1", "earlier": [], "question": "what share of our batches go through review by exception without any manual check"}
+{"id": "nZ0299.1", "earlier": ["which step has the most defect counts overall"], "question": "Metal CMP? scratches presumably"}
+{"id": "nM0320.1", "earlier": [], "question": "why did the efficiency bins shift down after we changed the silver paste lot"}
+{"id": "nM0151.1", "earlier": [], "question": "what's the scheduled start of process order 70012345"}
+{"id": "nM0228.1", "earlier": [], "question": "what if we cut ageing from 14 to 10 days, how many cells would have been graded differently based on the data we have"}
+{"id": "nM0307.1", "earlier": [], "question": "the bottling line filler is overfilling, giveaway up 4g a bottle since Friday, why"}
+{"id": "nM0235.1", "earlier": [], "question": "bottles per hour through the day on the bottling line, I want to see the shift pattern and the breaks"}
+{"id": "nM0188.1", "earlier": [], "question": "cell C2612-000117, which step is it at"}
+{"id": "nM0159.1", "earlier": [], "question": "Which shift ran the compression for batch 26-1166?"}
+{"id": "nM0356.1", "earlier": [], "question": "I don't get why lot N8C431 was scrapped at metal 2, the hold comment just says 'see eng'. can you work out what happened from the history and the SPC data?"}
+{"id": "nM0348.1", "earlier": [], "question": "why are our EOL leak test results so different between the two test booths"}
+{"id": "nM0164.1", "earlier": [], "question": "how many bodies in the paint buffer right now"}
+{"id": "nM0335.1", "earlier": [], "question": "Explain the jump in OOS results for assay on the Cardexil batches"}
+{"id": "nZ0292.1", "earlier": [], "question": "average downtime per event for the wet benches"}
+{"id": "nM0321.1", "earlier": [], "question": "ETCH-22 chamber C keeps faulting, why"}
+{"id": "nM0187.1", "earlier": [], "question": "spot repair count in paint today"}
+{"id": "nM0283.1", "earlier": [], "question": "rank the solar lines by good cells per hour last month"}
+{"id": "nM0355.1", "earlier": [], "question": "why so much rework at the Apriso final inspection in hall B"}
+{"id": "nM0232.1", "earlier": [], "question": "lots per day out of the fab for the last 8 weeks, is it going up"}
+{"id": "nM0281.1", "earlier": [], "question": "how is cell line 2 doing compared to line 1 on scrap, yield and throughput this week"}
+{"id": "nM0331.1", "earlier": [], "question": "contact resistance high on line T1 cells after firing, why?"}
+{"id": "nM0357.1", "earlier": [], "question": "why did the label printer on L2 print the wrong best-before on 300 cases"}
+{"id": "nZ0289.1", "earlier": [], "question": "should we pull the PM on FUR02 forward or wait till the weekend? its queue is pretty full"}
+{"id": "nM0259.1", "earlier": [], "question": "Can we hit 1,200 vehicles this week given how the first two days went?"}
+{"id": "nM0354.1", "earlier": [], "question": "what's going on with the fluid bed dryer FBD-2, third failure this month"}
+{"id": "nM0308.1", "earlier": [], "question": "paint defects on the roof spike on Mondays, any idea why?"}
+{"id": "nM0338.1", "earlier": [], "question": "why are so many of our batches missing the 30-day release target"}
+{"id": "nM0318.1", "earlier": [], "question": "why are coating weights on COAT-2 drifting low on the night shift"}
+{"id": "nM0200.1", "earlier": [], "question": "thanks for the help with the audit prep yesterday, the inspector was happy"}
+{"id": "nM0216.1", "earlier": [], "question": "the K-value distribution for lot CL-1206 vs the last 10 lots, anything unusual?"}
+{"id": "nM0298.1", "earlier": [], "question": "breakage in texturing spiked yesterday on A1, is it the wafer supplier lot or the bath?"}
+{"id": "nM0205.1", "earlier": [], "question": "how does TOPCon line T2 efficiency compare with T1 over the last 4 weeks"}
+{"id": "nM0176.1", "earlier": [], "question": "which belt furnaces are in maintenance on solar line B"}
+{"id": "nM0345.1", "earlier": [], "question": "why did ageing OCV drop more than usual for cells formed on Saturday"}
+{"id": "nM0341.1", "earlier": [], "question": "why did the tablet weight variation alarm keep tripping on TP-04 during batch 26-1166"}
+{"id": "nM0241.1", "earlier": [], "question": "how did the PROMIS cutover affect our cycle time, before vs after"}
+{"id": "nM0304.1", "earlier": [], "question": "Why did the fab's x-factor jump to 4.1 last week?"}
+{"id": "nM0199.1", "earlier": [], "question": "ok bye"}
+{"id": "nM0186.1", "earlier": [], "question": "is weighing booth WB-2 in the dispensary booked tomorrow morning"}
+{"id": "nM0177.1", "earlier": [], "question": "how many trays of cells in the high-temp ageing room AG-HT"}
+{"id": "nM0352.1", "earlier": [], "question": "Why did we miss the OTIF target for the retail customer last week on the snack line?"}
+{"id": "nM0231.1", "earlier": [], "question": "how stable is the coating weight on COAT-2 compared to COAT-1"}
+{"id": "nM0149.1", "earlier": [], "question": "Quick favour, the line lead wants the number of first-off approvals done this morning on the moulding cells... wait wrong plant. How many first-off approvals were done on the bottling line this morning?"}
+{"id": "nM0275.1", "earlier": [], "question": "does stacking speed affect the IR of the finished cell?"}
+{"id": "nM0204.1", "earlier": [], "question": "EBR review cycle time by reviewer this quarter, is anyone a bottleneck"}
+{"id": "nM0217.1", "earlier": [], "question": "breakage rate by process step on the solar line, last 2 weeks, where should we focus"}
+{"id": "nM0302.1", "earlier": [], "question": "the IR of cells coming from winding machine W-04 is more high than others, what is the reason"}
+{"id": "nM0162.1", "earlier": [], "question": "lots on hold in PROMIS with reason ENG-REVIEW older than 3 days"}
+{"id": "nM0229.1", "earlier": [], "question": "scrap cost by line this quarter and which reasons drive most of it"}
+{"id": "nM0326.1", "earlier": [], "question": "why is EPI-3 throwing so many FDC alarms since the gas cylinder change"}
+{"id": "nM0358.1", "earlier": [], "question": "Why did the sorter reject rate double on T2 overnight? Was it the tester or the cells?"}
+{"id": "nM0182.1", "earlier": [], "question": "formation channels in use vs total installed"}
+{"id": "nM0332.1", "earlier": [], "question": "why did WO-77120 take 3x the planned labour hours"}
+{"id": "nZ0298.1", "earlier": [], "question": "can u export tool-state history so i can calc OEE in excel"}
+{"id": "nM0325.1", "earlier": [], "question": "why is the packaging line slower on the 750ml SKU than its rated speed says"}
+{"id": "nM0148.1", "earlier": [], "question": "the sorter on line T2, how many cells in the reject bin"}
+{"id": "nM0239.1", "earlier": [], "question": "If we let SuperHot lots jump the queue at litho, how much would that delay the normal lots?"}
+{"id": "nM0284.1", "earlier": [], "question": "Are the electronic batch records for sterile products taking longer to review than the oral solids ones? If yes by how much and at which step of the review."}
+{"id": "nM0263.1", "earlier": [], "question": "yield by chamber on ETCH-22, is chamber C different from A and B"}
+{"id": "nM0282.1", "earlier": [], "question": "hey, short one, is OEE on line 5 better or worse than last week"}
+{"id": "nM0215.1", "earlier": [], "question": "rank the 6 tablet presses by availability for November and say which one I should schedule the PM on first"}
+{"id": "nM0237.1", "earlier": [], "question": "SAP ME: average time an SFC spends in queue vs in work at each operation on the gearbox line"}
+{"id": "nM0168.1", "earlier": [], "question": "status of tester T7 in the cell grading area"}
+{"id": "nM0290.1", "earlier": [], "question": "why did the K-value fail rate go up after we moved to the new ageing room"}
+{"id": "nM0279.1", "earlier": [], "question": "what's the expected effect on JPH if we take 2 seconds out of the bottleneck station"}
+{"id": "nM0299.1", "earlier": [], "question": "why did the water leak test failures jump on the K6"}
+{"id": "nM0191.1", "earlier": [], "question": "hi, is this the same assistant the fab uses? we're the battery plant"}
+{"id": "nM0244.1", "earlier": [], "question": "I've got a hunch our grade B cells cluster on certain winding machines. Is that true?"}
+{"id": "nM0277.1", "earlier": [], "question": "compare utilisation of the dry etch tools by chamber type, last 30 days"}
+{"id": "nM0193.1", "earlier": [], "question": "can you read our SAP DM data or only the wafer fab stuff?"}
+{"id": "nM0183.1", "earlier": [], "question": "what time did line 2 finish CIP last night"}
+{"id": "nM0337.1", "earlier": [], "question": "why is the removal rate on CMP-W-04 so variable this week"}
+{"id": "nM0154.1", "earlier": [], "question": "how many stations are there in Trim 1"}
+{"id": "nM0147.1", "earlier": [], "question": "deviation DEV-2026-0455, who raised it and when"}
+{"id": "nM0300.1", "earlier": [], "question": "Why is the capper on line 5 stopping so much?"}
+{"id": "nZ0305.1", "earlier": [], "question": "ETC01 downtime reasons, last 60 days, and how it compares with the other etchers"}
+{"id": "nM0324.1", "earlier": [], "question": "Why are vehicles waiting so long at the rework bay?"}
+{"id": "nZ0302.1", "earlier": ["the lowest 10", "what tools did those 10 see in common?", "is it statistically meaningful or just noise"], "question": "write it up as 2 slides"}
+{"id": "nM0207.1", "earlier": [], "question": "andon pulls per 100 vehicles, this month vs last, by line"}
+{"id": "nM0184.1", "earlier": [], "question": "which cars missed the ECU flash at station ST-310 today"}
+{"id": "nM0311.1", "earlier": [], "question": "Why did CAPA-0201 not prevent the repeat deviation on blender BL-02?"}
+{"id": "nM0161.1", "earlier": [], "question": "tell me the setpoint of firing furnace FF-02 peak zone"}
+{"id": "nZ0296.1", "earlier": [], "question": "can you do a deck on the three biggest reasons we're behind plan, from the data, with owners to be filled in"}
+{"id": "nM0310.1", "earlier": [], "question": "why are SFCs piling up at operation 0060 on the pump line in SAP ME"}
+{"id": "nM0270.1", "earlier": [], "question": "OOS rate by test method this year, are any methods worse than the rest"}
+{"id": "nZ0303.1", "earlier": ["Hey, quick one, whats the current state of FUR01 to FUR04?"], "question": "any PMs coming up"}
+{"id": "nM0194.1", "earlier": [], "question": "thanks, that saved me a walk to the QA office"}
+{"id": "nM0339.1", "earlier": [], "question": "Body shop JPH fell from 62 to 54 on Wednesday, what happened"}
+{"id": "nM0258.1", "earlier": [], "question": "Trend of self-discharge failures by week, and does it line up with the dry room humidity excursions?"}
+{"id": "nM0225.1", "earlier": [], "question": "WPH by scanner this month, rank them, and flag anything 10% below the group average"}
+{"id": "nM0214.1", "earlier": [], "question": "is our first pass rate at EOL getting better since the new torque program went in on the 3rd"}
+{"id": "nM0334.1", "earlier": [], "question": "hey, ST-310 ECU flash failures since 7am, what is going on"}
+{"id": "nM0251.1", "earlier": [], "question": "compare cell capacity at grading for lots built with the two cathode suppliers"}
+{"id": "nM0173.1", "earlier": [], "question": "How many hours of downtime did the capper on line 5 log yesterday?"}
+{"id": "nM0288.1", "earlier": [], "question": "Why is batch 2611-0405 dissolution out of spec? Look at the granulation, drying and compression data for it and compare with the last good batches."}
+{"id": "nZ0291.1", "earlier": [], "question": "Why did DRV-130 take a hit in yield last week while others stayed flat?"}
+{"id": "nM0289.1", "earlier": [], "question": "what's causing all the torque NOKs at ST-140 since Monday"}
+{"id": "nM0280.1", "earlier": [], "question": "do batches with a longer hold time before coating have more coating defects"}
+{"id": "nM0254.1", "earlier": [], "question": "Compare the metal detector reject rate on all lines and tell me if line 3 is an outlier or within the normal spread"}
+{"id": "nM0209.1", "earlier": [], "question": "do night shift batches have more deviations than day shift ones"}
+{"id": "nM0314.1", "earlier": [], "question": "Hi, the plant manager is asking why our schedule attainment in Apriso was only 78% in week 48. Could you look into what caused the misses: material shortages, breakdowns, labour or something else?"}
+{"id": "nM0276.1", "earlier": [], "question": "giveaway trend by line, and how much money that is a month"}
+{"id": "nM0260.1", "earlier": [], "question": "which EL defect types are growing on line T2, cracks or dark spots?"}
+{"id": "nM0146.1", "earlier": [], "question": "lots that missed Q-time at the gate clean, today"}
+{"id": "nM0252.1", "earlier": [], "question": "how often does the line stop because of missing parts vs quality vs equipment, last 4 weeks"}
+{"id": "nM0152.1", "earlier": [], "question": "who applied the e-signature on step 12 of EBR 2611-0399"}
+{"id": "nM0181.1", "earlier": [], "question": "number of lots in Fab 2 with priority SuperHot"}
+{"id": "nM0234.1", "earlier": [], "question": "torque NOK rate by tool type, DC tools vs pneumatic"}
+{"id": "nM0158.1", "earlier": [], "question": "EOL-2 first run pass count today"}
+{"id": "nM0230.1", "earlier": [], "question": "Compare the efficiency bins of the PERC and TOPCon products, how much of each lands in the top bin"}
+{"id": "nM0238.1", "earlier": [], "question": "is HJT batch yield better on the new wet bench than the old one"}
+{"id": "nM0157.1", "earlier": [], "question": "The dispensary supervisor asked me for a list of raw material lots that expire in the next 30 days, with the material name and the bin location if the system has it"}
+{"id": "nZ0304.1", "earlier": [], "question": "what do you know about"}
+{"id": "nM0185.1", "earlier": [], "question": "silver paste lot loaded on SP-1 right now"}
+{"id": "nM0301.1", "earlier": [], "question": "why did lot K7Q209 bin 1 yield come in at 61% when it's normally 88"}
+{"id": "nM0340.1", "earlier": [], "question": "microcracks in EL went up on line A2 after the new handling robots were installed, is it the robots?"}
+{"id": "nM0221.1", "earlier": [], "question": "Are Q-time violations correlated with the number of lots waiting at the furnaces?"}
+{"id": "nM0165.1", "earlier": [], "question": "case count for SKU 1L-OJ on line 3 today"}
+{"id": "nM0210.1", "earlier": [], "question": "x-factor by tool group, where is the fab most congested"}
+{"id": "nM0313.1", "earlier": [], "question": "why so many dry room alarms this week"}
+{"id": "nM0267.1", "earlier": [], "question": "which shift has the best schedule attainment in the Apriso plant"}
+{"id": "nM0197.1", "earlier": [], "question": "cheers mate, line's back up"}
+{"id": "nM0211.1", "earlier": [], "question": "forecast how many cells will come out of ageing next week so logistics can book trucks"}
+{"id": "nM0264.1", "earlier": [], "question": "what's the effect of the extra visual inspection step on vial throughput, before vs after"}
+{"id": "nM0246.1", "earlier": [], "question": "first time through by model on Final 2, K4 vs K4 hybrid vs K6"}
+{"id": "nZ0301.1", "earlier": [], "question": "Morning all"}
+{"id": "nM0316.1", "earlier": [], "question": "why did batch 26-1150 fail the bioburden test"}
+{"id": "nM0346.1", "earlier": [], "question": "the TOPCon passivation looks worse since the ALD maintenance, can you check before and after and tell me if that's the cause"}
+{"id": "nM0268.1", "earlier": [], "question": "is it a real difference or noise, the 0.15% efficiency gap between T1 and T2"}
+{"id": "nM0272.1", "earlier": [], "question": "bottleneck station on the chassis line based on the last week of cycle data"}
+{"id": "nM0323.1", "earlier": [], "question": "why did yield reconciliation for 2611-0412 come out at 94% when we're normally above 98"}
+{"id": "nM0247.1", "earlier": [], "question": "the bottling line hit 71% OEE yesterday, is that good for a Tuesday?"}
+{"id": "nM0155.1", "earlier": [], "question": "Solar line B wafers in per hour last shift"}
+{"id": "nM0150.1", "earlier": [], "question": "which formation recipe is assigned to product LFP-280Ah"}
+{"id": "nM0309.1", "earlier": [], "question": "dark spots in EL on the HJT line, root cause?"}
+{"id": "nM0223.1", "earlier": [], "question": "how much output are we losing to quality holds at the end of line, roughly"}
+{"id": "nM0206.1", "earlier": [], "question": "If we add a third shift on the compression suite, how many more batches of Oravin a week could we realistically do, given the blender and the dryer capacity?"}
+{"id": "nM0167.1", "earlier": [], "question": "Has batch 2611-0372 passed dissolution?"}
+{"id": "nM0291.1", "earlier": [], "question": "efficiency on line T2 dropped 0.4% absolute on Tuesday, find out why"}
+{"id": "nM0248.1", "earlier": [], "question": "Is right-first-time on EBRs better for the batches executed since the MES upgrade than before it?"}
+{"id": "nM0250.1", "earlier": [], "question": "Predict next month's release volume for the oral solids building based on what's in WIP now"}
+{"id": "nM0195.1", "earlier": [], "question": "hallo, I am new process engineer in cell formation, how I should ask you things?"}
+{"id": "nM0271.1", "earlier": [], "question": "how long does it take on average to close a deviation, by severity, minor major critical"}
+{"id": "nM0322.1", "earlier": [], "question": "self discharge failures clustered in lot CL-1211, what do these cells have in common"}
+{"id": "nM0273.1", "earlier": [], "question": "Look at the wafer starts plan vs actual for November at Fab 300B, how far behind are we and where is the gap"}
+{"id": "nM0296.1", "earlier": [], "question": "Can you dig into why the EBR review time doubled for the sterile batches last month?"}
+{"id": "nM0203.1", "earlier": [], "question": "takt vs actual cycle time by station on Trim 1, where are we tight"}
+{"id": "nM0242.1", "earlier": [], "question": "compare Apriso labour efficiency between the two assembly halls"}
+{"id": "nM0330.1", "earlier": [], "question": "why do lots from the north stocker wait longer to get dispatched to litho than the ones from the south"}
+{"id": "nM0178.1", "earlier": [], "question": "open nonconformances for work centre WC-WELD-2"}
+{"id": "nM0343.1", "earlier": [], "question": "Why are so many lots on engineering hold in PROMIS this week?"}
+{"id": "nM0261.1", "earlier": [], "question": "give me the top 3 things I should look at on the packaging lines this week and why"}
+{"id": "nM0349.1", "earlier": [], "question": "why is there a backlog at the dispensary every Monday"}
+{"id": "nM0293.1", "earlier": [], "question": "why does LYO-2 keep aborting cycles in secondary drying"}
+{"id": "nM0286.1", "earlier": [], "question": "Why did OEE on line 4 drop to 52% yesterday?"}
+{"id": "nM0342.1", "earlier": [], "question": "the anode rolls from slurry batch SL-2611-07 all failed adhesion, why"}
+{"id": "nM0249.1", "earlier": [], "question": "where in the route do lots spend the most queue time at Fab 300B, top 5 steps"}
+{"id": "nM0227.1", "earlier": [], "question": "give me a feel for how the pharma site is doing this month"}
+{"id": "nZ0293.1", "earlier": [], "question": "Why is FUR03 yield contribution low"}
+{"id": "nM0253.1", "earlier": [], "question": "is it worth running the texturing bath one more day before the change, based on breakage and reflectance data"}
+{"id": "nM0350.1", "earlier": [], "question": "Monitor wafers on the furnaces are failing particle counts, root cause"}
+{"id": "nM0360.1", "earlier": [], "question": "investigate the drop in FTT for the K6 since the new door supplier"}
+{"id": "nM0317.1", "earlier": [], "question": "EOL roll test fails on the K4 hybrid, why are they all on the brake check"}
+{"id": "nM0336.1", "earlier": [], "question": "why did line 2 take 3 hours for an allergen changeover that normally takes 90 minutes"}
+{"id": "nM0294.1", "earlier": [], "question": "why do we have so many line stops on Trim 1 between 2 and 3am"}
+{"id": "nM0160.1", "earlier": [], "question": "current K-value limit for the 21700 cell"}
+{"id": "nM0192.1", "earlier": [], "question": "Good morning! First day using this at the packaging site, what can you look up for us?"}
+{"id": "nM0172.1", "earlier": [], "question": "lots due out this week at Fab 300B, count"}
+{"id": "nZ0294.1", "earlier": [], "question": "cool"}
+{"id": "nM0236.1", "earlier": [], "question": "which CAPAs closed this year actually stopped repeat deviations? compare deviation counts in the 3 months before and after each closure"}
+{"id": "nM0303.1", "earlier": [], "question": "what's behind the rise in visual inspection rejects on vials this week"}
+{"id": "nM0278.1", "earlier": [], "question": "which deviations repeat most, by root cause category, over the last 12 months"}
+{"id": "nM0262.1", "earlier": [], "question": "is the new filler F4 actually faster than F3 once you count changeovers"}
+{"id": "nM0328.1", "earlier": [], "question": "something is off with formation since the firmware update on the racks, can you investigate"}
+{"id": "nM0163.1", "earlier": [], "question": "SAP DM: how many SFCs in queue at operation PACK-010"}
+{"id": "nM0306.1", "earlier": [], "question": "why do cells from FR-12 lose more capacity during ageing"}
+{"id": "nM0153.1", "earlier": [], "question": "lots at photo rework today count"}
+{"id": "nM0201.1", "earlier": [], "question": "Compare OEE across the four packaging lines for November and tell me which one is dragging the site average down"}
+{"id": "nM0174.1", "earlier": [], "question": "show the genealogy of module M-26-00219, which cells are in it"}
+{"id": "nM0198.1", "earlier": [], "question": "Hello, I work nights on Trim 2. Do you have the andon data or is that a separate system?"}
+{"id": "nZ0290.1", "earlier": [], "question": "Make something for the customer meeting with Optisense: on-time, yield, and a line of defects per wafer. keep it simple, no internal tool names"}
+{"id": "nM0274.1", "earlier": [], "question": "Explain to me how you'd work out OEE for a line that runs three SKUs with different rated speeds"}
+{"id": "nM0226.1", "earlier": [], "question": "is the dew point in DR-2 drifting? tell me about the last 30 days in words"}
+{"id": "nM0295.1", "earlier": [], "question": "metal detector rejects tripled on line 3 tonight, what happened"}
+{"id": "nM0361.1", "earlier": [], "question": "export all open deviations to excel with owner, age and category"}
+{"id": "nM0171.1", "earlier": [], "question": "number of wafers through laser doping today"}
+{"id": "nM0243.1", "earlier": [], "question": "recommend which formation racks to retire first given their alarm history and age"}
+{"id": "nM0202.1", "earlier": [], "question": "is formation yield trending down since we switched electrolyte supplier in October"}
+{"id": "nM0347.1", "earlier": [], "question": "why was the e-signature step skipped on EBR 2611-0399?"}
+{"id": "nM0333.1", "earlier": [], "question": "why are we scrapping so many pouch cells at sealing"}
+{"id": "nM0269.1", "earlier": [], "question": "where should we add capacity first on the cell line if demand goes up 20%"}
+{"id": "nM0292.1", "earlier": [], "question": "why are so many FOUPs stuck at STK-L2"}
+{"id": "nM0287.1", "earlier": [], "question": "grade C cells jumped on line 2 this week, why"}
+{"id": "nM0222.1", "earlier": [], "question": "compare deviation counts by product, normalised per batch made"}
+{"id": "nZ0295.1", "earlier": ["MCU-40LP lots at Gate Etch right now", "are any held"], "question": "what's the hold reason"}
+{"id": "nM0180.1", "earlier": [], "question": "what's the hold comment on lot N8C431"}
