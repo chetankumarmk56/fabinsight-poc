@@ -1,0 +1,61 @@
+  const CH = ['The job', 'Words to numbers', 'Twelve layers', 'The fingerprint', 'Five heads', 'Model and budget', 'Examples and accuracy'];
+  $('chap').innerHTML = CH.map((c, i) => `<button role="tab" data-c="${i}">${c}</button>`).join('');
+  $('track').innerHTML = S.map((_, i) => `<i data-i="${i}" title="Step ${i + 1}: ${esc(S[i].t)}"><b></b></i>`).join('');
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ');
+  const durOf = (s) => Math.max(9, plain(s.s).split(/\s+/).length / 2.4 + 4);
+  let cur = 0, playing = false, timer = null, speed = 1;
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  if (!synth) $('voicel').style.display = 'none';
+  function stopTimers() { clearTimeout(timer); timer = null; try { synth && synth.cancel(); } catch (e) { /* no voice */ } }
+  function show(i) {
+    cur = Math.max(0, Math.min(S.length - 1, i));
+    const s = S[cur];
+    $('num').innerHTML = `${cur + 1}<small>of ${S.length}</small>`;
+    $('st').textContent = s.t;
+    $('vis').innerHTML = s.v();
+    $('say').innerHTML = s.s;
+    s.after && s.after();
+    document.querySelectorAll('#chap button').forEach((b) => b.classList.toggle('on', +b.dataset.c === s.c));
+    document.querySelectorAll('#track i').forEach((el, k) => { el.className = k < cur ? 'done' : k === cur ? 'cur' : ''; });
+    $('cnt').textContent = `${cur + 1} / ${S.length}`;
+    try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) { /* hash not allowed */ }
+    if (playing) schedule();
+  }
+  function schedule() {
+    stopTimers();
+    const el = document.querySelector('#track i.cur');
+    const secs = durOf(S[cur]) / speed;
+    if ($('voice').checked && synth) {
+      try {
+        const u = new SpeechSynthesisUtterance(plain(S[cur].t + '. ' + S[cur].s));
+        u.rate = Math.min(2, 0.95 * speed);
+        u.onend = () => { if (playing) timer = setTimeout(() => advance(), 900); };
+        synth.speak(u);
+      } catch (e) { timer = setTimeout(advance, secs * 1000); }
+    } else timer = setTimeout(advance, secs * 1000);
+    if (el) { el.style.setProperty('--t', secs + 's'); el.classList.add('run'); }
+  }
+  function advance() { if (cur < S.length - 1) show(cur + 1); else setPlaying(false); }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; if (p) schedule(); else { stopTimers(); document.querySelectorAll('#track i.run').forEach((el) => el.classList.remove('run')); } }
+  $('play').onclick = () => setPlaying(!playing);
+  $('next').onclick = () => show(cur + 1);
+  $('prev').onclick = () => show(cur - 1);
+  $('speed').onchange = () => { speed = +$('speed').value; if (playing) schedule(); };
+  $('voice').onchange = () => { if (playing) schedule(); };
+  $('track').onclick = (e) => { const i = e.target.closest('i'); if (i) show(+i.dataset.i); };
+  $('chap').onclick = (e) => { const b = e.target.closest('button'); if (b) show(S.findIndex((s) => s.c === +b.dataset.c)); };
+  $('vis').addEventListener('pointerdown', () => { if (playing) setPlaying(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('select,input')) return;
+    if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  const fromHash = () => { const h = /^#s(\d+)$/.exec(location.hash); return h ? +h[1] - 1 : 0; };
+  window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== cur) show(i); });
+  show(fromHash());
+}
+}
+</script>
+</body>
+</html>

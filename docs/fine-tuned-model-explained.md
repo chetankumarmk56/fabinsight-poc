@@ -1,0 +1,228 @@
+# How the fine-tuned model picks the model: a complete guide
+
+*10 December 2026, updated 15 December for the round 9 model now in the app.* When the AI judge is down or switched off, Auto's model is picked by a fine-tuned **bge-base** that runs inside the app ([src/agent/model-select-tuned.ts](../src/agent/model-select-tuned.ts)). This guide explains what it learned, how it was trained, and how its answers become Fast, Balanced or Deep. The numbers and how they were measured are in [fine-tuning-experiment.md](fine-tuning-experiment.md).
+
+```mermaid
+flowchart TD
+  Q["Question, after up to three earlier ones"] --> T["Tokenizer: splits it into word pieces"]
+  T --> M["bge-base, fine-tuned: 12 layers"]
+  M --> V["Meaning vector: 768 numbers"]
+  V --> S["Scenario (7 kinds): also sets the budget"]
+  V --> R["Reasoning 1–5"]
+  V --> U["Subtasks 1–5"]
+  V --> O["Output 1–5"]
+  V --> C["Context 1–5"]
+  I["Input size: measured from the length"] --> W
+  R --> W["Weighted score: 0.3R + 0.25S + 0.2O + 0.15C + 0.1I"]
+  U --> W
+  O --> W
+  C --> W
+  W --> T{"Tier rule"}
+  S --> T
+  T --> F["Fast (Haiku): below 1.8"]
+  T --> B["Balanced (Sonnet): in between"]
+  T --> D["Deep (Opus): 3.4 and above, or root cause from 2.6"]
+```
+
+## In short
+
+**The model doesn't choose Haiku, Sonnet or Opus directly.** It copies the AI judge's scoring sheet.
+
+- **What the judge gives:** for every question, it names a scenario and gives four scores from 1 to 5.
+- **What the app does with those:** it has always turned those scores into a tier with a fixed formula.
+- **What the fine-tuned model learned:** to fill in the same sheet the judge would. The same formula then picks the model.
+
+So "classifying" a question is really five small classifications plus one formula:
+1. **Scenario:** one of 7 kinds.
+2. **Reasoning:** 1–5.
+3. **Subtasks:** 1–5.
+4. **Output:** 1–5.
+5. **Context:** 1–5.
+
+Input size is the one part that isn't learned: it's measured from the question's length.
+
+**Fine-tuning** means taking a model that already understands English and adjusting its internal numbers. It was shown about 22,200 questions with the judge's answers until it gave the same answers itself.
+
+## 1. What it copies: the judge's scoring sheet
+
+| Score | What it measures | 1 means | 5 means | Weight |
+|---|---|---|---|---|
+| Reasoning | Steps of thinking needed | Read a value | Root cause across several sources | 0.30 |
+| Subtasks | Separate data lookups or jobs | One tool | Many, or custom SQL | 0.25 |
+| Output | Size of the answer | One fact | A slide deck (4 = dashboard or Excel) | 0.20 |
+| Context | How much it leans on earlier questions | Stands alone | Can't be understood without them | 0.15 |
+| Input | Length of the question (measured) | Up to 40 tokens | Over 3,000 tokens | 0.10 |
+
+**The formula** ([src/agent/budget.ts](../src/agent/budget.ts)): weighted score = 0.3 × reasoning + 0.25 × subtasks + 0.2 × output + 0.15 × context + 0.1 × input.
+- **Below 1.8:** Fast (Haiku).
+- **3.4 and above:** Deep (Opus). A **root-cause** question is already Deep from 2.6.
+- **In between:** Balanced (Sonnet).
+
+Until 15 December 2026, Deep started at 3.0 for every question. Many questions scored right beside that line, so one point on one score changed the tier. The new rule sits where fewer questions fall and keeps root-cause questions on the strongest model.
+
+**Context counts only for a real follow-up** (a score of 4 or 5). After unrelated questions in the same chat, the judge gives 1, 2 or 3 more or less at random, so those all count as 1. A question therefore gets about the same tier late in a chat as in a new one.
+
+**Scenario** affects the tier only for root-cause questions. It mostly shapes the dollar budget, through the expected number of data rounds and the answer's length. It's one of: greeting, lookup, analysis, root cause, export, dashboard, deck.
+
+**Input size** is worked out, not learned. Tokens are estimated as characters ÷ 3.6, then:
+
+| Tokens | Input score |
+|---|---|
+| Up to 40 | 1 |
+| Up to 200 | 2 |
+| Up to 800 | 3 |
+| Up to 3,000 | 4 |
+| More | 5 |
+
+## 2. The training data
+
+**The model in the app (round 9, 15 December 2026)** learned from **22,195 questions**, all scored by the real AI judge exactly as the app asks it:
+
+| Questions | From | About |
+|---|---|---|
+| 2,485 | Round 1, 10 December | FAB-7 (details below) |
+| 4,110 | Round 2, 14 December | FAB-7, Siemens Opcenter, laser and photonics, other MES, messy wording |
+| 8,833 | Round 5, 14 December | MES end users and MES developers, at many kinds of plant |
+| 6,767 | Rounds 7 to 9, 15 December | General questions only lightly related to MES: explanations, emails, sums, Excel, code, small talk |
+
+- **Who wrote them:** Claude agents, each with its own kind of people and topics. Near-copies of any test question were removed.
+- **Cost of the judge's answers:** about $5.50 in all, test questions included: $0.42 for round 1 and $5.09 since.
+- **Validation:** 2,813 more questions, used to choose the best pass through the data.
+- **Test:** 1,981 questions kept out of training, each with three real-judge answers: 808 MES, 317 general, 856 from rounds 1 and 2. (23 of them, nearly all under four words such as "hi" or "list hot lots", also turn up in training. Leaving them out changes no score by more than 0.3 points.)
+
+**Round 1 (10 December), which everything builds on:**
+
+- **Questions:** 3,031 practice questions.
+  - 404 come from the earlier test sets.
+  - 2,627 were written by five Claude agents, each with its own focus: lookups and small talk; analysis and root cause; Excel, dashboards and decks; follow-up conversations; messy or misleading wording.
+- **Answers:** the Haiku judge scored every question exactly as it does in the app. That cost $0.42, including the test questions.
+- **Tier mix:** 1,063 Fast, 1,322 Balanced and 646 Deep.
+- **Scenario mix:**
+  - lookup 1,196
+  - root cause 497
+  - analysis 464
+  - export 264
+  - deck 256
+  - dashboard 237
+  - greeting 117
+- **How it was split:**
+  - **Learning:** 2,485 questions to learn from.
+  - **Validation:** 546 questions to check progress during training, which was a fifth of the new conversations, kept whole so a follow-up never sat on the other side from its first question.
+  - **Test:** 386 questions never used in training. These are 333 written by a separate writer that never saw the practice questions, plus 53 copies with typos.
+  - **Duplicates:** practice questions too close to a test question were removed.
+- **What the model reads:** up to three earlier questions and the new one, joined with " | " (until 15 December, only the previous one). For example: `How many lots are on hold right now? | and for ETCH?`. That's how it can tell a follow-up from a fresh question.
+
+The questions and the judge's scores are in `test/auto-eval/generated/`.
+
+## 3. The model: bge-base
+
+An **embedding model** reads text and outputs a fixed list of numbers, called a vector, that captures its meaning. Questions that mean similar things get similar numbers.
+
+**BAAI's bge-base-en-v1.5:**
+- **Size:** 12 layers and about 109 million internal numbers ("weights").
+- **Word table:** 23.4 million of those weights are a word table covering 30,522 word pieces.
+- **Output:** 768 numbers per question.
+- **Licence:** MIT.
+
+**Why bge-base:** until 15 December the app used its little sister bge-small (34 MB). Trained on the same questions, bge-base and ModernBERT (150 MB) both match the judge slightly more often. bge-base is the smaller and faster of the two (111 MB in 8 bits), fits on Vercel, and was the first to pass 90% on MES questions.
+
+**Why fine-tune at all:** as it comes, the model understands general English but not "what's hard for our fab agent". In the first tests, bge-small with only a simple classifier on top matched the judge on 76 of 100 new everyday questions; fine-tuned, it matched 96.
+
+## 4. The five "heads": turning 768 numbers into answers
+
+Each head is a small table of weights: 768 × 7 for scenario, and 768 × 5 for each score. They're stored in `models/fine-tuned-bge-base/heads.json`. (A sixth one, for the tier itself, helped in training; the app doesn't use it.)
+
+How one head works:
+1. Multiply the question's 768 numbers by the table. That gives one number per possible answer.
+2. Turn those numbers into chances that add up to 100% (a step called softmax).
+
+## 5. Fine-tuning, step by step
+
+1. **Start point:** BAAI's trained bge-base, plus the heads with random weights.
+2. **Batches:** take 16 questions at a time. Each goes through the model, the five heads, and out comes a set of chances.
+3. **Measure the error ("loss").** For each head, check how much chance it gave to the judge's actual answer. If it gave the right answer 95%, the loss is small; if 5%, it's large. The five losses are added up.
+4. **Adjust.** A method called backpropagation works out, for each weight, which direction reduces the loss. An optimiser (AdamW) then moves every weight a small step that way.
+   - **The model's weights move very gently** (learning rate 0.00003), so it keeps its English knowledge.
+   - **The heads move faster** (0.001), because they start from nothing.
+   - **The word table is frozen**, so its knowledge of rare words and typos stays as BAAI trained it.
+5. **Repeat.** One pass through all 22,195 questions is an epoch: 1,388 batches. It ran 5 epochs, and after each one the validation questions were checked for how often they got the real judge's tier:
+
+   | Epoch | 1 | 2 | 3 | 4 | 5 |
+   |---|---|---|---|---|---|
+   | Same tier as the judge | 86.5% | 88.2% | 88.5% | 88.6% | **88.7%** |
+
+   The best epoch is kept; here it was the last, though the gains had almost stopped by the third.
+6. **Cost:** 2 hours 23 minutes on a cloud machine's processor, with no graphics card.
+
+**Two training details:**
+- During training, 10% of the 768 numbers are randomly blanked ("dropout"), so the heads don't lean on any single number.
+- The vector is multiplied by 10 before the heads, which helps them become confident sooner.
+
+- Each question's target is the judge's answer. Where the judge scored a question two or three times, the target is shared between its answers.
+
+The training script is `finetune-v7.py` in `data/experiments/finetune-r5/`, with `--lr 3e-5 --epochs 5 --seed 1`.
+
+## 6. Reading the answer
+
+- **Scenario:** the likeliest one.
+- **Reasoning, subtasks and output:** the average of 1–5, weighted by the chances, then rounded. If subtasks is 50.6% "3" and 48.8% "4", the average is 3.49, which rounds to 3.
+- **Context:** the likeliest score, not an average. The judge nearly always gives 1 or 5, and averaging would land on a 3 it rarely uses.
+
+## 7. Two real questions, worked through
+
+These are the actual chances from the model in the app (round 9).
+
+**"Why did probe yield dip last week?"** (no earlier question)
+
+| Head | Chances | Result |
+|---|---|---|
+| Scenario | root cause 100.0% | root cause |
+| Reasoning | 4 = 91.4%, 5 = 8.6% (average 4.09) | 4 |
+| Subtasks | 4 = 83.9%, 3 = 16.0% (average 3.84) | 4 |
+| Output | 3 = 99.9% | 3 |
+| Context | 1 = 92.6% | 1 |
+| Input | 10 tokens (measured) | 1 |
+
+Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cause question and scores above 2.6, so it's **Deep (Opus)**. Asked three times, the real judge said 4-3-3 every time: 2.8, which is also Deep, so they agree. Under the old rule (Deep from 3.0 for everything) this was a miss, because the model's one different point, subtasks 4 instead of 3, crossed the line. Most misses look like that: one point on one score, right beside a cut-off.
+
+**"and for ETCH?"** after "How many lots are on hold right now?"
+- **What it reads:** the word pieces are `how many lots are on hold right now ? | and for etc ##h ?`.
+- **What it says:** it's a lookup (100.0%), reasoning, subtasks and output are all 1, and context is 5 (95.4%). It recognised the follow-up.
+- **The result:** 0.3 + 0.25 + 0.2 + 0.15×5 + 0.1 = **1.6, so Fast (Haiku)**. Context alone added 0.6.
+
+## 8. Packaging for the app
+
+- **Format:** the model was converted to ONNX, a standard format for running models outside Python. The weights are stored in 8 bits (111 MB) and turned back into full numbers when it loads. GitHub takes files up to 100 MB, so the model is kept in two parts that the app joins.
+- **How it runs:** the app uses `onnxruntime-node` and a JavaScript tokenizer, all inside the app with no API call. It takes about a second to load, then 80–100 ms a question, depending on how busy the processor is.
+- **Checked against Python:** Node gives the same answers as Python on 1,979 of the 1,981 test questions. The other two are long questions that the Python check cut short at 128 word pieces; the app reads up to 256.
+
+## 9. When it decides, and how well
+
+- **Judge on:** both score every question and the judge decides. The model line's tooltip says whether the model agreed.
+- **Judge down:** the model decides for the next minute. Fast picks step up to Balanced, because Haiku is probably down too.
+- **Judge off:** the model decides alone.
+- **Model can't run either:** the default model answers.
+
+**Accuracy, against the majority of three real-judge answers, on questions the model never trained on:**
+
+| Test | Questions | Same tier as the judge | The judge with itself |
+|---|---|---|---|
+| **MES**, end users and developers | 808 | **90.2%** | 96.7% |
+| MES, asked on their own (not later in a chat) | 516 | 90.7% | 97.0% |
+| **General**, lightly related to MES | 317 | **82.6%** | 95.6% |
+| Both together | 1,125 | 88.1% | 96.4% |
+| Rounds 1 and 2 | 856 | 91.5% | 98.0% |
+
+- **How sure these numbers are:** the same training from another random start scored 88.5% on MES, so expect 88–91% on your own questions, not exactly 90.2%.
+- **Before 15 December** the app's model scored 71.9% on the same MES questions. Better training data, the new Deep rule and the chat rule each closed part of the gap.
+- **Wrong by two tiers** (Fast instead of Deep, or the other way round) almost never happens.
+
+`node data/experiments/finetune-r5/app-check.ts` checks these numbers through the app's own code, and `npm run auto-eval:tuned` checks the first-round tests. [fine-tuning-experiment.md](fine-tuning-experiment.md) tells the whole story.
+
+## Limits
+
+- **It copies the judge, mistakes included.** Asked the same question twice, the judge picks the same tier about 96% of the time, so that's about the most any model copying it can reach. This one is at 88–92%, depending on the kind of question; the gap is mostly close calls next to a cut-off.
+- **Most training questions have one real-judge answer.** Where the judge wobbles, the model learned whichever answer it happened to give.
+- **No reasons in words.** Its reason line is only "reads like a lookup (99% sure)".
+- **Long questions get cut.** It reads at most 256 word pieces.
+- **The test questions were also written by Claude.** Real users' questions are the best next check.

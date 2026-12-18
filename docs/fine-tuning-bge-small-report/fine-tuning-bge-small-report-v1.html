@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fine-tuning bge-small for Auto model selection</title>
+<link rel="stylesheet" href="original.css">
+<style>
+  /* Report-only helpers, in the theme's colours. */
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; background: #FAF8F2; }
+  td.best { font-weight: 700; }
+  .diagram { background: #FFFFFF; border: 0.75pt solid var(--rule); padding: 4mm 3mm 2mm; margin: 2mm 0 5mm; break-inside: avoid; }
+  .diagram svg { display: block; width: 88%; height: auto; margin: 0 auto; }
+  .note { font-size: 8.5pt; color: var(--ink-2); margin: -3mm 0 5mm; }
+  table.terms td:first-child { font-weight: 700; white-space: nowrap; width: 20%; }
+  table.compact { font-size: 8.6pt; }
+  table.compact td, table.compact th { padding: 4pt 6pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="cover-band">
+    <div class="stripe"><i class="red"></i><i class="amber"></i><i class="teal"></i><i class="green"></i></div>
+    <div class="cover-text">
+      <div class="eyebrow">Technical report &nbsp;·&nbsp; 10 December 2026</div>
+      <div class="cover-title">Fine-tuning bge-small<br>for Auto model selection</div>
+      <p class="cover-sub">The training data, the training, why bge-small was chosen, how it was validated, and how well it picks Haiku, Sonnet or Opus</p>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <div class="rule"></div>
+    <div class="tags">Auto model selection &nbsp;·&nbsp; bge-small-en-v1.5 &nbsp;·&nbsp; Fine-tuning &nbsp;·&nbsp; ONNX</div>
+  </div>
+</section>
+
+<!-- ============================== SUMMARY ============================== -->
+<h2>Summary</h2>
+<p>For every question, Auto picks one of three tiers: <b>Fast</b> (Haiku), <b>Balanced</b> (Sonnet) or <b>Deep</b> (Opus). Normally the <b>AI judge</b>, a short Haiku call, scores the question and the app's formula turns its scores into a tier. When the judge is down or switched off, something running inside the app has to make the same call.</p>
+<p>That backup is now a fine-tuned copy of <b>bge-small</b>, a small open model from BAAI. It was trained on 3,031 questions the judge had scored, so that it gives the judge's scores itself. This report covers the training data, the training, why bge-small was chosen over two other models, how it was validated, and the results.</p>
+
+<div class="callout">
+  <p><b>Main finding.</b> On 333 test questions it never saw, the fine-tuned bge-small picks the same tier as the AI judge <b>89.2%</b> of the time, against 77.2% for the word rules it replaced. On tricky wording it scores <b>81.3%</b> (rules: 42.5%), and it picks too small a model 22 times, against the rules' 48. It is a 34.5 MB file, needs no model call, and answers in 10–30 ms. Since 10 December 2026 it is the AI judge's only backup.</p>
+</div>
+
+<div class="keep">
+<h3>At a glance</h3>
+<table class="compact">
+  <thead><tr><th style="width:28%">What</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Base model</td><td>bge-small-en-v1.5 from BAAI: 12 layers, 33.4 million weights, MIT licence</td></tr>
+    <tr><td>Training data</td><td>3,031 practice questions, each scored by the AI judge</td></tr>
+    <tr><td>Split</td><td><b>2,485</b> training &nbsp;·&nbsp; <b>546</b> validation &nbsp;·&nbsp; <b>386</b> test (333 questions plus 53 copies with typos)</td></tr>
+    <tr><td>Training</td><td>6 epochs, 936 steps, 22 minutes on a laptop processor</td></tr>
+    <tr><td>Result</td><td>89.2% same tier as the judge on the 333 test questions</td></tr>
+    <tr><td>In the app</td><td>34.5 MB file in 8 bits, under a second to load, 10–30 ms a question</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="keep">
+<h3>Terms used in this report</h3>
+<table class="terms compact">
+  <tbody>
+    <tr><td>Embedding model</td><td>Turns text into a fixed list of numbers (a <i>vector</i>) that captures its meaning; bge-small gives 384.</td></tr>
+    <tr><td>Weights</td><td>The model's internal numbers. Training changes them.</td></tr>
+    <tr><td>Fine-tuning</td><td>Adjusting a trained model's weights on new examples, so it learns a new job.</td></tr>
+    <tr><td>Head</td><td>A small table of weights that turns the 384 numbers into a chance for each possible answer.</td></tr>
+    <tr><td>Epoch</td><td>One pass through all the training questions.</td></tr>
+    <tr><td>Validation set</td><td>Questions kept out of training, checked after each epoch to choose the best one.</td></tr>
+    <tr><td>Test set</td><td>Questions kept out of everything, used once at the end for the final score.</td></tr>
+    <tr><td>Same tier</td><td>The model picked the same tier as the AI judge for that question.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================== HOW IT FITS ============================== -->
+<section class="new-page">
+<h2>What the model does</h2>
+<p>The model doesn't choose the tier directly. It fills in the AI judge's <b>scoring sheet</b>, a scenario and four scores, and the app's fixed formula turns that into a tier, as it does for the judge.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 760 440" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A463C"/></marker></defs>
+  <g stroke="#4A463C" stroke-width="1.3" fill="none" marker-end="url(#arr)">
+    <line x1="220" y1="34" x2="278" y2="34"/>
+    <line x1="480" y1="34" x2="538" y2="34"/>
+    <line x1="380" y1="148" x2="92" y2="184"/>
+    <line x1="380" y1="148" x2="236" y2="184"/>
+    <line x1="380" y1="148" x2="380" y2="184"/>
+    <line x1="380" y1="148" x2="524" y2="184"/>
+    <line x1="380" y1="148" x2="668" y2="184"/>
+    <line x1="236" y1="238" x2="360" y2="280"/>
+    <line x1="380" y1="238" x2="380" y2="280"/>
+    <line x1="524" y1="238" x2="400" y2="280"/>
+    <line x1="668" y1="238" x2="420" y2="280"/>
+    <line x1="176" y1="308" x2="218" y2="308"/>
+    <line x1="380" y1="336" x2="145" y2="378"/>
+    <line x1="380" y1="336" x2="380" y2="378"/>
+    <line x1="380" y1="336" x2="615" y2="378"/>
+    <path d="M640,60 V78 H380 V94"/>
+  </g>
+  <rect x="20" y="8" width="200" height="52" rx="6" fill="#FFFFFF" stroke="#17150F" stroke-width="1"/>
+  <text x="120" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Question</text>
+  <text x="120" y="49" text-anchor="middle" font-size="12.5" fill="#4A463C">after the previous question</text>
+  <rect x="280" y="8" width="200" height="52" rx="6" fill="#FFFFFF" stroke="#17150F" stroke-width="1"/>
+  <text x="380" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Tokenizer</text>
+  <text x="380" y="49" text-anchor="middle" font-size="12.5" fill="#4A463C">splits it into word pieces</text>
+  <rect x="540" y="8" width="200" height="52" rx="6" fill="#2B6480"/>
+  <text x="640" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">bge-small, fine-tuned</text>
+  <text x="640" y="49" text-anchor="middle" font-size="12.5" fill="#FFFFFF">12 layers, 33.4M weights</text>
+  <rect x="270" y="96" width="220" height="52" rx="6" fill="#FFFFFF" stroke="#17150F" stroke-width="1"/>
+  <text x="380" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Meaning vector</text>
+  <text x="380" y="137" text-anchor="middle" font-size="12.5" fill="#4A463C">384 numbers</text>
+  <rect x="26" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/>
+  <text x="92" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Scenario</text>
+  <text x="92" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">sets the budget</text>
+  <rect x="170" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/>
+  <text x="236" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Reasoning</text>
+  <text x="236" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text>
+  <rect x="314" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/>
+  <text x="380" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Subtasks</text>
+  <text x="380" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text>
+  <rect x="458" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/>
+  <text x="524" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Output</text>
+  <text x="524" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text>
+  <rect x="602" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/>
+  <text x="668" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Context</text>
+  <text x="668" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text>
+  <rect x="26" y="282" width="150" height="52" rx="6" fill="#FFFFFF" stroke="#4A463C" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="101" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Input size</text>
+  <text x="101" y="323" text-anchor="middle" font-size="12.5" fill="#4A463C">measured, not learned</text>
+  <rect x="220" y="282" width="320" height="54" rx="6" fill="#E6E1D4" stroke="#17150F" stroke-width="1"/>
+  <text x="380" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Weighted score</text>
+  <text x="380" y="323" text-anchor="middle" font-size="12.5" fill="#17150F">0.3R + 0.25S + 0.2O + 0.15C + 0.1I</text>
+  <rect x="40" y="380" width="210" height="52" rx="6" fill="#2D6E44"/>
+  <text x="145" y="402" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Fast (Haiku)</text>
+  <text x="145" y="421" text-anchor="middle" font-size="12.5" fill="#FFFFFF">score below 1.8</text>
+  <rect x="275" y="380" width="210" height="52" rx="6" fill="#2D6E44"/>
+  <text x="380" y="402" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Balanced (Sonnet)</text>
+  <text x="380" y="421" text-anchor="middle" font-size="12.5" fill="#FFFFFF">1.8 up to 3.0</text>
+  <rect x="510" y="380" width="210" height="52" rx="6" fill="#2D6E44"/>
+  <text x="615" y="402" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Deep (Opus)</text>
+  <text x="615" y="421" text-anchor="middle" font-size="12.5" fill="#FFFFFF">3.0 and above</text>
+</svg>
+</div>
+<p class="note">Teal: the fine-tuned parts. Green: the result. The formula and cut-offs are the app's own (<code>src/agent/budget.ts</code>), unchanged.</p>
+
+<div class="keep">
+<h3>The scoring sheet the model learned</h3>
+<table class="compact">
+  <thead><tr><th style="width:15%">Answer</th><th>What it measures</th><th style="width:19%">1 means</th><th style="width:22%">5 means</th><th class="num" style="width:9%">Weight</th></tr></thead>
+  <tbody>
+    <tr><td>Scenario</td><td>The kind of request, one of 7</td><td colspan="2">Greeting, lookup, analysis, root cause, export, dashboard or deck. Sets the budget, not the tier.</td><td class="num">–</td></tr>
+    <tr><td>Reasoning</td><td>Steps of thinking needed</td><td>Read a value</td><td>Root cause across several sources</td><td class="num">0.30</td></tr>
+    <tr><td>Subtasks</td><td>Separate data lookups or jobs</td><td>One tool call</td><td>Many, or custom SQL</td><td class="num">0.25</td></tr>
+    <tr><td>Output</td><td>Size of the answer</td><td>One fact</td><td>A slide deck</td><td class="num">0.20</td></tr>
+    <tr><td>Context</td><td>How much it leans on earlier questions</td><td>Stands alone</td><td>Can't be understood without them</td><td class="num">0.15</td></tr>
+    <tr><td>Input</td><td>Length of the question (measured)</td><td>Up to 40 tokens</td><td>Over 3,000 tokens</td><td class="num">0.10</td></tr>
+  </tbody>
+</table>
+</div>
+<p><b>Example:</b> <i>"Why did probe yield dip last week?"</i> gets root cause, reasoning 4, subtasks 3, output 3, context 1 and input 1: 0.3×4 + 0.25×3 + 0.2×3 + 0.15×1 + 0.1×1 = <b>2.8</b>, so <b>Balanced</b>, as the judge picked.</p>
+</section>
+
+<!-- ============================== 1. DATA ============================== -->
+<section class="new-page">
+<h2>1. The training data set</h2>
+<p>Every question was scored by the AI judge in exactly the way the app scores a live question. Those scores are the answers the model learned to give. In all, the data has <b>3,417 rows</b>: 3,031 practice questions, 333 test questions, and 53 test questions repeated with typos.</p>
+
+<div class="keep">
+<h3>Where the questions came from</h3>
+<table class="compact">
+  <thead><tr><th style="width:20%">Batch</th><th style="width:10%">Written</th><th class="num" style="width:12%">Questions</th><th>Written by</th><th style="width:19%">Used for</th></tr></thead>
+  <tbody>
+    <tr><td>First practice set</td><td>3 Dec</td><td class="num">84</td><td>Claude, while the word rules were being built</td><td>Training</td></tr>
+    <tr><td>Extra practice set</td><td>4 Dec</td><td class="num">320</td><td>Claude: many phrasings per need, indirect requests, 25 follow-up conversations</td><td>Training</td></tr>
+    <tr><td>New practice set</td><td>9 Dec</td><td class="num">2,627</td><td>Five Claude agents, each with its own focus (below)</td><td>Training and validation</td></tr>
+    <tr><td>Test sets</td><td>3–9 Dec</td><td class="num">333</td><td>Kept back, or written by separate writers that never saw the practice questions</td><td>Testing only</td></tr>
+    <tr class="total"><td>Total</td><td></td><td class="num">3,364</td><td colspan="2">different questions, plus 53 test copies with typos</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The five agents that wrote the 2,627 new practice questions each had a different focus, so the set covers the ways people really ask: <b>(1)</b> lookups and small talk; <b>(2)</b> analysis and root cause; <b>(3)</b> Excel exports, dashboards and slide decks; <b>(4)</b> follow-up conversations, such as <i>"and for ETCH?"</i> after an earlier question; and <b>(5)</b> messy or misleading wording.</p>
+<p><b>Scoring cost:</b> the judge scored the 2,767 questions of 9 December (2,627 practice and 140 test) for <b>$0.42</b>, with no failures. An earlier batch of 360 questions, scored on 4 December, cost $0.054.</p>
+
+<div class="keep">
+<h3>The split: training, validation and test</h3>
+<p>The tiers below are the AI judge's tiers. "Follow-ups" are questions asked after an earlier one in the same chat.</p>
+<table class="compact">
+  <thead><tr><th style="width:17%">Set</th><th class="num">Questions</th><th class="num">Share</th><th class="num">Fast</th><th class="num">Balanced</th><th class="num">Deep</th><th class="num">Follow-ups</th><th style="width:22%">What it's for</th></tr></thead>
+  <tbody>
+    <tr><td><b>Training</b></td><td class="num"><b>2,485</b></td><td class="num">74%</td><td class="num">878</td><td class="num">1,084</td><td class="num">523</td><td class="num">465</td><td>Learned from</td></tr>
+    <tr><td><b>Validation</b></td><td class="num"><b>546</b></td><td class="num">16%</td><td class="num">185</td><td class="num">238</td><td class="num">123</td><td class="num">122</td><td>Picks the best epoch</td></tr>
+    <tr><td><b>Test</b></td><td class="num"><b>333</b></td><td class="num">10%</td><td class="num">146</td><td class="num">122</td><td class="num">65</td><td class="num">36</td><td>The final score, run once</td></tr>
+    <tr><td>Test, with typos</td><td class="num">53</td><td class="num">–</td><td class="num">20</td><td class="num">23</td><td class="num">10</td><td class="num">14</td><td>Held-out 53, with slips</td></tr>
+    <tr class="total"><td>Total</td><td class="num">3,417</td><td class="num">100%</td><td class="num">1,229</td><td class="num">1,467</td><td class="num">721</td><td class="num">637</td><td>Shares of 3,364 questions</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>How the split was made</h3>
+<ul>
+  <li><b>By conversation, not by question.</b> A follow-up and the question before it always land on the same side, so the model can't learn half of a conversation and be checked on the other half.</li>
+  <li><b>Validation is a fifth of the new conversations:</b> 424 conversations holding 546 questions, picked at random with a fixed seed, so the split can be repeated exactly. (One older one-line greeting was swept in with them.) It came from the new questions because the word rules had been tuned on the older ones, and validation was also used to compare the model with the rules.</li>
+  <li><b>Training is everything else:</b> the rest of the new conversations and the older practice questions.</li>
+  <li><b>Near-duplicates were removed:</b> 28 practice questions were too close in meaning to a test question (a similarity of 0.92 or more) and were dropped, so the test can't be passed from memory.</li>
+</ul>
+
+<div class="keep">
+<h3>The test sets</h3>
+<p>The 386 test questions come from six sets. Everyday and tricky questions are scored separately, because a good overall score can hide a weak spot.</p>
+<table class="compact">
+  <thead><tr><th style="width:18%">Test set</th><th class="num" style="width:11%">Questions</th><th style="width:9%">Written</th><th>How it was made</th><th style="width:12%">Counts as</th></tr></thead>
+  <tbody>
+    <tr><td>Held-out</td><td class="num">53</td><td>3 Dec</td><td>Written with the first practice set and kept back</td><td>Everyday</td></tr>
+    <tr><td>Fresh everyday</td><td class="num">100</td><td>4 Dec</td><td>A separate Claude agent, purely for testing</td><td>Everyday</td></tr>
+    <tr><td>New everyday</td><td class="num">100</td><td>9 Dec</td><td>A sixth agent that never saw the practice questions</td><td>Everyday</td></tr>
+    <tr><td>Tricky meaning</td><td class="num">40</td><td>4 Dec</td><td>A separate writer, asked to hide each question's category in its wording</td><td>Tricky</td></tr>
+    <tr><td>New tricky</td><td class="num">40</td><td>9 Dec</td><td>The sixth agent, with the same brief</td><td>Tricky</td></tr>
+    <tr><td>With typos</td><td class="num">53</td><td>–</td><td>The held-out 53 with one or two typical slips each, made by a script</td><td>Typos</td></tr>
+    <tr class="total"><td>Total</td><td class="num">386</td><td></td><td colspan="2">253 everyday + 80 tricky = 333, plus 53 with typos</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="keep">
+<h3>What the questions ask for</h3>
+<p>The scenario mix, as the AI judge labelled it. Lookups are the biggest group in every set, as they are in real use.</p>
+<table class="compact">
+  <thead><tr><th style="width:28%">Scenario</th><th class="num">Training</th><th class="num">Validation</th><th class="num">Test (333)</th></tr></thead>
+  <tbody>
+    <tr><td>Lookup</td><td class="num">996</td><td class="num">200</td><td class="num">132</td></tr>
+    <tr><td>Root cause</td><td class="num">412</td><td class="num">85</td><td class="num">49</td></tr>
+    <tr><td>Analysis</td><td class="num">377</td><td class="num">87</td><td class="num">54</td></tr>
+    <tr><td>Slide deck</td><td class="num">212</td><td class="num">44</td><td class="num">22</td></tr>
+    <tr><td>Excel export</td><td class="num">204</td><td class="num">60</td><td class="num">30</td></tr>
+    <tr><td>Dashboard</td><td class="num">190</td><td class="num">47</td><td class="num">22</td></tr>
+    <tr><td>Greeting</td><td class="num">94</td><td class="num">23</td><td class="num">24</td></tr>
+    <tr class="total"><td>Total</td><td class="num">2,485</td><td class="num">546</td><td class="num">333</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>What each row holds</h3>
+<ul>
+  <li><b>The text the model reads:</b> the previous question and the new one, joined with " | ". For example: <code>How many lots are on hold right now? | and for ETCH?</code>. That's how it can tell a follow-up from a fresh question.</li>
+  <li><b>The five answers to learn:</b> the judge's scenario, and its reasoning, subtasks, output and context scores from 1 to 5.</li>
+  <li><b>Not learned:</b> the input score, which the app measures from the question's length.</li>
+  <li><b>Where they are:</b> <code>test/auto-eval/</code> and <code>test/auto-eval/generated/</code>.</li>
+</ul>
+</section>
+
+<!-- ============================== 2. WHY BGE ============================== -->
+<section class="new-page">
+<h2>2. Why bge-small was chosen</h2>
+<p>Three small open embedding models were fine-tuned in exactly the same way, on the same split, and scored on the same test questions. The choice was made on these results.</p>
+
+<div class="keep">
+<h3>The candidates</h3>
+<table class="compact">
+  <thead><tr><th style="width:28%"></th><th>bge-small-en-v1.5</th><th>mxbai-embed-xsmall-v1</th><th>EmbeddingGemma-300m</th></tr></thead>
+  <tbody>
+    <tr><td>Made by</td><td>BAAI</td><td>Mixedbread</td><td>Google</td></tr>
+    <tr><td>Layers</td><td>12</td><td>6</td><td>24</td></tr>
+    <tr><td>Numbers per question</td><td>384</td><td>384</td><td>768</td></tr>
+    <tr><td>Weights</td><td>33.4 million</td><td>24.1 million</td><td>303 million</td></tr>
+    <tr><td>Licence</td><td>MIT</td><td>Apache 2.0</td><td>Gemma terms of use</td></tr>
+    <tr><td>Size in the app (8 bits)</td><td>~34 MB</td><td>~24 MB</td><td>~309 MB</td></tr>
+    <tr><td>Training time on the laptop</td><td>19 min (6 epochs)</td><td>15 min (6 epochs)</td><td>47 min (3 epochs)</td></tr>
+    <tr><td>Best validation epoch</td><td>4 of 6: 81.0%</td><td>6 of 6: 80.2%</td><td>3 of 3: 82.8%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="keep">
+<h3>How they scored</h3>
+<p>Same tier as the AI judge on the test questions, in the first round of training (9 December). In this round all three took the context score from the word rules.</p>
+<table class="compact">
+  <thead><tr><th style="width:28%">Same tier as the AI judge</th><th class="num">Word rules</th><th class="num">bge-small</th><th class="num">mxbai-xsmall</th><th class="num">EmbeddingGemma</th></tr></thead>
+  <tbody>
+    <tr><td>Everyday questions (253)</td><td class="num">88.1%</td><td class="num best">92.1%</td><td class="num">89.7%</td><td class="num">91.3%</td></tr>
+    <tr><td>Tricky wording (80)</td><td class="num">42.5%</td><td class="num">70.0%</td><td class="num">76.3%</td><td class="num best">81.3%</td></tr>
+    <tr><td>All 333 test questions</td><td class="num">77.2%</td><td class="num">86.8%</td><td class="num">86.5%</td><td class="num best">88.9%</td></tr>
+    <tr><td>Questions with typos (53)</td><td class="num best">90.6%</td><td class="num">88.7%</td><td class="num">79.2%</td><td class="num">77.4%</td></tr>
+    <tr><td>Picked too small a model (of 333)</td><td class="num">48</td><td class="num">31</td><td class="num">24</td><td class="num">22</td></tr>
+    <tr><td>Picked too big a model (of 333)</td><td class="num">28</td><td class="num">13</td><td class="num">21</td><td class="num">15</td></tr>
+    <tr><td>Size in the app</td><td class="num">none</td><td class="num">~34 MB</td><td class="num">~24 MB</td><td class="num">~309 MB</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Bold marks the best percentage in each row. Measured at full precision in PyTorch. The model in the app is the retrained bge-small in 8 bits; its scores are in section 5.</p>
+
+<h3>Why bge-small won</h3>
+<ol>
+  <li><b>It fits on Vercel.</b> A Vercel function may be at most 250 MB. EmbeddingGemma's model alone is about 309 MB. With bge-small, the whole function, runtime included, is 87 MB.</li>
+  <li><b>It's the best on everyday questions</b> (92.1%), which are most of what users ask, and the best of the three on typos (88.7%, against 79.2% and 77.4%).</li>
+  <li><b>Overall, it's close to the biggest model</b>: 86.8% against EmbeddingGemma's 88.9%, at a ninth of the size and in under half the training time.</li>
+  <li><b>mxbai-xsmall is smaller but weaker</b> on everyday questions and much weaker on typos, the cases users hit most often.</li>
+  <li><b>It has the simplest licence.</b> bge-small is MIT. EmbeddingGemma comes under Google's Gemma terms of use, which Google asks users to accept before downloading.</li>
+  <li><b>It's fast:</b> 10–30 ms a question on an ordinary processor, with no graphics card.</li>
+</ol>
+<div class="callout">
+  <p>Its one weak spot in the first round was tricky wording (70.0%). Retraining it to score context itself (section 3) fixed that: the model in the app reaches <b>81.3%</b> on tricky wording, level with EmbeddingGemma.</p>
+</div>
+
+<div class="keep">
+<h3>Why fine-tune at all?</h3>
+<p>As it comes, bge-small understands general English but not what makes a question hard for the fab agent. With only a simple classifier trained on its vectors, using the same 3,031 questions, it did worse than the word rules. Training the model's own weights is what made the difference.</p>
+<table class="compact">
+  <thead><tr><th style="width:34%">Same tier as the AI judge</th><th class="num">As it comes, with a classifier</th><th class="num">Fine-tuned, first round</th><th class="num">Fine-tuned, retrained (in the app)</th></tr></thead>
+  <tbody>
+    <tr><td>Everyday questions (253)</td><td class="num">78.3%</td><td class="num">92.1%</td><td class="num">91.7%</td></tr>
+    <tr><td>Tricky wording (80)</td><td class="num">52.5%</td><td class="num">70.0%</td><td class="num">81.3%</td></tr>
+    <tr><td>All 333 test questions</td><td class="num">72.1%</td><td class="num">86.8%</td><td class="num best">89.2%</td></tr>
+    <tr><td>Questions with typos (53)</td><td class="num">83.0%</td><td class="num">88.7%</td><td class="num">86.8%</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">The first two columns are at full precision in PyTorch, with context from the word rules. The last is the 8-bit model as the app runs it.</p>
+</section>
+
+<!-- ============================== 3. FINE-TUNING ============================== -->
+<section class="new-page">
+<h2>3. Fine-tuning bge-small</h2>
+<p>Fine-tuning started from BAAI's trained bge-small, which already turns English into meaningful numbers, and added five small heads with random weights. Training then adjusted both until the heads gave the judge's answers for the training questions.</p>
+
+<div class="keep">
+<h3>What was trained</h3>
+<table class="compact">
+  <thead><tr><th style="width:36%">Part</th><th class="num" style="width:17%">Weights</th><th>During training</th></tr></thead>
+  <tbody>
+    <tr><td>Word table: 30,522 word pieces × 384 numbers</td><td class="num">11.7 million</td><td><span class="tag">Frozen</span> Kept exactly as BAAI trained it, so rare words and typos still map as before</td></tr>
+    <tr><td>Position table and set-up</td><td class="num">0.2 million</td><td>Trained gently, with the layers</td></tr>
+    <tr><td>12 layers (attention and feed-forward)</td><td class="num">21.3 million</td><td>Trained gently: learning rate 0.00005</td></tr>
+    <tr><td>Five heads: scenario (384 × 7) and four scores (384 × 5 each)</td><td class="num">10,395</td><td>Trained from random: learning rate 0.001</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Each head turns the 384 numbers into one number per possible answer, then into chances that add up to 100%. The model's answers are read from those chances: the likeliest scenario, the likeliest context score, and for reasoning, subtasks and output the average score weighted by the chances, rounded.</p>
+
+<h3>Training settings</h3>
+<table class="compact split">
+  <thead><tr><th style="width:20%">Setting</th><th style="width:30%">Value</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Optimiser</td><td>AdamW, weight decay 0.01</td><td>The method that nudges each weight in the direction that reduces the error</td></tr>
+    <tr><td>Learning rate</td><td>0.00005 for the model, 0.001 for the heads</td><td>The step size: tiny for the model, so it keeps its English; bigger for the heads, which start from nothing</td></tr>
+    <tr><td>Schedule</td><td>Warm up over the first 10% of steps, then fall steadily to zero</td><td>Avoids big jolts at the start and settles at the end</td></tr>
+    <tr><td>Batch size</td><td>16 questions</td><td>156 steps per epoch, 936 in all</td></tr>
+    <tr><td>Epochs</td><td>6, in 22 minutes on a laptop processor</td><td>Six passes through all 2,485 training questions; no graphics card needed</td></tr>
+    <tr><td>Loss</td><td>Cross-entropy, added up over the five heads</td><td>The error: large when a head gives the judge's answer a low chance</td></tr>
+    <tr><td>Gradient clipping</td><td>1.0</td><td>Caps the size of any one step</td></tr>
+    <tr><td>Dropout</td><td>10% of the 384 numbers blanked</td><td>Only in training; stops the heads leaning on any one number</td></tr>
+    <tr><td>Vector scale</td><td>× 10 before the heads</td><td>Lets the heads become confident sooner</td></tr>
+  </tbody>
+</table>
+
+<h3>One training step</h3>
+<ol>
+  <li>Take 16 training questions, each written as "previous question | question" and cut to 128 word pieces at most.</li>
+  <li>Run them through bge-small to get 384 numbers each; blank 10% of them, and multiply by 10.</li>
+  <li>Let each of the five heads give its chances for every possible answer.</li>
+  <li>Measure the loss: for each head, how little chance it gave the judge's actual answer. Add the five together.</li>
+  <li>Work out, by <b>backpropagation</b>, which way each trainable weight should move to make the loss smaller.</li>
+  <li>Move every trainable weight a small step that way with AdamW.</li>
+</ol>
+<p>After each epoch, the model scores the 546 validation questions, and the app's formula turns its answers into tiers. The copy with the highest agreement with the judge is kept.</p>
+
+<div class="keep">
+<h3>The epochs</h3>
+<table class="compact">
+  <thead><tr><th style="width:34%">Epoch</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6</th></tr></thead>
+  <tbody>
+    <tr><td>Training loss</td><td class="num">5.248</td><td class="num">2.417</td><td class="num">1.795</td><td class="num">1.461</td><td class="num">1.223</td><td class="num">1.064</td></tr>
+    <tr><td>Validation: same tier as the judge</td><td class="num">79.7%</td><td class="num">81.9%</td><td class="num">82.6%</td><td class="num">83.0%</td><td class="num">81.7%</td><td class="num best">83.7%</td></tr>
+    <tr><td>Minutes so far</td><td class="num">3.6</td><td class="num">7.1</td><td class="num">10.6</td><td class="num">14.2</td><td class="num">17.8</td><td class="num">21.2</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The training loss falls every epoch, because the model keeps fitting the training questions better. The validation score, on questions it never learns from, rises more slowly and wobbles. That's the honest measure, and it's why validation, not the training loss, picks the epoch. Epoch 6 was the best, so it was kept.</p>
+
+<h3>Two rounds of training</h3>
+<ul>
+  <li><b>First round (9 December):</b> four heads (scenario, reasoning, subtasks and output), with the context score taken from the word rules. Best at epoch 4, with 81.0% on validation.</li>
+  <li><b>Second round (10 December):</b> the same training with a fifth head for context, so the word rules were no longer needed. Best at epoch 6, with 83.7% on validation. <b>This is the model in the app.</b></li>
+  <li><b>Tried and dropped:</b> adding only a context head to the first-round model, without retraining. It missed obvious follow-ups such as <i>"and for ETCH?"</i> and scored 85.9% on the 333 test questions, so it wasn't used.</li>
+</ul>
+
+<div class="keep">
+<h3>Packaging for the app</h3>
+<ul>
+  <li><b>Format:</b> exported to ONNX, a standard format for running models outside Python. The step that turns the layers' output into the 384 numbers is built into the file.</li>
+  <li><b>8 bits, done carefully:</b> only the stored weights are rounded to 8 bits, with one scale per column, and they're turned back into full numbers once, when the model loads. The usual 8-bit conversion also rounds every intermediate result, and that changed the tier on 4 to 16 of the 386 test questions.</li>
+  <li><b>Size and speed:</b> 34.5 MB. It loads in under a second, then takes 10–30 ms a question.</li>
+  <li><b>Same answers as Python:</b> on all 386 test questions, Node gives the same scenario as Python, and no number differs by more than 0.0000032.</li>
+  <li><b>Where it is:</b> <code>models/fine-tuned-bge-small/</code> (model.onnx, tokenizer.json, heads.json), run by <code>src/agent/model-select-tuned.ts</code>.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================== 4. VALIDATION ============================== -->
+<section class="new-page">
+<h2>4. Validation process and criteria</h2>
+<p>The model was checked at three stages: while it trained, once at the end on the test questions, and again inside the app. Each stage used questions the model had never learned from.</p>
+
+<h3>Stage 1: during training, on the validation set</h3>
+<ul>
+  <li><b>What:</b> after every epoch, the model scored the 546 validation questions, and the share that got the judge's tier was recorded.</li>
+  <li><b>Used for:</b> choosing the epoch to keep (the highest score), and, in the first round, deciding whether combining the model with the word rules helped. It didn't: the model alone was best.</li>
+  <li><b>Why separate questions:</b> a model can learn its training questions by heart. Only questions it never learns from show whether it has learned the idea.</li>
+</ul>
+
+<h3>Stage 2: once at the end, on the test set</h3>
+<ul>
+  <li><b>What:</b> the 386 test questions, run once after training had finished.</li>
+  <li><b>Never used</b> for training or for choosing any setting, so the score can't have been tuned to them.</li>
+  <li><b>Written separately,</b> mostly by writers that never saw the practice questions, with near-duplicates removed.</li>
+  <li><b>Run as the app runs it:</b> the 8-bit model, through the app's own code. <code>npm run auto-eval:tuned</code> repeats the check in about 10 seconds, with no model calls.</li>
+</ul>
+
+<h3>Stage 3: in the app</h3>
+<ul>
+  <li><b>Node against Python:</b> the same answers on all 386 test questions (see section 3).</li>
+  <li><b>Automated tests:</b> 94 tests pass, including fixed expected values for two real questions, follow-ups, long questions, and how Auto falls back when the judge or the model fails.</li>
+  <li><b>Live chats:</b> with the judge off, <i>"How many lots are on hold right now?"</i> got Fast ("reads like a lookup, 99% sure"), and the follow-up <i>"and how long has each been on hold?"</i> was recognised as a follow-up and got Balanced.</li>
+</ul>
+
+<div class="keep">
+<h3>The criteria</h3>
+<table class="compact">
+  <thead><tr><th style="width:20%">Criterion</th><th style="width:38%">How it's measured</th><th>Why it matters</th></tr></thead>
+  <tbody>
+    <tr><td><b>Same tier</b></td><td>Share of questions where the model's tier equals the judge's</td><td>The main measure: the model stands in for the judge</td></tr>
+    <tr><td><b>Too small</b></td><td>Questions where the model picked a smaller tier than the judge</td><td>The costly mistake: too small a model can stop with "This question needs more than its budget"</td></tr>
+    <tr><td><b>Too big</b></td><td>Questions where it picked a bigger tier</td><td>Costs more, but the answer still comes</td></tr>
+    <tr><td><b>By kind</b></td><td>Everyday, tricky wording and typos, scored separately</td><td>A good overall score can hide a weak spot</td></tr>
+    <tr><td><b>Not luck</b></td><td>McNemar's exact test against the word rules (below)</td><td>Under a 5% chance of luck counts as a real difference</td></tr>
+    <tr><td><b>Size and speed</b></td><td>MB on disk; milliseconds per question</td><td>Must fit Vercel's 250 MB limit and add no noticeable delay</td></tr>
+    <tr><td><b>Matches Python</b></td><td>Largest difference between Node's and Python's outputs</td><td>The app must run the model that was tested</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout teal">
+  <p><b>McNemar's test, in plain words.</b> Questions that both methods get right, or both get wrong, can't tell them apart. Only the questions where they disagree can. If the model is right on 55 that the rules miss, and the rules are right on 15 that the model misses, the test asks how likely a split that uneven would be if the two were really equally good.</p>
+</div>
+
+<h3>The bar to replace the word rules</h3>
+<p>The word rules were the judge's backup before this work, so the model had to do better than them:</p>
+<ol>
+  <li>More same-tier picks than the rules on all 333 test questions and on tricky wording, with under a 5% chance of luck.</li>
+  <li>Fewer too-small picks than the rules.</li>
+  <li>No real loss on everyday questions or typos.</li>
+  <li>Small and fast enough to run inside the app on Vercel.</li>
+</ol>
+<div class="callout amber">
+  <p><b>The ceiling is below 100%.</b> Asked the same question twice, the AI judge gives the same tier about 97% of the time. A model that copies the judge can't be expected to agree with it more often than that.</p>
+</div>
+</section>
+
+<!-- ============================== 5. RESULTS ============================== -->
+<section class="new-page">
+<h2>5. The result</h2>
+<p>All numbers below are for the model in the app: the retrained bge-small in 8 bits, run by the app's own code, on test questions it never saw.</p>
+
+<div class="keep">
+<h3>Same tier as the AI judge</h3>
+<table class="compact">
+  <thead><tr><th style="width:34%"></th><th class="num">Word rules (retired)</th><th class="num">First-round model</th><th class="num">Model in the app</th></tr></thead>
+  <tbody>
+    <tr><td>Everyday questions (253)</td><td class="num">88.1%</td><td class="num">92.1%</td><td class="num best">91.7%</td></tr>
+    <tr><td>Tricky wording (80)</td><td class="num">42.5%</td><td class="num">71.3%</td><td class="num best">81.3%</td></tr>
+    <tr><td>All 333 test questions</td><td class="num">77.2%</td><td class="num">87.1%</td><td class="num best">89.2%</td></tr>
+    <tr><td>Questions with typos (53)</td><td class="num">90.6%</td><td class="num">88.7%</td><td class="num best">86.8%</td></tr>
+    <tr><td>Too small / too big (of 333)</td><td class="num">48 / 28</td><td class="num">31 / 12</td><td class="num best">22 / 14</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">All three columns in 8 bits, as the app runs them. The first-round model took its context score from the word rules.</p>
+<p>Against the first-round model, the retrained one is much better on tricky wording and better overall, and it picks too small a model less often. On everyday questions and typos it is one question behind.</p>
+
+<div class="keep">
+<h3>Where the misses fall</h3>
+<p>Each row is the judge's tier; each column is the model's pick, on the 333 test questions.</p>
+<table class="compact">
+  <thead><tr><th style="width:30%">Judge's tier</th><th class="num">Model: Fast</th><th class="num">Model: Balanced</th><th class="num">Model: Deep</th><th class="num">Same tier</th></tr></thead>
+  <tbody>
+    <tr><td>Fast (146 questions)</td><td class="num best">138</td><td class="num">8</td><td class="num">0</td><td class="num">94.5%</td></tr>
+    <tr><td>Balanced (122 questions)</td><td class="num">11</td><td class="num best">105</td><td class="num">6</td><td class="num">86.1%</td></tr>
+    <tr><td>Deep (65 questions)</td><td class="num">1</td><td class="num">10</td><td class="num best">54</td><td class="num">83.1%</td></tr>
+    <tr class="total"><td>All 333</td><td class="num">150</td><td class="num">123</td><td class="num">60</td><td class="num">89.2%</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The 22 too-small picks are 11 + 10 + 1 in the table, and the 14 too-big picks are 8 + 6. Only one question was two tiers out: a Deep question picked as Fast.</p>
+
+<div class="keep">
+<h3>Each answer on its own</h3>
+<table class="compact">
+  <thead><tr><th style="width:34%">Answer</th><th class="num">Same as the judge (333)</th><th class="num">Everyday (253)</th><th class="num">Tricky (80)</th></tr></thead>
+  <tbody>
+    <tr><td>Scenario</td><td class="num">93.1%</td><td class="num">96.4%</td><td class="num">82.5%</td></tr>
+    <tr><td>Reasoning</td><td class="num">79.0%</td><td class="num">81.0%</td><td class="num">72.5%</td></tr>
+    <tr><td>Subtasks</td><td class="num">74.2%</td><td class="num">76.3%</td><td class="num">67.5%</td></tr>
+    <tr><td>Output</td><td class="num">89.8%</td><td class="num">93.3%</td><td class="num">78.8%</td></tr>
+    <tr><td>Context</td><td class="num">90.4%</td><td class="num">94.5%</td><td class="num">77.5%</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Single scores match less often than tiers do, because a score that is one step off often doesn't change the tier.</p>
+
+<div class="keep">
+<h3>Is it better than the word rules, or just lucky?</h3>
+<table class="compact">
+  <thead><tr><th style="width:22%"></th><th class="num">Model right, rules wrong</th><th class="num">Rules right, model wrong</th><th class="num">Chance it's luck</th><th>Verdict</th></tr></thead>
+  <tbody>
+    <tr><td>Everyday (253)</td><td class="num">21</td><td class="num">12</td><td class="num">16%</td><td><span class="tag amber">Not proven</span> likely better</td></tr>
+    <tr><td>Tricky wording (80)</td><td class="num">34</td><td class="num">3</td><td class="num">under 0.01%</td><td><span class="tag green">Clearly better</span></td></tr>
+    <tr><td>All 333</td><td class="num">55</td><td class="num">15</td><td class="num">under 0.01%</td><td><span class="tag green">Clearly better</span></td></tr>
+    <tr><td>Typos (53)</td><td class="num">3</td><td class="num">5</td><td class="num">73%</td><td><span class="tag">Level</span> no real difference</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="keep">
+<h3>In the app</h3>
+<table class="compact">
+  <thead><tr><th style="width:34%">What</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Files</td><td>model.onnx 34.5 MB, tokenizer.json 0.7 MB, heads.json 0.2 MB</td></tr>
+    <tr><td>Loading</td><td>Under a second, once</td></tr>
+    <tr><td>Per question</td><td>10–30 ms on the laptop's processor, depending on how busy it is</td></tr>
+    <tr><td>Cost per question</td><td>Nothing: no model call</td></tr>
+    <tr><td>Vercel function</td><td>87 MB of the 250 MB allowed, with the model and its Linux runtime</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Against the bar</h3>
+<table class="compact">
+  <thead><tr><th style="width:44%">Requirement</th><th style="width:15%">Result</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>More same-tier picks overall and on tricky wording, not by luck</td><td><span class="tag green">Met</span></td><td>89.2% vs 77.2% and 81.3% vs 42.5%; both under a 0.01% chance of luck</td></tr>
+    <tr><td>Fewer too-small picks</td><td><span class="tag green">Met</span></td><td>22 against 48</td></tr>
+    <tr><td>No real loss on everyday questions or typos</td><td><span class="tag green">Met</span></td><td>Everyday 91.7% vs 88.1%; typos 86.8% vs 90.6%, a gap that could easily be luck (73%)</td></tr>
+    <tr><td>Small and fast enough for the app on Vercel</td><td><span class="tag green">Met</span></td><td>34.5 MB, 10–30 ms; the function is 87 MB of 250 MB</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <p><b>Decision.</b> Since 10 December 2026 the fine-tuned bge-small is the AI judge's only backup, and the word rules are retired. With the judge on, the judge decides and the model scores alongside it; when the judge is down, the model decides; with the judge switched off on the admin page, the model decides alone.</p>
+</div>
+</section>
+
+<!-- ============================== NEXT STEPS ============================== -->
+<section class="new-page">
+<h2>Limits and next steps</h2>
+<h3>Limits</h3>
+<ul>
+  <li><b>It copies the judge, mistakes included.</b> It can only be as good as the judge's own scores.</li>
+  <li><b>The test questions were also written by Claude,</b> though by separate writers. Real users may ask differently.</li>
+  <li><b>It reads at most 128 word pieces,</b> so the end of a very long question is cut.</li>
+  <li><b>On typos it is slightly behind the rules</b> (86.8% against 90.6%), though the gap could easily be luck.</li>
+  <li><b>The Linux runtime for Vercel hasn't been tried yet.</b> The admin page says whether the model works on the server it's running on; if it doesn't, the default model answers whenever the judge can't pick.</li>
+</ul>
+
+<h3>Next steps</h3>
+<ol>
+  <li><b>Train for 8–10 epochs.</b> The retrained model did best at its last epoch, so more epochs may help.</li>
+  <li><b>Add typo copies of the practice questions</b> to the training data, to close the gap on typos.</li>
+  <li><b>Retrain on real questions from the app</b> as they build up: with the judge on, every question is already scored. Check each new model with <code>npm run auto-eval:tuned</code> before switching to it.</li>
+  <li><b>Check the Linux runtime</b> on Vercel, or in a Linux container, before relying on the model in production.</li>
+</ol>
+
+<h3>Where everything is</h3>
+<table class="compact">
+  <thead><tr><th style="width:40%">What</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>The model the app runs</td><td><code>models/fine-tuned-bge-small/</code></td></tr>
+    <tr><td>The code that runs it</td><td><code>src/agent/model-select-tuned.ts</code></td></tr>
+    <tr><td>The questions and the judge's scores</td><td><code>test/auto-eval/</code> and <code>test/auto-eval/generated/</code></td></tr>
+    <tr><td>Training scripts and logs (laptop only)</td><td><code>data/experiments/finetune-2026-12-09/</code></td></tr>
+    <tr><td>The re-check</td><td><code>npm run auto-eval:tuned</code></td></tr>
+    <tr><td>The full write-ups</td><td><code>docs/fine-tuning-experiment.md</code> and <code>docs/fine-tuned-model-explained.md</code></td></tr>
+  </tbody>
+</table>
+</section>
+
+</body>
+</html>

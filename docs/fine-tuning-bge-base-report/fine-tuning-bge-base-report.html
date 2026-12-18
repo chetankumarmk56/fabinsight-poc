@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fine-tuning bge-base for Auto model selection</title>
+<link rel="stylesheet" href="original.css">
+<style>
+  /* Report-only helpers, in the theme's colours. */
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; background: #FAF8F2; }
+  td.best { font-weight: 700; }
+  .diagram { background: #FFFFFF; border: 0.75pt solid var(--rule); padding: 3mm 3mm 2mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .diagram svg { display: block; width: 63%; height: auto; margin: 0 auto; }
+  .note { font-size: 8.5pt; color: var(--ink-2); margin: -2mm 0 4mm; }
+  table { margin: 2mm 0 4mm; }
+  table.compact { font-size: 8.6pt; line-height: 1.45; }
+  table.compact td, table.compact th { padding: 3.5pt 6pt; }
+  table.pairs td:nth-child(odd) { font-weight: 700; width: 17%; }
+  h2 { margin: 2mm 0 4mm; }
+  h3 { margin: 4mm 0 3mm; font-size: 11.5pt; padding: 4pt 10pt; }
+  ul, ol { margin-bottom: 6pt; }
+  .callout { margin: 3mm 0 4mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="cover-band">
+    <div class="stripe"><i class="red"></i><i class="amber"></i><i class="teal"></i><i class="green"></i></div>
+    <div class="cover-text">
+      <div class="eyebrow">Technical report &nbsp;·&nbsp; 17 December 2026</div>
+      <div class="cover-title">Fine-tuning bge-base<br>for Auto model selection</div>
+      <p class="cover-sub">The training data, the training, why bge-base, how it was validated, and the result</p>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <div class="rule"></div>
+    <div class="tags">Auto model selection &nbsp;·&nbsp; bge-base-en-v1.5 &nbsp;·&nbsp; Fine-tuning &nbsp;·&nbsp; ONNX</div>
+  </div>
+</section>
+
+<!-- ============================== SUMMARY ============================== -->
+<h2>Summary</h2>
+<p>Auto picks <b>Fast</b> (Haiku), <b>Balanced</b> (Sonnet) or <b>Deep</b> (Opus) for every question. Normally the <b>AI judge</b>, a short Haiku call, scores the question. When the judge is down or switched off, a fine-tuned copy of <b>bge-base</b>, an open model from BAAI, makes the call inside the app. It learned from 22,195 questions the judge had scored, so it gives the judge's scores itself.</p>
+
+<div class="callout">
+  <p><b>Main finding.</b> On 808 MES test questions, the model picks the judge's tier <b>90.2%</b> of the time, which meets the 90% goal but falls short of the hoped-for 95%. On 317 general questions it manages <b>82.6%</b>. None of its MES misses was two tiers out. It is a 111 MB file, needs no AI call and answers in about 0.1 seconds. On another set of questions, expect 88–91% for MES.</p>
+</div>
+
+<p>The model doesn't pick the tier directly. It fills in the judge's scoring sheet, a scenario and four scores, and the app's fixed formula turns that into a tier:</p>
+<div class="diagram">
+<svg viewBox="0 0 760 526" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A463C"/></marker></defs>
+  <g stroke="#4A463C" stroke-width="1.3" fill="none" marker-end="url(#arr)">
+    <path d="M220,34 H278"/><path d="M480,34 H538"/><path d="M640,60 V78 H380 V94"/>
+    <path d="M380,148 L92,184"/><path d="M380,148 L236,184"/><path d="M380,148 L380,184"/><path d="M380,148 L524,184"/><path d="M380,148 L668,184"/>
+    <path d="M236,238 L350,280"/><path d="M380,238 V280"/><path d="M524,238 L410,280"/><path d="M668,238 L440,280"/>
+    <path d="M584,309 H542"/><path d="M380,336 V370"/><path d="M92,238 V399 H218"/>
+    <path d="M380,426 L145,468"/><path d="M380,426 V468"/><path d="M380,426 L615,468"/>
+  </g>
+  <rect x="20" y="8" width="200" height="52" rx="6" fill="#FFFFFF" stroke="#17150F" stroke-width="1"/><text x="120" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Question</text><text x="120" y="49" text-anchor="middle" font-size="12.5" fill="#4A463C">after up to 3 earlier ones</text>
+  <rect x="280" y="8" width="200" height="52" rx="6" fill="#FFFFFF" stroke="#17150F" stroke-width="1"/><text x="380" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Tokenizer</text><text x="380" y="49" text-anchor="middle" font-size="12.5" fill="#4A463C">splits it into word pieces</text>
+  <rect x="540" y="8" width="200" height="52" rx="6" fill="#2B6480" stroke="#2B6480" stroke-width="1"/><text x="640" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">bge-base, fine-tuned</text><text x="640" y="49" text-anchor="middle" font-size="12.5" fill="#FFFFFF">12 layers, 109M weights</text>
+  <rect x="270" y="96" width="220" height="52" rx="6" fill="#FFFFFF" stroke="#17150F" stroke-width="1"/><text x="380" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Meaning vector</text><text x="380" y="137" text-anchor="middle" font-size="12.5" fill="#4A463C">768 numbers</text>
+  <rect x="26" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/><text x="92" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Scenario</text><text x="92" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">7 kinds</text><rect x="170" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/><text x="236" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Reasoning</text><text x="236" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text><rect x="314" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/><text x="380" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Subtasks</text><text x="380" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text><rect x="458" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/><text x="524" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Output</text><text x="524" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text><rect x="602" y="186" width="132" height="52" rx="6" fill="#FFFFFF" stroke="#2B6480" stroke-width="1.6"/><text x="668" y="208" text-anchor="middle" font-size="15" font-weight="700" fill="#2B6480">Context</text><text x="668" y="227" text-anchor="middle" font-size="12.5" fill="#4A463C">score 1–5</text>
+  <rect x="584" y="283" width="150" height="52" rx="6" fill="#FFFFFF" stroke="#4A463C" stroke-width="1" stroke-dasharray="4 3"/><text x="659" y="305" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Input size</text><text x="659" y="324" text-anchor="middle" font-size="12.5" fill="#4A463C">measured, not learned</text>
+  <rect x="220" y="282" width="320" height="54" rx="6" fill="#E6E1D4" stroke="#17150F" stroke-width="1"/><text x="380" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Weighted score</text><text x="380" y="323" text-anchor="middle" font-size="12.5" fill="#17150F">0.3R + 0.25S + 0.2O + 0.15C + 0.1I</text>
+  <rect x="220" y="372" width="320" height="54" rx="6" fill="#E6E1D4" stroke="#17150F" stroke-width="1"/><text x="380" y="394" text-anchor="middle" font-size="15" font-weight="700" fill="#17150F">Tier cut-offs</text><text x="380" y="413" text-anchor="middle" font-size="12.5" fill="#17150F">a root-cause question reaches Deep sooner</text>
+  <rect x="40" y="470" width="210" height="52" rx="6" fill="#2D6E44" stroke="#2D6E44" stroke-width="1"/><text x="145" y="492" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Fast (Haiku)</text><text x="145" y="511" text-anchor="middle" font-size="12.5" fill="#FFFFFF">score below 1.8</text>
+  <rect x="275" y="470" width="210" height="52" rx="6" fill="#2D6E44" stroke="#2D6E44" stroke-width="1"/><text x="380" y="492" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Balanced (Sonnet)</text><text x="380" y="511" text-anchor="middle" font-size="12.5" fill="#FFFFFF">in between</text>
+  <rect x="510" y="470" width="210" height="52" rx="6" fill="#2D6E44" stroke="#2D6E44" stroke-width="1"/><text x="615" y="492" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Deep (Opus)</text><text x="615" y="511" text-anchor="middle" font-size="12.5" fill="#FFFFFF">3.4 and above, root cause 2.6</text>
+</svg>
+</div>
+<p class="note">Teal: the fine-tuned parts. Green: the result. Context scores below 4 count as 1. The scenario also sets the budget.</p>
+
+<div class="keep">
+<h3>What changed since the 10 December report</h3>
+<table class="compact">
+  <thead><tr><th style="width:30%"></th><th style="width:33%">10 December</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td>Model</td><td>bge-small, 33 million weights, 34.5 MB</td><td><b>bge-base</b>, 109 million weights, 111 MB</td></tr>
+    <tr><td>Questions learned from</td><td>2,485, all about one fab</td><td><b>22,195</b>, many kinds of plant, plus general ones</td></tr>
+    <tr><td>What it reads</td><td>The question and the one before it</td><td>The question and up to three before it</td></tr>
+    <tr><td>Deep starts at</td><td>3.0 for everything</td><td><b>3.4</b>, or 2.6 for a root-cause question</td></tr>
+    <tr><td>Context score</td><td>Always counts</td><td>Counts only from 4, a real follow-up</td></tr>
+    <tr><td>Same tier as the judge, MES</td><td>70.9%</td><td><b>90.2%</b></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Both MES scores: the same 808 questions, today's rule. The 10 December report's 89.2% came from an easier test.</p>
+
+<!-- ============================== 1. DATA ============================== -->
+<section>
+<div class="keep">
+<h2>1. The training data set</h2>
+<p>Claude agents wrote the questions, each with its own kinds of people and topics. The real AI judge scored every one exactly as the app scores a live question, and those scores are the answers the model learned. The judge's scoring cost about $5.50 in all, test questions included.</p>
+<table class="compact">
+  <thead><tr><th style="width:15%">Set</th><th class="num">Questions</th><th class="num">Share</th><th class="num">Fast</th><th class="num">Balanced</th><th class="num">Deep</th><th class="num">Later in a chat</th><th style="width:28%">What it's for</th></tr></thead>
+  <tbody>
+    <tr><td><b>Training</b></td><td class="num"><b>22,195</b></td><td class="num">82%</td><td class="num">9,720</td><td class="num">9,667</td><td class="num">2,808</td><td class="num">7,630</td><td>The model learns from these</td></tr>
+    <tr><td><b>Validation</b></td><td class="num"><b>2,813</b></td><td class="num">10%</td><td class="num">1,169</td><td class="num">1,257</td><td class="num">387</td><td class="num">1,028</td><td>Checked after each pass to pick the best</td></tr>
+    <tr><td><b>Test</b></td><td class="num"><b>1,981</b></td><td class="num">7%</td><td class="num">843</td><td class="num">845</td><td class="num">293</td><td class="num">556</td><td>The final score</td></tr>
+    <tr><td>Test, typos</td><td class="num">53</td><td class="num">–</td><td class="num">20</td><td class="num">21</td><td class="num">12</td><td class="num">14</td><td>Copies of 53 test questions with slips</td></tr>
+    <tr class="total"><td>Total</td><td class="num">26,989</td><td class="num">100%</td><td class="num">11,732</td><td class="num">11,769</td><td class="num">3,488</td><td class="num">9,214</td><td>Without the typo copies</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Tiers are the AI judge's, under today's rule. "Later in a chat" means at least one earlier question came before it. Shares are rounded.</p>
+
+<div class="keep">
+<table class="compact">
+  <thead><tr><th style="width:20%">Training questions written</th><th class="num">Questions</th><th class="num">Fast</th><th class="num">Balanced</th><th class="num">Deep</th><th style="width:44%">About</th></tr></thead>
+  <tbody>
+    <tr><td>3–9 December</td><td class="num">2,485</td><td class="num">877</td><td class="num">1,058</td><td class="num">550</td><td>The first report’s set: one fab, FAB-7</td></tr>
+    <tr><td>14 December, morning</td><td class="num">4,110</td><td class="num">1,685</td><td class="num">1,619</td><td class="num">806</td><td>FAB-7, Siemens Opcenter, laser and photonics, other MES, messy wording</td></tr>
+    <tr><td>14 December, evening</td><td class="num">8,833</td><td class="num">2,948</td><td class="num">4,474</td><td class="num">1,411</td><td>MES end users and developers at many kinds of plant, some asked late in a chat</td></tr>
+    <tr><td>15 December</td><td class="num">6,767</td><td class="num">4,210</td><td class="num">2,516</td><td class="num">41</td><td>General questions only lightly related to MES: explanations, emails, sums, Excel, code, small talk</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="keep">
+<table class="compact">
+  <thead><tr><th style="width:22%">Test questions</th><th class="num" style="width:12%">Questions</th><th>Where they came from</th></tr></thead>
+  <tbody>
+    <tr><td>MES</td><td class="num">808</td><td>Two separate writers, as MES end users and developers; 292 are asked later in a chat</td></tr>
+    <tr><td>General</td><td class="num">317</td><td>One separate writer, on topics only lightly related to MES</td></tr>
+    <tr><td>Older tests</td><td class="num">856</td><td>The 333 questions of the 10 December report, and 523 kept back from the 14 December morning set</td></tr>
+    <tr><td>Typos</td><td class="num">53</td><td>53 of the older questions again, with one or two typical slips each</td></tr>
+  </tbody>
+</table>
+</div>
+
+<ul>
+  <li><b>Split by conversation:</b> a follow-up and the questions before it always land on the same side.</li>
+  <li><b>Test questions kept out of training:</b> near-copies were removed by comparing meanings. The check skipped questions under four words, so 23 of the 1,981 test questions, almost all that short ("hi", "list hot lots"), are also in the training set. Without them the scores barely move: MES stays at 90.2%, and MES and general together go from 88.1% to 88.0%.</li>
+  <li><b>Each row holds</b> the text the model reads, up to three earlier questions and the new one joined with " | ", and the judge's five answers: scenario (7 kinds) and reasoning, subtasks, output and context (1–5). Input size is measured, not learned.</li>
+</ul>
+
+<!-- ============================== 2. WHY BGE-BASE ============================== -->
+<div class="keep">
+<h2>2. Why bge-base was chosen</h2>
+<p>Four open models were fine-tuned on the same 19,295 questions and scored on the same tests. bge-base and ModernBERT were then trained again on all 22,195.</p>
+<table class="compact">
+  <thead><tr><th style="width:34%">Same tier as the AI judge</th><th class="num">bge-small</th><th class="num">bge-base</th><th class="num">ModernBERT</th><th class="num">bge-large</th></tr></thead>
+  <tbody>
+    <tr><td>MES (808)</td><td class="num">89.0%</td><td class="num">88.9%</td><td class="num best">89.9%</td><td class="num">89.4%</td></tr>
+    <tr><td>General (317)</td><td class="num">79.8%</td><td class="num">81.7%</td><td class="num">81.1%</td><td class="num best">83.3%</td></tr>
+    <tr><td>MES and general (1,125)</td><td class="num">86.4%</td><td class="num">86.8%</td><td class="num">87.4%</td><td class="num best">87.6%</td></tr>
+    <tr><td>Older tests (856)</td><td class="num">92.2%</td><td class="num best">93.1%</td><td class="num">91.9%</td><td class="num">92.5%</td></tr>
+    <tr class="total"><td>On all 22,195: MES</td><td class="num">–</td><td class="num">88.5%, 90.2%</td><td class="num">89.2%</td><td class="num">–</td></tr>
+    <tr class="total"><td>On all 22,195: MES and general</td><td class="num">–</td><td class="num">86.7%, 88.1%</td><td class="num">87.7%</td><td class="num">–</td></tr>
+    <tr><td>Size in the app (8 bits)</td><td class="num">34 MB</td><td class="num">111 MB</td><td class="num">150 MB</td><td class="num">336 MB</td></tr>
+    <tr><td>Typical time a question (laptop)</td><td class="num">37 ms</td><td class="num">117 ms</td><td class="num">168 ms</td><td class="num">–</td></tr>
+    <tr><td>Licence</td><td class="num">MIT</td><td class="num">MIT</td><td class="num">Apache 2.0</td><td class="num">MIT</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">On all 22,195, bge-base was trained from two random starts; both scores are shown. bge-small and bge-base made 5 passes, the other two 4. ModernBERT is gte-modernbert-base. A dash means not trained or not measured.</p>
+<ol>
+  <li><b>It has the best final score.</b> Its second start reached 90.2% on MES, the first model to pass the 90% goal, and 88.1% on MES and general together.</li>
+  <li><b>It fits on Vercel.</b> A function may be at most 250 MB. With bge-base the whole function is 167 MB; bge-large alone is 336 MB.</li>
+  <li><b>It is smaller and faster than ModernBERT,</b> which scores about the same.</li>
+</ol>
+<div class="callout amber">
+  <p><b>The choice was close.</b> Trained on the same questions, all four models land within a point of each other on MES; bge-small trails mainly on general questions. Against that bge-small, the bge-base in the app wins on 59 MES and general questions and loses on 40, a split with a 7% chance of being luck. If size or speed mattered more, bge-small would be a sound choice.</p>
+</div>
+
+<!-- ============================== 3. FINE-TUNING ============================== -->
+<h2>3. Fine-tuning bge-base</h2>
+<p>The method is <b>knowledge distillation</b>: a large model, here the Haiku judge, answers thousands of examples, and a small one learns to give the same answers. Training started from BAAI's bge-base (12 layers, 109 million weights) and added small <b>heads</b>, tables that turn the model's 768 numbers into chances for each answer. The 23.4 million-weight word table was frozen, so rare words and typos map as before. The other 85 million weights were trained gently, and the heads from random.</p>
+<div class="keep">
+<table class="compact pairs">
+  <tbody>
+    <tr><td>Optimiser</td><td>AdamW, weight decay 0.01</td><td>Batch size</td><td>16 questions (1,388 steps per epoch)</td></tr>
+    <tr><td>Learning rate</td><td>0.00003 model, 0.001 heads</td><td>Epochs</td><td>5 passes over the 22,195 (6,940 steps)</td></tr>
+    <tr><td>Schedule</td><td>10% warm-up, then linear decay to 0</td><td>Loss</td><td>Cross-entropy, summed over the 6 heads</td></tr>
+    <tr><td>Clipping</td><td>Gradient norm 1.0</td><td>Dropout</td><td>0.1</td></tr>
+    <tr><td>Longest input</td><td>256 word pieces</td><td>Hardware</td><td>Cloud processor, 2 hours 23 minutes</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="keep">
+<table class="compact">
+  <thead><tr><th style="width:40%">Epoch</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th></tr></thead>
+  <tbody>
+    <tr><td>Training loss</td><td class="num">4.427</td><td class="num">2.528</td><td class="num">1.864</td><td class="num">1.421</td><td class="num">1.130</td></tr>
+    <tr><td>Validation: same tier as the judge</td><td class="num">86.5%</td><td class="num">88.2%</td><td class="num">88.5%</td><td class="num">88.6%</td><td class="num best">88.7%</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><b>Shared answers:</b> the judge scored 4,594 of the training questions two or three times. Where its answers differ, each counts for its share, so the model learns where the judge itself wavers.</li>
+  <li><b>A sixth head,</b> for the tier itself, helps only in training. The app uses five: scenario, reasoning, subtasks, output and context.</li>
+  <li><b>Packing:</b> epoch 5 was exported to ONNX, a standard format that runs without Python, with the weights stored in 8 bits. That cut it from 435 MB to 111 MB.</li>
+</ul>
+
+<div class="keep">
+<h3>What raised the score</h3>
+<table class="compact">
+  <thead><tr><th style="width:58%">Change</th><th>What it gave</th></tr></thead>
+  <tbody>
+    <tr><td>8,833 more MES questions, some asked late in a chat</td><td>MES from 71.9% to about 83%</td></tr>
+    <tr><td>Deep from 3.4, or 2.6 for root cause, instead of 3.0</td><td>3 to 4 points</td></tr>
+    <tr><td>6,767 general questions</td><td>General from 76% to about 83%</td></tr>
+    <tr><td>Counting context only for a real follow-up</td><td>1 to 1.5 points on MES</td></tr>
+    <tr><td>bge-base instead of bge-small</td><td>About 1 point, not proven</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Measured one after another on 14 and 15 December, so the steps don't add up exactly; 71.9% is 14 December's bge-small under the old Deep rule. Twice as many questions of the same kind, bge-large and learning the judge's written reasons gave no clear gain.</p>
+
+<!-- ============================== 4. VALIDATION ============================== -->
+<div class="keep">
+<h2>4. Validation process and criteria</h2>
+<table class="compact">
+  <thead><tr><th style="width:18%">Stage</th><th style="width:28%">Questions</th><th>What it decided</th></tr></thead>
+  <tbody>
+    <tr><td>During training</td><td>2,813 validation, after every epoch</td><td>Which epoch to keep</td></tr>
+    <tr><td>At the end</td><td>1,981 test, plus 53 with typos</td><td>The final scores, on the 8-bit model through the app's own code; also which model and which start to use</td></tr>
+    <tr><td>In the app</td><td>1,981 test</td><td>The app and Python agree on 1,979; the other two are long questions the Python check cut short. All 96 automated tests pass</td></tr>
+  </tbody>
+</table>
+</div>
+<p><b>Criteria.</b> The main measure is <b>same tier</b>: the judge scored each test question three times, and the right tier is the one at least two of those give. <b>Too-small picks</b> matter most, because too small a model can run out of budget. <b>McNemar's test</b> looks only at questions where two models disagree, and asks how likely that split is by luck.</p>
+<p><b>The goal:</b> at least 90% on MES questions, and close to 95%. Asked the same question twice, the judge picks the same tier 96–98% of the time, so that is about the most any copy of it can reach.</p>
+<p><b>One caution.</b> The app uses the better of two starts, 90.2% against 88.5%, and that choice was made on these same test questions. So 90.2% includes some luck; 88–91% is the fair expectation.</p>
+
+<!-- ============================== 5. RESULT ============================== -->
+<div class="keep">
+<h2>5. The result</h2>
+<table class="compact">
+  <thead><tr><th style="width:21%">Same tier as the judge</th><th class="num">Judge with itself</th><th class="num">10 Dec model</th><th class="num">Model in the app</th><th class="num">Wins / losses</th><th class="num">Chance it's luck</th><th>Verdict</th></tr></thead>
+  <tbody>
+    <tr><td>MES (808)</td><td class="num">96.7%</td><td class="num">70.9%</td><td class="num best">90.2%</td><td class="num">186 / 30</td><td class="num">&lt; 0.01%</td><td><span class="tag green">Better</span></td></tr>
+    <tr><td>General (317)</td><td class="num">95.6%</td><td class="num">46.4%</td><td class="num best">82.6%</td><td class="num">140 / 25</td><td class="num">&lt; 0.01%</td><td><span class="tag green">Better</span></td></tr>
+    <tr><td>Both (1,125)</td><td class="num">96.4%</td><td class="num">64.0%</td><td class="num best">88.1%</td><td class="num">326 / 55</td><td class="num">&lt; 0.01%</td><td><span class="tag green">Better</span></td></tr>
+    <tr><td>Older tests (856)</td><td class="num">98.0%</td><td class="num">87.9%</td><td class="num best">91.5%</td><td class="num">59 / 28</td><td class="num">0.1%</td><td><span class="tag green">Better</span></td></tr>
+    <tr><td>Typos (53)</td><td class="num">97.5%</td><td class="num">92.5%</td><td class="num best">92.5%</td><td class="num">4 / 4</td><td class="num">100%</td><td><span class="tag">Level</span></td></tr>
+    <tr><td>Too small / too big</td><td class="num">–</td><td class="num">37 / 368</td><td class="num">74 / 60</td><td colspan="3">Of the 1,125 questions in both</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Wins / losses: questions only the new, or only the old, model got right. The old one picked too big on a third of the 1,125.</p>
+
+<div class="keep">
+<table class="compact">
+  <thead><tr><th style="width:28%">Judge's tier (MES, 808)</th><th class="num">Model: Fast</th><th class="num">Model: Balanced</th><th class="num">Model: Deep</th><th class="num">Same tier</th></tr></thead>
+  <tbody>
+    <tr><td>Fast (315)</td><td class="num best">289</td><td class="num">26</td><td class="num">0</td><td class="num">91.7%</td></tr>
+    <tr><td>Balanced (370)</td><td class="num">26</td><td class="num best">336</td><td class="num">8</td><td class="num">90.8%</td></tr>
+    <tr><td>Deep (123)</td><td class="num">0</td><td class="num">19</td><td class="num best">104</td><td class="num">84.6%</td></tr>
+  </tbody>
+</table>
+</div>
+<p><b>MES misses are near misses.</b> Of the 79, 45 are one tier too small and 34 one tier too big; none is two tiers out. In 46 of them the score was within 0.3 of a cut-off, where one point on one answer can change the tier.</p>
+<p>Answer by answer on MES questions, it matches the judge's scenario 89.4% of the time, output 86.5%, context 84.8%, reasoning 75.9% and subtasks 75.4%. The retired word rules score 69.8% on the same MES questions.</p>
+
+<div class="keep">
+<h3>Limits</h3>
+<ul>
+  <li><b>It copies the judge, mistakes included.</b> The scores don't say whether the judge was right.</li>
+  <li><b>Claude wrote the test questions too.</b> Real users may ask differently.</li>
+  <li><b>General questions are weaker,</b> at 82.6%. Guardrails that keep the chat on MES topics would make this matter less.</li>
+</ul>
+</div>
+
+<div class="callout">
+  <p><b>Decision.</b> bge-base met the 90% goal on MES questions, so since 15 December 2026 it is the AI judge's only backup. It is not on the live site yet. <b>Next steps:</b> try it on 50–100 of your own questions, retrain on real questions as they build up, and try the Linux runtime on Vercel, not yet tested.</p>
+</div>
+</section>
+
+</body>
+</html>

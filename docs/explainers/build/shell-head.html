@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Auto picks a model</title>
+<meta name="claude:search" content="A self-playing, step-by-step visual film of how FabInsight's Auto mode sizes up a question with a fine-tuned embedding model and picks Fast, Balanced or Deep and a budget. It walks one real question through word pieces, the word table, twelve attention layers, the 768-number fingerprint, five scoring heads, the weighted score and the budget, with the model's real numbers. Like an animated explainer video or an interactive transformer walkthrough, with chapters, play, pause and speed controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#68686c,#9b9b9f);--line:light-dark(#e3e3e3,#2b2b2e);--soft:light-dark(#f5f5f5,#18181a);--red:light-dark(#e4002b,#ff3b5c);--pos:var(--red);--neg:light-dark(#1d1d1f,#e9e9ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit}
+.top{border-top:10px solid var(--ink);padding:14px max(4vw,16px) 0}
+.top h1{font-stretch:112%;font-weight:800;font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0}
+.top p{margin:6px 0 0;color:var(--grey);max-width:70ch}
+.chap{display:flex;gap:4px;overflow-x:auto;padding:12px 0 0;margin:0;scrollbar-width:thin}
+.chap button{flex:none;border:0;background:none;padding:8px 12px 10px;border-bottom:3px solid var(--line);cursor:pointer;color:var(--grey);min-height:44px}
+.chap button.on{color:var(--ink);border-color:var(--red);font-weight:700}
+.stage{flex:1;display:grid;grid-template-columns:minmax(260px,31%) minmax(0,1fr);gap:0 max(3vw,18px);padding:18px max(4vw,16px) 8px;align-items:start}
+.side{position:sticky;top:8px}
+.num{font-stretch:112%;font-weight:800;font-size:clamp(56px,7vw,112px);line-height:.85;color:var(--red);font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.num small{font-size:14px;font-weight:400;font-stretch:100%;color:var(--grey)}
+.side h2{margin:0 0 10px;font-stretch:112%;font-weight:800;font-size:clamp(22px,2.6vw,32px);line-height:1.1}
+#vis{min-height:300px}
+.say{margin:0;padding:12px 0 0;border-top:2px solid var(--ink);font-size:clamp(16px,1.3vw,18px);max-width:70ch}
+.say b{color:var(--red);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(4vw,16px) 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.ctl button{min-width:44px;min-height:44px;border:2px solid var(--ink);background:var(--bg);border-radius:0;cursor:pointer;padding:0 14px;font-weight:700}
+.ctl button.main{background:var(--ink);color:var(--bg);min-width:104px}
+.ctl button:focus-visible,.chap button:focus-visible,select:focus-visible,#vis button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.track{flex:1 1 220px;height:44px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.track i{flex:1;height:8px;background:var(--line);position:relative;overflow:hidden}
+.track i.done{background:var(--ink)}
+.track i.cur b{position:absolute;inset:0;background:var(--red);transform-origin:left;transform:scaleX(0)}
+.track i.cur.run b{animation:fill linear forwards;animation-duration:var(--t)}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl label{display:flex;gap:6px;align-items:center;color:var(--grey);min-height:44px}
+.ctl select{min-height:44px;border:2px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+.cnt{color:var(--grey);font-variant-numeric:tabular-nums;min-width:70px}
+/* animation */
+.a{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.g{animation:grow .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s);transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.f{animation:fade .8s both;animation-delay:var(--d,0s)}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.g,.f,.track i.cur.run b{animation:none}}
+/* building blocks */
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.chip{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--ink);padding:4px 8px;font-weight:700;background:var(--bg);white-space:nowrap}
+.chip small{font-weight:400;color:var(--grey);font-size:13px}
+.chip.sp{border-style:dashed;color:var(--red);border-color:var(--red)}
+.chip.hl{background:var(--ink);color:var(--bg)}
+.chip.hl small{color:var(--bg);opacity:.75}
+.cells{display:inline-grid;grid-auto-flow:column;gap:2px}
+.cells span{width:clamp(14px,2.2vw,30px);height:clamp(14px,2.2vw,30px);display:block}
+.lab{color:var(--grey);font-size:13px}
+.mono{font-variant-numeric:tabular-nums}
+.big{font-stretch:112%;font-weight:800;font-size:clamp(28px,4vw,52px);line-height:1}
+.red{color:var(--red)}
+.box{border:2px solid var(--ink);padding:12px 14px;background:var(--bg)}
+.box h3{margin:0 0 4px;font-size:18px;font-stretch:112%;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.bars{display:grid;gap:4px}
+.bars div{display:grid;grid-template-columns:minmax(70px,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px}
+.bars u{display:block;height:18px;background:var(--line);text-decoration:none;position:relative}
+.bars u i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bars div.hi u i{background:var(--red)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+th{font-weight:700;text-align:right;color:var(--grey);font-size:13px}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;max-height:calc(100vh - 230px)}
+svg text{fill:currentColor;font-family:Archivo,system-ui,sans-serif}
+.eq{font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums;line-height:1.6}
+.eq b{color:var(--red)}
+.note{color:var(--grey);font-size:14px;margin-top:8px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pick select{min-height:44px;font-size:16px;border:2px solid var(--ink);background:var(--bg);padding:0 8px}
+.err{padding:40px;font-size:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+@media (max-width:900px){.stage{grid-template-columns:1fr}.side{position:static;margin-bottom:14px}.num{font-size:54px}svg{max-height:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+<h1>How Auto picks a model</h1>
+<p>A film of the fine-tuned model inside FabInsight, one step at a time. Every number on screen is real: taken from the model the app runs.</p>
+<div class="chap" id="chap" role="tablist" aria-label="Chapters"></div>
+</header>
+<main class="stage">
+<div class="side"><div class="num" id="num" aria-live="polite">1</div><h2 id="st">Loading…</h2><p class="say" id="say">Loading the model's numbers…</p></div>
+<div id="vis"></div>
+</main>
+<div class="ctl">
+<button id="prev" aria-label="Back one step">Back</button>
+<button id="play" class="main">Play</button>
+<button id="next" aria-label="Next step">Next</button>
+<div class="track" id="track" aria-label="Progress"></div>
+<span class="cnt" id="cnt"></span>
+<label for="speed">Speed <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<label id="voicel"><input type="checkbox" id="voice"> Read aloud</label>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f = (x, n = 2) => Number(x).toFixed(n);
+const pct = (x, n = 1) => (100 * x).toFixed(n) + '%';
+const d = (i, step = 0.22) => `style="--d:${(i * step).toFixed(2)}s"`;
+const heat = (v, m) => { const a = Math.min(1, Math.abs(v) / m); return `color-mix(in srgb, ${v >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(8 + 92 * a)}%, var(--bg))`; };
+const cells = (vals, m, delay = 0) => `<span class="cells f" ${d(delay)}>${vals.map((v) => `<span title="${f(v, 3)}" style="background:${heat(v, m)}"></span>`).join('')}</span>`;
+const chips = (list, opt = {}) => `<div class="row">${list.map((t, i) => {
+  const special = /^\[(CLS|SEP)\]$/.test(t);
+  return `<span class="chip a ${special ? 'sp' : ''} ${opt.hl && opt.hl.includes(i) ? 'hl' : ''}" ${d(i, opt.step ?? 0.08)}>${esc(t)}${opt.sub ? `<small>${esc(opt.sub[i])}</small>` : ''}</span>`;
+}).join('')}</div>`;
+const bars = (p, labels, opt = {}) => {
+  const top = p.indexOf(Math.max(...p));
+  return `<div class="bars">${p.map((v, i) => `<div class="a ${i === top ? 'hi' : ''}" ${d(i + (opt.at || 0), 0.06)}><span>${esc(labels[i])}</span><u><i class="g" style="width:${Math.max(0.4, 100 * v)}%;--d:${((i + (opt.at || 0)) * 0.06).toFixed(2)}s"></i></u><em>${pct(v)}</em></div>`).join('')}</div>`;
+};
+const arrowDefs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--red)"/></marker></defs>`;
+const sbox = (x, y, w, h, t1, t2, i, red) => `<g class="a" ${d(i)}><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)" stroke="${red ? 'var(--red)' : 'currentColor'}" stroke-width="2.5"/><text x="${x + w / 2}" y="${y + (t2 ? h / 2 - 4 : h / 2 + 6)}" text-anchor="middle" font-weight="800" font-size="17">${esc(t1)}</text>${t2 ? `<text x="${x + w / 2}" y="${y + h / 2 + 16}" text-anchor="middle" font-size="13" opacity=".7">${esc(t2)}</text>` : ''}</g>`;
+const sarrow = (x1, y1, x2, y2, label, i, red) => `<g class="f" ${d(i)}><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${red ? 'var(--red)' : 'currentColor'}" stroke-width="2.5" marker-end="url(#${red ? 'ahr' : 'ah'})"/>${label ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 8}" text-anchor="middle" font-size="13" opacity=".8">${esc(label)}</text>` : ''}</g>`;
+
+fetch('data.json').then((r) => r.json()).then(start).catch((e) => { $('st').textContent = 'The data file did not load'; $('say').textContent = String(e); });
+

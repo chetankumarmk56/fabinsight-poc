@@ -1,0 +1,161 @@
+{
+ "tiers": {
+  "MEDIUM": [
+   "claude-sonnet-5-5"
+  ],
+  "SIMPLE": [
+   "claude-haiku-5-5"
+  ],
+  "COMPLEX": [
+   "claude-opus-5-5"
+  ],
+  "REASONING": [
+   "claude-opus-5-5"
+  ]
+ },
+ "tier_labels": {
+  "MEDIUM": "Balanced",
+  "SIMPLE": "Fast",
+  "COMPLEX": "Deep",
+  "REASONING": "Deep reasoning"
+ },
+ "classifier_type": "heuristic",
+ "modality_routing": false,
+ "session_affinity": false,
+ "tier_model_configs": {
+  "REASONING": [
+   {
+    "model_name": "claude-opus-5-5",
+    "litellm_params": {
+     "reasoning_effort": "high"
+    }
+   }
+  ]
+ },
+ "classification_mode": "every_request",
+ "deployment_affinity": true,
+ "escalation_keywords": [
+  "LITELLM ESCALATE"
+ ],
+ "modality_pin_override": false,
+ "custom_dimensions": [
+  {
+   "name": "slides",
+   "patterns": [
+    "\\b(slides?|deck|presentation|presenting|power ?point|pptx?)\\b"
+   ],
+   "weight": 0.783
+  },
+  {
+   "name": "dashboard",
+   "patterns": [
+    "\\b(dashboards?|live view|wallboard|kpi board|big screen|a screen|page i can|tracker)\\b"
+   ],
+   "weight": 0.446
+  },
+  {
+   "name": "chart",
+   "patterns": [
+    "\\b(charts?|graphs?|plot|visuali[sz]e)\\b"
+   ],
+   "weight": 0.345
+  },
+  {
+   "name": "excel",
+   "patterns": [
+    "\\b(excel|xlsx|spreadsheets?|csv|export|sheets?|workbook|a file|raw data)\\b"
+   ],
+   "weight": 0.346
+  },
+  {
+   "name": "cause",
+   "patterns": [
+    "\\b(root cause|caus(e|ed|es|ing)|driving|behind|investigate|diagnose|dig in|dig into|drill into|drill down)\\b",
+    "\\b(went wrong|wrong with|killing|hurting|responsible for|source of|main source|culprit)\\b",
+    "what happened(\\?| around| on | at | then)",
+    "\\b(came from|coming from|in common|common thread|led to|triggered|what changed|changed on|slowing it|the problem|s off with)\\b",
+    "\\b(look into|get to the bottom|track down|figure out|work out|find out|making the|did they go)\\b"
+   ],
+   "weight": 1
+  },
+  {
+   "name": "why",
+   "patterns": [
+    "\\b(why|how come|what made|what explains|the reason|to blame|going on with|end up with|come from|tied to)\\b"
+   ],
+   "weight": 0.585
+  },
+  {
+   "name": "compare",
+   "patterns": [
+    "\\b(compare|compared|comparing|comparison|vs|versus|against|better|worse|faster|slower|weakest|strongest|worst|bigger)\\b",
+    "\\b(than the|stack up|keeping up|balanced|stable|difference|relationship|line up with|constraint|bottleneck)\\b"
+   ],
+   "weight": 0.35
+  },
+  {
+   "name": "trend",
+   "patterns": [
+    "\\b(trend|trends|trending|getting|improved|improving|week over week|growing|forecast|outlook|will we|going to hit)\\b",
+    "\\b(at the current rate|impact|what would happen|what if|how did this|how are we doing|at risk|stays down|holding up)\\b"
+   ],
+   "weight": 0.309
+  },
+  {
+   "name": "explain",
+   "patterns": [
+    "\\b(summari[sz]e|summary|explain|describe|bullets|tell me what|stands out|kpis|overall|state of the|state of every|joins?)\\b"
+   ],
+   "weight": 0.34
+  },
+  {
+   "name": "decide",
+   "patterns": [
+    "\\b(should we|should maintenance|what should|where should|expedite|prioriti[sz]e|focus|recommend|big picture)\\b"
+   ],
+   "weight": 0.732
+  },
+  {
+   "name": "pointsBack",
+   "patterns": [
+    "\\b(them|those|they|its|it|their|that|there|the two|for both)\\b"
+   ],
+   "weight": 0.174
+  },
+  {
+   "name": "followStart",
+   "patterns": [
+    "^(and|now|same|only|just|sort|add|which of|by|how about|what about|yes|go ahead|break it|explain the|is it|any below)\\b",
+    "^(which is|which one|which reason|compare with|compare the two|list them)\\b"
+   ],
+   "weight": 0.384
+  },
+  {
+   "name": "areas",
+   "scoring_mode": "match_count",
+   "patterns": [
+    "\\b(wip|queue)\\b",
+    "\\bholds?\\b",
+    "\\b(tools?|downtime|uptime|availability|equipment|scanner|etcher)\\b",
+    "\\byields?\\b",
+    "\\bdefects?\\b",
+    "\\b(throughput|outs)\\b"
+   ],
+   "weight": 0.001
+  }
+ ],
+ "dimension_weights": {
+  "tokenCount": 0.146,
+  "codePresence": 0.3,
+  "reasoningMarkers": 0.25,
+  "technicalTerms": 0.25,
+  "simpleIndicators": 0,
+  "multiStepPatterns": 0.03,
+  "questionComplexity": 0.02
+ },
+ "tier_boundaries": {
+  "simple_medium": 0.064,
+  "medium_complex": 0.624,
+  "complex_reasoning": 2.624
+ }
+}

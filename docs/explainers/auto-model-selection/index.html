@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Auto picks a model</title>
+<meta name="claude:search" content="A self-playing, step-by-step visual film of how FabInsight's Auto mode sizes up a question with a fine-tuned embedding model and picks Fast, Balanced or Deep and a budget. It walks one real question through word pieces, the word table, twelve attention layers, the 768-number fingerprint, five scoring heads, the weighted score and the budget, with the model's real numbers. Like an animated explainer video or an interactive transformer walkthrough, with chapters, play, pause and speed controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#68686c,#9b9b9f);--line:light-dark(#e3e3e3,#2b2b2e);--soft:light-dark(#f5f5f5,#18181a);--red:light-dark(#e4002b,#ff3b5c);--pos:var(--red);--neg:light-dark(#1d1d1f,#e9e9ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit}
+.top{border-top:10px solid var(--ink);padding:14px max(4vw,16px) 0}
+.top h1{font-stretch:112%;font-weight:800;font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0}
+.top p{margin:6px 0 0;color:var(--grey);max-width:70ch}
+.chap{display:flex;gap:4px;overflow-x:auto;padding:12px 0 0;margin:0;scrollbar-width:thin}
+.chap button{flex:none;border:0;background:none;padding:8px 12px 10px;border-bottom:3px solid var(--line);cursor:pointer;color:var(--grey);min-height:44px}
+.chap button.on{color:var(--ink);border-color:var(--red);font-weight:700}
+.stage{flex:1;display:grid;grid-template-columns:minmax(260px,31%) minmax(0,1fr);gap:0 max(3vw,18px);padding:18px max(4vw,16px) 8px;align-items:start}
+.side{position:sticky;top:8px}
+.num{font-stretch:112%;font-weight:800;font-size:clamp(56px,7vw,112px);line-height:.85;color:var(--red);font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.num small{font-size:14px;font-weight:400;font-stretch:100%;color:var(--grey)}
+.side h2{margin:0 0 10px;font-stretch:112%;font-weight:800;font-size:clamp(22px,2.6vw,32px);line-height:1.1}
+#vis{min-height:300px}
+.say{margin:0;padding:12px 0 0;border-top:2px solid var(--ink);font-size:clamp(16px,1.3vw,18px);max-width:70ch}
+.say b{color:var(--red);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(4vw,16px) 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.ctl button{min-width:44px;min-height:44px;border:2px solid var(--ink);background:var(--bg);border-radius:0;cursor:pointer;padding:0 14px;font-weight:700}
+.ctl button.main{background:var(--ink);color:var(--bg);min-width:104px}
+.ctl button:focus-visible,.chap button:focus-visible,select:focus-visible,#vis button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.track{flex:1 1 220px;height:44px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.track i{flex:1;height:8px;background:var(--line);position:relative;overflow:hidden}
+.track i.done{background:var(--ink)}
+.track i.cur b{position:absolute;inset:0;background:var(--red);transform-origin:left;transform:scaleX(0)}
+.track i.cur.run b{animation:fill linear forwards;animation-duration:var(--t)}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl label{display:flex;gap:6px;align-items:center;color:var(--grey);min-height:44px}
+.ctl select{min-height:44px;border:2px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+.cnt{color:var(--grey);font-variant-numeric:tabular-nums;min-width:70px}
+/* animation */
+.a{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.g{animation:grow .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s);transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.f{animation:fade .8s both;animation-delay:var(--d,0s)}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.g,.f,.track i.cur.run b{animation:none}}
+/* building blocks */
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.chip{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--ink);padding:4px 8px;font-weight:700;background:var(--bg);white-space:nowrap}
+.chip small{font-weight:400;color:var(--grey);font-size:13px}
+.chip.sp{border-style:dashed;color:var(--red);border-color:var(--red)}
+.chip.hl{background:var(--ink);color:var(--bg)}
+.chip.hl small{color:var(--bg);opacity:.75}
+.cells{max-width:100%;display:inline-grid;grid-auto-flow:column;gap:2px}
+.cells span{width:clamp(14px,2.2vw,30px);height:clamp(14px,2.2vw,30px);display:block}
+.lab{color:var(--grey);font-size:13px}
+.mono{font-variant-numeric:tabular-nums}
+.big{font-stretch:112%;font-weight:800;font-size:clamp(28px,4vw,52px);line-height:1}
+.red{color:var(--red)}
+.box{border:2px solid var(--ink);padding:12px 14px;background:var(--bg)}
+.box h3{margin:0 0 4px;font-size:18px;font-stretch:112%;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.bars{display:grid;gap:4px}
+.bars div{display:grid;grid-template-columns:minmax(70px,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px}
+.bars u{display:block;height:18px;background:var(--line);text-decoration:none;position:relative}
+.bars u i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bars div.hi u i{background:var(--red)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+th{font-weight:700;text-align:right;color:var(--grey);font-size:13px}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;max-height:calc(100vh - 230px)}
+svg text{fill:currentColor;font-family:Archivo,system-ui,sans-serif}
+.eq{font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums;line-height:1.6}
+.eq b{color:var(--red)}
+.note{color:var(--grey);font-size:14px;margin-top:8px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pick select{min-height:44px;font-size:16px;border:2px solid var(--ink);background:var(--bg);padding:0 8px}
+.err{padding:40px;font-size:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+@media (max-width:900px){.stage{grid-template-columns:1fr}.side{position:static;margin-bottom:14px}.num{font-size:54px}svg{max-height:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+<h1>How Auto picks a model</h1>
+<p>A film of the fine-tuned model inside FabInsight, one step at a time. Every number on screen is real: taken from the model the app runs.</p>
+<div class="chap" id="chap" role="tablist" aria-label="Chapters"></div>
+</header>
+<main class="stage">
+<div class="side"><div class="num" id="num" aria-live="polite">1</div><h2 id="st">Loading…</h2><p class="say" id="say">Loading the model's numbers…</p></div>
+<div id="vis"></div>
+</main>
+<div class="ctl">
+<button id="prev" aria-label="Back one step">Back</button>
+<button id="play" class="main">Play</button>
+<button id="next" aria-label="Next step">Next</button>
+<div class="track" id="track" aria-label="Progress"></div>
+<span class="cnt" id="cnt"></span>
+<label for="speed">Speed <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<label id="voicel"><input type="checkbox" id="voice"> Read aloud</label>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f = (x, n = 2) => Number(x).toFixed(n);
+const pct = (x, n = 1) => (100 * x).toFixed(n) + '%';
+const d = (i, step = 0.22) => `style="--d:${(i * step).toFixed(2)}s"`;
+const heat = (v, m) => { const a = Math.min(1, Math.abs(v) / m); return `color-mix(in srgb, ${v >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(8 + 92 * a)}%, var(--bg))`; };
+const cells = (vals, m, delay = 0) => `<span class="cells f" ${d(delay)}>${vals.map((v) => `<span title="${f(v, 3)}" style="background:${heat(v, m)}"></span>`).join('')}</span>`;
+const chips = (list, opt = {}) => `<div class="row">${list.map((t, i) => {
+  const special = /^\[(CLS|SEP)\]$/.test(t);
+  return `<span class="chip a ${special ? 'sp' : ''} ${opt.hl && opt.hl.includes(i) ? 'hl' : ''}" ${d(i, opt.step ?? 0.08)}>${esc(t)}${opt.sub ? `<small>${esc(opt.sub[i])}</small>` : ''}</span>`;
+}).join('')}</div>`;
+const bars = (p, labels, opt = {}) => {
+  const top = p.indexOf(Math.max(...p));
+  return `<div class="bars">${p.map((v, i) => `<div class="a ${i === top ? 'hi' : ''}" ${d(i + (opt.at || 0), 0.06)}><span>${esc(labels[i])}</span><u><i class="g" style="width:${Math.max(0.4, 100 * v)}%;--d:${((i + (opt.at || 0)) * 0.06).toFixed(2)}s"></i></u><em>${pct(v)}</em></div>`).join('')}</div>`;
+};
+const arrowDefs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--red)"/></marker></defs>`;
+const sbox = (x, y, w, h, t1, t2, i, red) => `<g class="a" ${d(i)}><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)" stroke="${red ? 'var(--red)' : 'currentColor'}" stroke-width="2.5"/><text x="${x + w / 2}" y="${y + (t2 ? h / 2 - 4 : h / 2 + 6)}" text-anchor="middle" font-weight="800" font-size="17">${esc(t1)}</text>${t2 ? `<text x="${x + w / 2}" y="${y + h / 2 + 16}" text-anchor="middle" font-size="13" opacity=".7">${esc(t2)}</text>` : ''}</g>`;
+const sarrow = (x1, y1, x2, y2, label, i, red) => `<g class="f" ${d(i)}><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${red ? 'var(--red)' : 'currentColor'}" stroke-width="2.5" marker-end="url(#${red ? 'ahr' : 'ah'})"/>${label ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 8}" text-anchor="middle" font-size="13" opacity=".8">${esc(label)}</text>` : ''}</g>`;
+
+fetch('data.json').then((r) => r.json()).then(start).catch((e) => { $('st').textContent = 'The data file did not load'; $('say').textContent = String(e); });
+
+function start(D) {
+  const M = D.examples[0];
+  const T = M.pieces;
+  const TIERS = { Fast: ['Haiku 5.5', 'medium effort', 0.1, 0.5], Balanced: ['Sonnet 5.5', 'medium effort', 2, 10], Deep: ['Opus 5.5', 'high effort', 4, 20] };
+  const W = { reasoning: 0.3, subtasks: 0.25, output: 0.2, context: 0.15, input: 0.1 };
+  const NAMES = { scenario: 'Kind of request', reasoning: 'Reasoning', subtasks: 'Subtasks', output: 'Output', context: 'Context' };
+  const SCEN = D.scenarios.map((s) => s.replace('_', ' '));
+  const one5 = ['1', '2', '3', '4', '5'];
+  const word = M.pieces_per_word;
+  const peak = (...lists) => Math.max(...lists.flat(2).map(Math.abs)); // the strongest colour in a picture of numbers
+  const etcIndex = T.indexOf('etc');
+
+  // The budget, worked out step by step exactly as src/agent/budget.ts does (cold cache).
+  const B = M.budget;
+  const price = { 'claude-haiku-5-5': [0.1, 0.5, 0.01], 'claude-sonnet-5-5': [2, 10, 0.1], 'claude-opus-5-5': [4, 20, 0.2] }[B.model];
+  const stepRows = [];
+  let ctx = B.contextTokens, inCost = 0;
+  for (let s = 0; s < B.steps; s++) {
+    const c = s === 0 ? ctx * price[0] * 1.25 / 1e6 : ((ctx - 2500) * price[2] + 2500 * price[0] * 1.25) / 1e6;
+    stepRows.push([s + 1, ctx, c]); inCost += c; ctx += 2500;
+  }
+  const outTokens = (B.answerTokens + B.steps * B.perStepTokens) * (B.effort === 'high' ? 1.5 : 1);
+  const outCost = outTokens * price[1] / 1e6;
+
+  // Attention heads worth showing, found from the numbers themselves.
+  const A = M.attention, n = T.length;
+  let prevH = [0, 0, -1], sinkH = [0, 0, -1], broadH = [0, 0, -1];
+  for (let L = 0; L < 12; L++) for (let h = 0; h < 12; h++) {
+    const m = A[L][h];
+    let pv = 0, sk = 0, en = 0;
+    for (let i = 0; i < n; i++) { if (i) pv += m[i][i - 1]; sk += m[i][n - 1]; for (const x of m[i]) if (x > 0) en -= x * Math.log(x); }
+    if (pv / (n - 1) > prevH[2]) prevH = [L, h, pv / (n - 1)];
+    if (sk / n > sinkH[2]) sinkH = [L, h, sk / n];
+    if (en / n > broadH[2]) broadH = [L, h, en / n];
+  }
+  const matrix = (L, h, size = 420, delay = 0) => {
+    const m = A[L][h], c = size / n, pad = 92;
+    let s = `<svg viewBox="0 0 ${size + pad} ${size + pad}" style="max-height:calc(100vh - 300px)" role="img" aria-label="Attention of layer ${L + 1}, head ${h + 1}">`;
+    m.forEach((row, i) => row.forEach((v, j) => { s += `<rect x="${pad + j * c}" y="${pad + i * c}" width="${c - 0.6}" height="${c - 0.6}" fill="${heat(v, 0.6)}"><title>${esc(T[i])} → ${esc(T[j])}: ${f(v, 3)}</title></rect>`; }));
+    T.forEach((t, i) => { s += `<text x="${pad - 4}" y="${pad + i * c + c * 0.7}" text-anchor="end" font-size="${Math.min(13, c * 0.75)}">${esc(t)}</text><text transform="translate(${pad + i * c + c * 0.7},${pad - 4}) rotate(-60)" font-size="${Math.min(13, c * 0.75)}">${esc(t)}</text>`; });
+    return s + '</svg>';
+  };
+  const pctOf = (k) => M.heads[k].p;
+
+  // Meaning map.
+  const map = (pts, main, delay = 0, w = 760, h = 430) => {
+    const xs = pts.map((p) => p.x).concat(main ? [main.x] : []), ys = pts.map((p) => p.y).concat(main ? [main.y] : []);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (x) => 20 + (w - 40) * (x - x0) / (x1 - x0), Y = (y) => 20 + (h - 40) * (y1 - y) / (y1 - y0);
+    const col = { Fast: 'var(--grey)', Balanced: 'var(--ink)', Deep: 'var(--red)' };
+    let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Test questions placed by their 768 numbers, flattened to two dimensions">`;
+    pts.forEach((p, i) => { s += `<circle class="f" style="--d:${(delay + (i % 50) * 0.02).toFixed(2)}s" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${p.tier === 'Fast' ? 3.2 : 3.8}" fill="${col[p.tier]}" opacity="${p.tier === 'Fast' ? 0.55 : 0.85}"><title>${esc(p.q)} (judge: ${p.tier})</title></circle>`; });
+    if (main) s += `<g class="a" style="--d:${delay + 1.2}s"><circle cx="${X(main.x)}" cy="${Y(main.y)}" r="11" fill="none" stroke="var(--red)" stroke-width="3"/><text x="${X(main.x) + 16}" y="${Y(main.y) + 5}" font-weight="800" font-size="15">our question</text></g>`;
+    const lx = w - 170;
+    s += ['Fast', 'Balanced', 'Deep'].map((t, i) => `<g><circle cx="${lx}" cy="${24 + i * 20}" r="5" fill="${col[t]}"/><text x="${lx + 12}" y="${29 + i * 20}" font-size="13">judge said ${t}</text></g>`).join('');
+    return s + '</svg>';
+  };
+
+  // Deep starts at 3.4, or at 2.6 for a root-cause question (src/agent/budget.ts).
+  const deepFrom = (e) => (e.scenario === 'root_cause' ? 2.6 : 3.4);
+  const scoreLine = (s, delay = 0, deep = 3.4, w = 760) => {
+    const X = (v) => 30 + (w - 60) * (v - 1) / 4;
+    return `<svg viewBox="0 0 ${w} 130" role="img" aria-label="Score ${s} on the line from 1 to 5, where Deep starts at ${deep}">
+      <rect x="${X(1)}" y="50" width="${X(1.8) - X(1)}" height="22" fill="var(--line)"/><rect x="${X(1.8)}" y="50" width="${X(deep) - X(1.8)}" height="22" fill="color-mix(in srgb,var(--ink) 30%,var(--bg))"/><rect x="${X(deep)}" y="50" width="${X(5) - X(deep)}" height="22" fill="color-mix(in srgb,var(--red) 55%,var(--bg))"/>
+      <text x="${(X(1) + X(1.8)) / 2}" y="40" text-anchor="middle" font-weight="800" font-size="15">Fast</text><text x="${(X(1.8) + X(deep)) / 2}" y="40" text-anchor="middle" font-weight="800" font-size="15">Balanced</text><text x="${(X(deep) + X(5)) / 2}" y="40" text-anchor="middle" font-weight="800" font-size="15">Deep</text>
+      ${[1, 1.8, deep, 4, 5].map((v) => `<line x1="${X(v)}" x2="${X(v)}" y1="46" y2="78" stroke="currentColor"/><text x="${X(v)}" y="96" text-anchor="middle" font-size="13">${v}</text>`).join('')}
+      <g class="a" style="--d:${delay}s"><polygon points="${X(s)},76 ${X(s) - 9},110 ${X(s) + 9},110" fill="var(--red)"/><text x="${X(s)}" y="126" text-anchor="middle" font-weight="800" font-size="15">${f(s)}</text></g></svg>`;
+  };
+
+  const lineChart = (vals, opt) => {
+    const w = 760, h = 260, x0 = 50, y0 = 20, x1 = w - 20, y1 = h - 40;
+    const lo = opt.lo ?? Math.min(...vals), hi = opt.hi ?? Math.max(...vals);
+    const X = (i) => x0 + (x1 - x0) * i / (vals.length - 1), Y = (v) => y1 - (y1 - y0) * (v - lo) / (hi - lo);
+    const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opt.label)}"><line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="currentColor"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="currentColor"/>
+      ${(opt.xl || []).map(([i, t]) => `<text x="${X(i)}" y="${y1 + 20}" text-anchor="middle" font-size="13">${esc(t)}</text>`).join('')}
+      ${(opt.yl || []).map((v) => `<text x="${x0 - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="13">${v}</text><line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/>`).join('')}
+      <polyline class="f" points="${pts}" fill="none" stroke="var(--red)" stroke-width="3"/>${vals.map((v, i) => `<circle class="a" ${d(i, 0.15)} cx="${X(i)}" cy="${Y(v)}" r="5" fill="var(--red)"><title>${f(v, 3)}</title></circle>`).join('')}</svg>`;
+  };
+
+  const ex = D.examples;
+  const S = [
+    // ---------------- Chapter 1: the job ----------------
+    { c: 0, t: 'One question, three possible models', s: `Someone types a question into FabInsight. Before answering, <b>Auto</b> must choose who answers it: Fast, Balanced or Deep. A small model is cheap and quick but can fumble a hard investigation; a big one answers well but costs up to <b>${Math.round(B.costOnEachTier.Deep / B.costOnEachTier.Fast)}×</b> more for this question.`,
+      v: () => `<div class="box a" style="max-width:720px;margin-bottom:16px"><span class="lab">The question</span><div style="font-size:clamp(18px,2vw,24px);font-weight:700">${esc(M.question)}</div></div>
+      <div class="grid3">${Object.entries(TIERS).map(([k, t], i) => `<div class="box a" ${d(i + 2, 0.4)} ${k === M.tier ? 'style="border-color:var(--red)"' : ''}><h3>${k}</h3><div>${t[0]}, ${t[1]}</div><div class="lab">$${t[2]} in / $${t[3]} out per million tokens</div><div class="big ${k === M.tier ? 'red' : ''}" style="margin-top:8px">$${f(B.costOnEachTier[k], 3)}</div><div class="lab">what this question would cost on it</div></div>`).join('')}</div>` },
+    { c: 0, t: 'Two ways to size up a question', s: `Two things can read the question and score it. The <b>AI judge</b> is a call to Haiku 5.5 with instructions: it takes 1–2 seconds and about $0.00015. The <b>fine-tuned model</b> is a small model that runs inside the app itself: about 70 milliseconds and no cost per question. This film is about the second one.`,
+      v: () => `<svg viewBox="0 0 860 300" role="img" aria-label="The question goes to the AI judge and to the fine-tuned model">${arrowDefs}
+        ${sbox(20, 120, 180, 60, 'The question', '', 0)}
+        ${sarrow(200, 140, 330, 70, 'API call', 1)}${sarrow(200, 160, 330, 230, 'inside the app', 2, true)}
+        ${sbox(330, 30, 250, 80, 'AI judge', 'Haiku 5.5 · 1–2 s · ~$0.00015', 3)}
+        ${sbox(330, 190, 250, 80, 'Fine-tuned model', 'bge-base · about 70 ms · $0', 4, true)}
+        ${sarrow(580, 70, 700, 140, '', 5)}${sarrow(580, 230, 700, 160, '', 6, true)}
+        ${sbox(700, 115, 150, 70, 'Scores', 'same form', 7)}</svg>` },
+    { c: 0, t: 'Who decides', s: `With the judge <b>on</b>, both score every question and the judge's answer wins; the model's pick is shown in the tooltip, agreed or not. If the judge fails (no answer in 8 seconds, rate limit, budget used up, key refused), the model decides <b>now and for the next minute</b>. A Fast pick then becomes Balanced, because Fast also runs on Haiku, which is probably down too. With the judge switched <b>off</b> on the admin page, as it is on this laptop now, the model decides alone.`,
+      v: () => `<svg viewBox="0 0 900 340" role="img" aria-label="Decision flow between the judge and the model">${arrowDefs}
+        ${sbox(20, 140, 160, 60, 'Admin switch', '', 0)}
+        ${sarrow(180, 155, 290, 70, 'judge on', 1)}${sarrow(180, 185, 290, 270, 'judge off', 2, true)}
+        ${sbox(290, 40, 220, 64, 'Judge + model', 'both score', 3)}
+        ${sbox(290, 240, 220, 64, 'Model alone', 'no model call', 4, true)}
+        ${sarrow(510, 60, 640, 40, 'judge answered', 5)}${sarrow(510, 90, 640, 160, 'judge failed', 6, true)}
+        ${sbox(640, 10, 240, 58, "Judge's scores win", "model's pick shown too", 7)}
+        ${sbox(640, 130, 240, 76, 'Model decides', 'for 60 s · Fast → Balanced', 8, true)}
+        ${sarrow(510, 272, 640, 272, '', 9, true)}${sbox(640, 244, 240, 58, "Model's scores", '', 10, true)}</svg>` },
+    { c: 0, t: 'What both of them fill in', s: `Judge and model fill in the same form: the <b>kind of request</b> and four scores from 1 to 5. A fifth score, <b>input size</b>, isn't guessed: it is measured from the length of the question. These five numbers decide everything that follows.`,
+      v: () => `<div class="grid2">${[
+        ['Kind of request', 'greeting, lookup, analysis, root cause, export (Excel), dashboard, deck (slides)'],
+        ['Reasoning 1–5', 'how many steps of thinking it needs'],
+        ['Subtasks 1–5', 'how many separate data look-ups or jobs'],
+        ['Output 1–5', '1 one fact · 2 short list · 3 explanation with tables · 4 dashboard or Excel · 5 slide deck'],
+        ['Context 1–5', 'how much it leans on earlier questions in the chat'],
+        ['Input 1–5 (measured)', 'how long the question itself is'],
+      ].map(([h, t], i) => `<div class="box a" ${d(i, 0.35)}><h3>${h}</h3><div>${t}</div></div>`).join('')}</div>` },
+    { c: 0, t: 'The whole journey', s: `Here is the route we'll follow, one stop at a time: the question becomes <b>word pieces</b>, the pieces become <b>numbers</b>, twelve <b>layers</b> mix them into one list of <b>768 numbers</b> that captures the meaning, five small <b>heads</b> turn those into the scores, and a formula turns the scores into a <b>tier</b> and a <b>budget</b>.`,
+      v: () => `<svg viewBox="0 0 980 190" role="img" aria-label="Question, word pieces, numbers, twelve layers, 768 numbers, five heads, scores, tier and budget">${arrowDefs}
+        ${['Question', 'Word pieces', 'Rows of numbers', '12 layers', '768 numbers', '5 heads', 'Scores', 'Tier + budget'].map((t, i) => {
+          const x = 10 + i * 122; return sbox(x, 60, 104, 70, t, '', i, i === 4) + (i < 7 ? sarrow(x + 104, 95, x + 122, 95, '', i) : '');
+        }).join('')}</svg>` },
+    // ---------------- Chapter 2: words to numbers ----------------
+    { c: 1, t: 'What the model reads', s: `The model reads the question and, if there is one, <b>up to three earlier questions</b> in front of it, joined by " | ". That's how it can tell a follow-up like "and for ETCH?" from a fresh question. Our question is the first in its chat, so it reads just the question.`,
+      v: () => `<div class="box a"><span class="lab">Our question (first in the chat)</span><div style="font-size:22px;font-weight:700">${esc(M.text)}</div></div>
+      <div class="box a" ${d(3, 0.4)} style="margin-top:14px"><span class="lab">A follow-up: earlier question | new question</span><div style="font-size:22px;font-weight:700">${esc(ex[2].text.split(' | ')[0])} <span class="red">|</span> ${esc(ex[2].question)}</div></div>` },
+    { c: 1, t: 'Step 1: tidy the text', s: `First the text is tidied: <b>lower-cased</b>, accents removed, and split at spaces and punctuation. This model was trained on lower-case English, so "Etch" and "etch" are the same to it. The comma and the question mark become pieces of their own.`,
+      v: () => `<div class="lab">Original</div><div class="a" style="font-size:22px;margin-bottom:10px">${esc(M.text)}</div><div class="lab a" ${d(2)}>Lower-cased</div><div class="a" ${d(2)} style="font-size:22px;margin-bottom:14px">${esc(M.normalized)}</div><div class="lab a" ${d(4)}>Split into words and punctuation (${M.words.length})</div>${chips(M.words, { step: 0.12 })}` },
+    { c: 1, t: 'Step 2: break words into pieces', s: `The model knows a fixed list of <b>${M.vocab_size.toLocaleString()} word pieces</b>. A common word is one piece. A word that isn't on the list is broken into pieces that are: "etch" becomes <b>etc + ##h</b>, "unscheduled" becomes <b>un + ##sche + ##du + ##led</b>. "##" means "joined to the piece before". So no word is ever unknown, even a typo or a tool name.`,
+      v: () => `<div class="grid3">${word.map((w, i) => `<div class="a" ${d(i, 0.15)}><div class="lab">${esc(w.word)}</div>${chips(w.pieces, { step: 0 })}</div>`).join('')}</div>` },
+    { c: 1, t: 'Step 3: pieces become numbers', s: `Each piece is replaced by its position in the list, its <b>id</b>. Two markers are added: <b>[CLS]</b> at the start, whose final numbers will stand for the whole question, and <b>[SEP]</b> at the end. ${T.length} pieces in all. The model reads at most 256; longer questions are cut.`,
+      v: () => `${chips(T, { sub: M.ids, step: 0.07 })}<div class="note a" ${d(6)}>A few entries of the list: ${M.vocab_sample.map(([i, s]) => `${i} = <b>${esc(s)}</b>`).join(' · ')}</div>` },
+    { c: 1, t: 'Step 4: each id picks a row of 768 numbers', s: `The model has a <b>word table</b>: one row of 768 numbers for each of the ${M.vocab_size.toLocaleString()} pieces, ${(M.vocab_size * 768 / 1e6).toFixed(1)} million numbers in all. Each id picks its row. Here are the first 10 numbers of each row, red for positive, dark for negative. The same piece always gets the same row.`,
+      v: () => `<div class="scroll"><table><tbody>${T.map((t, i) => `<tr class="a" ${d(i, 0.06)}><td><b>${esc(t)}</b> <span class="lab">${M.ids[i]}</span></td><td>${cells(M.embed.word[i], peak(M.embed.word))}</td><td class="lab">… 758 more</td></tr>`).join('')}</tbody></table></div>` },
+    { c: 1, t: 'Step 5: add where each piece sits', s: `Word order matters ("lots on hold" isn't "hold on lots"), so each <b>position</b> 1, 2, 3… has its own row of 768 numbers too, added to the word's row. Then the numbers are <b>re-balanced</b> (shifted to average 0 and scaled to a similar spread), so no row is too loud. Shown for the piece "etc": word + position + segment = sum → re-balanced.`,
+      v: () => { const i = etcIndex; return `<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))">${[
+        ['Word row ("etc")', M.embed.word[i]], [`Position ${i + 1} row`, M.embed.pos[i]], ['Segment row (same for all)', M.embed.type], ['Sum', M.embed.sum[i]], ['Re-balanced: what layer 1 receives', M.embed.normed[i]],
+      ].map(([h, v], k) => `<div class="a" ${d(k, 0.5)}><div class="lab">${h}</div>${cells(v, peak(v))}<div class="mono lab">${v.slice(0, 5).map((x) => f(x, 3)).join('  ')} …</div></div>`).join('')}</div>`; } },
+    // ---------------- Chapter 3: twelve layers ----------------
+    { c: 2, t: 'Twelve layers, each one mixing', s: `Now each of the ${T.length} pieces is a column of 768 numbers. They go through <b>12 layers</b>. Every layer does two things: <b>attention</b>, where each piece gathers information from the other pieces, and a <b>feed-forward</b> step, where each piece's numbers are reworked on their own. Each layer keeps the shape: ${T.length} columns of 768 numbers in, ${T.length} columns of 768 numbers out.`,
+      v: () => { const w = 900, cw = (w - 120) / n; let s = `<svg viewBox="0 0 ${w} 470" role="img" aria-label="Twelve layers over the word pieces">${arrowDefs}`;
+        for (let L = 0; L <= 12; L++) { const y = 440 - L * 34; s += `<text x="10" y="${y + 6}" font-size="13">${L === 0 ? 'input' : 'layer ' + L}</text>`; for (let i = 0; i < n; i++) s += `<rect class="f" style="--d:${(L * 0.18).toFixed(2)}s" x="${110 + i * cw}" y="${y - 10}" width="${cw - 4}" height="20" fill="${i === 0 ? 'var(--red)' : 'var(--ink)'}" opacity="${0.15 + 0.06 * L}"/>`; }
+        T.forEach((t, i) => { s += `<text transform="translate(${110 + i * cw + cw / 2},466) rotate(-35)" font-size="12" text-anchor="end">${esc(t)}</text>`; });
+        return s + '</svg>'; } },
+    { c: 2, t: 'Attention, part 1: questions and labels', s: `Inside one attention head, every piece makes three short lists of 64 numbers by multiplying its 768 numbers by three learned tables: a <b>query</b> ("what am I looking for?"), a <b>key</b> ("what do I contain?") and a <b>value</b> ("what I'll pass on"). Here is the query of [CLS] in layer ${M.head_math.layer}, head ${M.head_math.head}, and the keys of the other pieces (first 8 of 64 numbers).`,
+      v: () => `<div class="lab">Query of [CLS]</div>${cells(M.head_math.q, peak(M.head_math.q))}<div class="mono lab">${M.head_math.q.map((x) => f(x, 2)).join('  ')} …</div>
+      <div class="scroll" style="margin-top:12px"><table><tbody>${T.map((t, i) => `<tr class="a" ${d(i, 0.06)}><td>key of <b>${esc(t)}</b></td><td>${cells(M.head_math.k[i], peak(M.head_math.k))}</td></tr>`).join('')}</tbody></table></div>` },
+    { c: 2, t: 'Attention, part 2: how well they match', s: `[CLS]'s query is compared with every key: multiply them number by number and add up (a <b>dot product</b>), then divide by 8, the square root of 64. A bigger result means a better match. Those match scores are turned into <b>weights</b> that add up to 1 (with the same "softmax" step we'll meet again at the end). In this head, [CLS] mostly looks at itself (${pct(M.head_math.weights[0], 0)}) and at [SEP] (${pct(M.head_math.weights[n - 1], 0)}).`,
+      v: () => `<div class="bars">${T.map((t, i) => `<div class="a" ${d(i, 0.06)}><span>${esc(t)} <span class="lab">${f(M.head_math.scores[i], 2)}</span></span><u><i class="g" style="width:${Math.max(0.5, 100 * M.head_math.weights[i])}%;--d:${(i * 0.06).toFixed(2)}s"></i></u><em>${pct(M.head_math.weights[i])}</em></div>`).join('')}</div><div class="note">Left: the match score (dot product ÷ 8). Bars: the weight after softmax.</div>` },
+    { c: 2, t: 'Attention, part 3: mix and combine', s: `[CLS]'s new information is the <b>weighted mix of all the values</b>: ${pct(M.head_math.weights[0], 0)} of its own value plus ${pct(M.head_math.weights[n - 1], 0)} of [SEP]'s and so on. Every layer has <b>12 heads</b> doing this at once, each with its own tables, each producing 64 numbers; side by side they make 12 × 64 = 768 again. The result is <b>added</b> to what the piece had before (so nothing is lost) and re-balanced.`,
+      v: () => `<div class="grid2"><div class="a"><div class="lab">Mixed value for [CLS] in this head (first 8 of 64)</div>${cells(M.head_math.mixed, peak(M.head_math.mixed))}<div class="mono lab">${M.head_math.mixed.map((x) => f(x, 2)).join('  ')} …</div></div>
+      <div class="a" ${d(2)}><svg viewBox="0 0 420 180" role="img" aria-label="Twelve heads of 64 numbers make 768">${Array.from({ length: 12 }, (_, i) => `<rect class="a" style="--d:${(0.5 + i * 0.12).toFixed(2)}s" x="${10 + i * 33}" y="40" width="29" height="60" fill="${i === M.head_math.head - 1 ? 'var(--red)' : 'var(--ink)'}" opacity="${i === M.head_math.head - 1 ? 1 : 0.35}"/><text x="${24 + i * 33}" y="120" font-size="11" text-anchor="middle">${i + 1}</text>`).join('')}<text x="210" y="28" text-anchor="middle" font-size="14">12 heads × 64 numbers = 768</text><text x="210" y="160" text-anchor="middle" font-size="14">+ what the piece had before, then re-balanced</text></svg></div></div>` },
+    { c: 2, t: 'Real attention: each head has a habit', s: `Each head learned its own habit. Darker red means "row looks at column" more strongly. One head in layer ${prevH[0] + 1} looks mostly at the <b>previous piece</b>. One in layer ${sinkH[0] + 1} parks nearly all its attention on <b>[SEP]</b> (a resting place when nothing else matters). One in layer ${broadH[0] + 1} spreads attention <b>widely</b>. Use the boxes to look at any of the 144 heads.`,
+      v: () => `<div class="pick"><label>Layer <select id="selL">${Array.from({ length: 12 }, (_, i) => `<option value="${i}" ${i === prevH[0] ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><label>Head <select id="selH">${Array.from({ length: 12 }, (_, i) => `<option value="${i}" ${i === prevH[1] ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      ${[['previous piece', prevH], ['parks on [SEP]', sinkH], ['spreads widely', broadH]].map(([t, h], i) => `<button class="hb" data-l="${h[0]}" data-h="${h[1]}" style="min-height:44px;border:2px solid var(--ink);background:var(--bg);padding:0 10px;cursor:pointer">${t}: L${h[0] + 1} H${h[1] + 1}</button>`).join('')}</div>
+      <div id="mat" class="a" style="max-width:560px">${matrix(prevH[0], prevH[1])}</div>`,
+      after: () => {
+        const draw = () => { $('mat').innerHTML = matrix(+$('selL').value, +$('selH').value); };
+        $('selL').onchange = draw; $('selH').onchange = draw;
+        document.querySelectorAll('.hb').forEach((b) => { b.onclick = () => { $('selL').value = b.dataset.l; $('selH').value = b.dataset.h; draw(); }; });
+      } },
+    { c: 2, t: 'What [CLS] looks at, layer by layer', s: `This is [CLS]'s attention, averaged over the 12 heads of each layer. In layers 1 to 3 it mostly looks at itself, and from layer 4 it rests on [SEP]: it is waiting. From <b>layer 9</b> it starts gathering the words that matter. After [SEP], it looks most at <b>"which"</b> in layer 9 and at <b>"why"</b> in layers 10, 11 and 12, the words that make this an investigation.`,
+      v: () => { const w = 900, cw = (w - 90) / n, rh = 26; let s = `<svg viewBox="0 0 ${w} ${12 * rh + 90}" role="img" aria-label="Attention of CLS in each layer">`;
+        M.cls_attention.forEach((row, L) => { s += `<text x="70" y="${30 + L * rh + 17}" text-anchor="end" font-size="13">layer ${L + 1}</text>`; row.forEach((v, i) => { s += `<rect class="f" style="--d:${(L * 0.2).toFixed(2)}s" x="${80 + i * cw}" y="${30 + L * rh}" width="${cw - 2}" height="${rh - 3}" fill="${heat(v, 0.25)}"><title>${esc(T[i])}: ${f(v, 3)}</title></rect>`; }); });
+        T.forEach((t, i) => { s += `<text transform="translate(${80 + i * cw + cw / 2},${30 + 12 * rh + 12}) rotate(-40)" font-size="12" text-anchor="end">${esc(t)}</text>`; });
+        return s + '</svg>'; } },
+    { c: 2, t: 'Feed-forward: each piece on its own', s: `After attention, each piece's 768 numbers go through a small two-step network on their own: out to <b>3,072 numbers</b>, through a switch that lets positive values pass and squashes negative ones (here only <b>${M.ffn.mid_active} of 3,072</b> come out above zero), then back down to 768. That is added to the input and re-balanced. Attention moves information between pieces; this step works on what each piece now holds.`,
+      v: () => `<div class="grid2"><div class="a"><div class="lab">[CLS] after attention, layer 1 (first 10 of 768)</div>${cells(M.ffn.in, peak(M.ffn.in))}</div><div class="a" ${d(2)}><div class="lab">In the middle (first 16 of 3,072)</div>${[0, 8].map((i) => cells(M.ffn.mid.slice(i, i + 8), peak(M.ffn.mid))).join('<br>')}</div><div class="a" ${d(4)}><div class="lab">Back to 768, added and re-balanced (first 10)</div>${cells(M.ffn.out, peak(M.ffn.out))}</div></div>
+      <svg viewBox="0 0 600 120" role="img" aria-label="768 to 3072 to 768" class="a" style="--d:1s;max-width:600px">${arrowDefs}${sbox(10, 30, 120, 60, '768', '', 0)}${sarrow(130, 60, 220, 60, '× table', 1)}${sbox(220, 10, 160, 100, '3,072', 'switch on/off', 2, true)}${sarrow(380, 60, 470, 60, '× table', 3)}${sbox(470, 30, 120, 60, '768', '', 4)}</svg>` },
+    { c: 2, t: "The meaning forms late", s: `How close is [CLS] after each layer to its final form? Measured as similarity from 0 (unrelated) to 1 (the same direction): it stays at about ${f(M.cls_by_layer[8].like_final, 1)} through layer 8, then climbs: <b>${f(M.cls_by_layer[9].like_final, 2)}</b> after layer 9, <b>${f(M.cls_by_layer[10].like_final, 2)}</b> after 10, <b>${f(M.cls_by_layer[11].like_final, 2)}</b> after 11, 1 after 12. The early layers work out the words; the last ones gather them into one summary in [CLS]. Fine-tuning moved all 12 layers by a similar small amount, 3 to 4% of their size.`,
+      v: () => lineChart(M.cls_by_layer.map((c) => c.like_final), { lo: 0, hi: 1, label: 'Similarity of CLS to its final form after each layer', xl: M.cls_by_layer.map((_, i) => [i, i === 0 ? 'input' : String(i)]), yl: [0, 0.5, 1] }) },
+    // ---------------- Chapter 4: the fingerprint ----------------
+    { c: 3, t: "The question's fingerprint: 768 numbers", s: `After layer 12 the model keeps only <b>[CLS]'s column</b>: 768 numbers that stand for the whole question. They are scaled so that, squared and added up, they make 1 (here the raw length was ${f(M.cls_length, 2)}). No single number means anything on its own; the meaning is in the pattern. Hover to see a value.`,
+      v: () => `<div style="display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;max-width:820px">${M.vector.map((v, i) => `<span class="f" style="--d:${(i * 0.003).toFixed(3)}s;aspect-ratio:1;background:${heat(v, peak(M.vector))}" title="number ${i + 1}: ${f(v, 4)}"></span>`).join('')}</div><div class="note">Red = positive, dark = negative. 32 × 24 = 768.</div>` },
+    { c: 3, t: 'Similar questions, similar numbers', s: `Every dot is a test question the model never trained on, placed by its 768 numbers (squashed to 2 dimensions so we can see them). The colour is what the <b>real judge</b> picked. Questions the judge sized alike tend to sit together, and that's what makes the next step work. Our question's nearest neighbours: ${D.neighbours.slice(0, 3).map((x) => `"${esc(x.q.slice(0, 60))}" (${f(x.sim, 2)})`).join(', ')}.`,
+      v: () => `${map(D.map.points, D.map.main)}<div class="note">Similarity here is the sum of the products of the two lists of 768 numbers: 1 = same direction, 0 = unrelated.</div>` },
+    // ---------------- Chapter 5: five heads ----------------
+    { c: 4, t: 'A head is a small table', s: `On top of the model sit five <b>heads</b>, one per thing to score. A head is a small table: one row of 768 weights for each possible answer, plus one extra number per row (a <b>bias</b>). The reasoning head has 5 rows (answers 1 to 5); the kind-of-request head has 7. All five together hold just ${Object.values(M.head_sizes).reduce((s, [r, c]) => s + r * c + r, 0).toLocaleString()} numbers.`,
+      v: () => `<div class="grid3">${Object.entries(M.head_sizes).map(([k, [r, c]], i) => `<div class="box a" ${d(i, 0.3)}><h3>${NAMES[k]}</h3><div class="big">${r} × ${c}</div><div class="lab">${r} answers · ${(r * c + r).toLocaleString()} numbers</div></div>`).join('')}</div>` },
+    { c: 4, t: "One answer's score", s: `How much does the fingerprint fit <b>"reasoning = 4"</b>? Multiply each of the 768 numbers by that row's weight and add everything up, then add the bias. ${M.dot_demo.positive} products push up and ${M.dot_demo.negative} push down; the total is <b>${f(M.dot_demo.logit, 2)}</b>. This raw score is called a logit.`,
+      v: () => `<div class="scroll"><table><thead><tr><th>#</th><th>fingerprint</th><th>× weight</th><th>= product</th></tr></thead><tbody>${M.dot_demo.v.map((v, i) => `<tr class="a" ${d(i, 0.25)}><td>${i + 1}</td><td>${f(v, 4)}</td><td>${f(M.dot_demo.w[i], 3)}</td><td><b>${f(M.dot_demo.prod[i], 4)}</b></td></tr>`).join('')}<tr class="a" ${d(9, 0.25)}><td>…</td><td colspan="3" class="lab">760 more products</td></tr></tbody></table></div>
+      <div class="eq a" ${d(10, 0.25)}>sum of 768 products ${f(M.dot_demo.sum, 3)} + bias ${f(M.dot_demo.bias, 3)} = <b>${f(M.dot_demo.logit, 3)}</b></div>` },
+    { c: 4, t: 'Turning scores into chances', s: `The same happens for answers 1, 2, 3 and 5, giving five logits. To turn them into chances, each is raised as a power of e (2.718…), which makes them all positive and widens the gaps, then each is divided by the total. This is <b>softmax</b>. Answer 4 gets <b>${pct(pctOf('reasoning')[3])}</b>.`,
+      v: () => { const z = M.heads.reasoning.logits, e = z.map(Math.exp), s = e.reduce((a, b) => a + b, 0); return `<div class="scroll"><table><thead><tr><th>Reasoning</th><th>logit</th><th>e<sup>logit</sup></th><th>÷ ${f(s, 2)}</th></tr></thead><tbody>${z.map((v, i) => `<tr class="a" ${d(i, 0.4)}><td>${i + 1}</td><td>${f(v, 3)}</td><td>${f(e[i], 3)}</td><td><b>${pct(e[i] / s)}</b></td></tr>`).join('')}</tbody></table></div>${bars(pctOf('reasoning'), one5, { at: 6 })}`; } },
+    { c: 4, t: 'All five heads at once', s: `Each head does the same with its own table. For our question: the kind is <b>root cause (${pct(M.sure)})</b>; reasoning is almost surely 4; subtasks is mostly 3 but with ${pct(pctOf('subtasks')[3], 0)} on 4; output is mostly 3; context is 1 (nothing earlier in the chat).`,
+      v: () => `<div class="grid2">${['scenario', 'reasoning', 'subtasks', 'output', 'context'].map((k, i) => `<div class="a" ${d(i, 0.5)}><div class="lab"><b>${NAMES[k]}</b></div>${bars(pctOf(k), k === 'scenario' ? SCEN : one5, { at: i * 3 })}</div>`).join('')}</div>` },
+    { c: 4, t: 'Reading the answers', s: `The kind of request is the <b>likeliest</b> one. Reasoning, subtasks and output use the <b>average weighted by the chances</b>, rounded: subtasks = 1×${f(pctOf('subtasks')[0], 4)} + 2×${f(pctOf('subtasks')[1], 3)} + 3×${f(pctOf('subtasks')[2], 3)} + 4×${f(pctOf('subtasks')[3], 3)} + … = <b>${f(M.expected.subtasks, 2)}</b>, which rounds to 3. Context uses the likeliest score, not the average: the judge nearly always says 1 or 5, and an average would land on a 3 it rarely gives.`,
+      v: () => `<div class="scroll"><table><thead><tr><th>Score</th><th>how it's read</th><th>value</th><th>used</th></tr></thead><tbody>
+        <tr class="a"><td>Kind</td><td>likeliest</td><td>${pct(M.sure)}</td><td><b>${esc(M.scenario.replace('_', ' '))}</b></td></tr>
+        ${['reasoning', 'subtasks', 'output'].map((k, i) => `<tr class="a" ${d(i + 1, 0.5)}><td>${NAMES[k]}</td><td>average, rounded</td><td>${f(M.expected[k], 2)}</td><td><b class="big" style="font-size:24px">${M.dims[k]}</b></td></tr>`).join('')}
+        <tr class="a" ${d(4, 0.5)}><td>Context</td><td>likeliest</td><td>${pct(pctOf('context')[M.dims.context - 1])}</td><td><b class="big" style="font-size:24px">${M.dims.context}</b></td></tr></tbody></table></div>` },
+    { c: 4, t: 'Input size is measured, not guessed', s: `The fifth score needs no model: the question's characters divided by 3.6 estimate its tokens. Our question has ${M.chars} characters, about <b>${M.tokens_est} tokens</b>, so input = <b>${M.dims.input}</b>. Only very long questions (pasted logs, long specs) score higher.`,
+      v: () => `<div class="eq a">${M.chars} characters ÷ 3.6 = <b>${M.tokens_est}</b> tokens</div><div class="scroll a" ${d(2)}><table><thead><tr><th>Tokens</th><th>Input score</th></tr></thead><tbody>${[['up to 40', 1], ['up to 200', 2], ['up to 800', 3], ['up to 3,000', 4], ['more', 5]].map(([t, s], i) => `<tr ${i === 0 ? 'style="color:var(--red);font-weight:700"' : ''}><td>${t}</td><td>${s}</td></tr>`).join('')}</tbody></table></div>` },
+    // ---------------- Chapter 6: score, tier, model, budget ----------------
+    { c: 5, t: 'One number from five', s: `The five scores are combined with fixed weights: reasoning counts most, input least. <b>0.3×${M.dims.reasoning} + 0.25×${M.dims.subtasks} + 0.2×${M.dims.output} + 0.15×${M.dims.context} + 0.1×${M.dims.input} = ${f(M.score)}</b>. Below 1.8 is Fast. Deep starts at 3.4, but at <b>2.6 for a root-cause question</b>, because those need the strongest model most. Ours is a root cause, so it's <b>${M.tier}</b>; any other kind with this score would be Balanced. Context counts only from 4, a real follow-up: 1, 2 and 3 all count as 1.`,
+      v: () => `<div class="eq">${Object.keys(W).map((k, i) => `<span class="a" ${d(i, 0.4)}>${W[k]} × <b>${M.dims[k]}</b> <span class="lab">${k}</span>${i < 4 ? ' + ' : ''}</span>`).join('')} <span class="a" ${d(6, 0.4)}>= <b class="big" style="font-size:36px">${f(M.score)}</b></span></div>${scoreLine(M.score, 2.8, deepFrom(M))}<div class="note">The line for a root-cause question. For every other kind, Deep starts at 3.4.</div>` },
+    { c: 5, t: 'From tier to model', s: `Each tier is a model and an effort level. <b>${M.tier}</b> means <b>${TIERS[M.tier][0]}</b> at ${TIERS[M.tier][1]}. The whole answer runs on that one model: switching halfway would throw away its earlier reasoning and its cache.`,
+      v: () => `<div class="grid3">${Object.entries(TIERS).map(([k, t], i) => `<div class="box a" ${d(i, 0.4)} ${k === M.tier ? 'style="border-color:var(--red);border-width:4px"' : ''}><h3>${k}</h3><div class="big ${k === M.tier ? 'red' : ''}" style="font-size:26px">${t[0]}</div><div>${t[1]}</div><div class="lab">score ${k === 'Fast' ? 'below 1.8' : k === 'Balanced' ? 'in between' : '3.4 and up, or 2.6 for root cause'}</div></div>`).join('')}</div>` },
+    { c: 5, t: 'Setting the budget', s: `The scores also predict the work: kind = root cause and subtasks = 3 mean <b>${B.steps - 1} rounds of data look-ups</b> plus the final answer (${B.steps} model calls); a root cause also means an answer of about <b>${B.answerTokens.toLocaleString()} tokens</b>; reasoning = 4 means about ${B.perStepTokens} tokens of thinking and tool calls per call. Every call re-reads the chat (from cache after the first), and the chat grows by about 2,500 tokens per call. On ${TIERS[M.tier][0]}${B.effort === 'high' ? ', at high effort, which writes about 1.5 times as much,' : ''} that costs <b>$${f(B.cost, 4)}</b>; × 1.5 safety margin, rounded up to whole cents = <b>$${f(B.budget)}</b>.`,
+      v: () => `<div class="scroll"><table><thead><tr><th>Call</th><th>chat size (tokens)</th><th>reading it</th></tr></thead><tbody>${stepRows.map(([s, c, cost], i) => `<tr class="a" ${d(i, 0.3)}><td>${s}</td><td>${c.toLocaleString()}</td><td>$${f(cost, 4)}${i === 0 ? ' <span class="lab">(first read, written to cache)</span>' : ' <span class="lab">(cached + new part)</span>'}</td></tr>`).join('')}
+        <tr class="a" ${d(B.steps, 0.3)}><td>Writing</td><td>${outTokens.toLocaleString()} tokens out</td><td>$${f(outCost, 4)}</td></tr></tbody></table></div>
+        <div class="eq a" ${d(B.steps + 1, 0.3)}>$${f(inCost + outCost, 4)} × 1.5 = $${f((inCost + outCost) * 1.5, 4)} → budget <b>$${f(B.budget)}</b></div>` },
+    { c: 5, t: 'Answering inside the budget', s: `The answer then runs on ${TIERS[M.tier][0]}. Before <b>every</b> model call, the app estimates what that call will cost and checks it still fits in what's left of the $${f(B.budget)}. The chat shows a line saying what was picked and why, for example: <b>"Auto picked ${M.tier} (fine-tuned model): reads like a root-cause question (${Math.round(100 * M.sure)}% sure)"</b>.`,
+      v: () => `<svg viewBox="0 0 900 220" role="img" aria-label="Each call is checked against the remaining budget">${arrowDefs}
+        ${Array.from({ length: B.steps }, (_, i) => { const x = 20 + i * 175; return sbox(x, 70, 140, 64, `Call ${i + 1}`, i < B.steps - 1 ? 'data look-up' : 'the answer', i, i === B.steps - 1) + (i < B.steps - 1 ? sarrow(x + 140, 102, x + 175, 102, '', i) : ''); }).join('')}
+        <text x="20" y="40" font-size="15" class="a">Before each call: does it fit in what's left of $${f(B.budget)}?</text>
+        <rect class="g" x="20" y="170" width="${(860 * B.cost / B.budget).toFixed(0)}" height="18" fill="var(--red)"/><rect x="20" y="170" width="860" height="18" fill="none" stroke="currentColor"/><text x="20" y="210" font-size="13">expected spend $${f(B.cost, 3)} of the $${f(B.budget)} budget</text></svg>` },
+    // ---------------- Chapter 7: more examples and how good it is ----------------
+    { c: 6, t: 'Five more questions', s: `The same journey for five other questions. A simple count is Fast; an Excel export lifts <b>output to 4</b> and lands in Balanced; a slide deck with an investigation scores output 5 and goes <b>Deep</b>, at ${f(ex[4].score)}. Note how each budget follows the predicted work.`,
+      v: () => `<div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>kind</th><th>R S O C I</th><th>score</th><th>tier</th><th>budget</th></tr></thead><tbody>${ex.slice(1).map((e, i) => `<tr class="a" ${d(i, 0.4)}><td style="max-width:360px;text-align:left">${e.earlier.length ? `<span class="lab">${esc(e.earlier[0])} |</span> ` : ''}${esc(e.question)}</td><td>${esc(e.scenario.replace('_', ' '))}</td><td class="mono">${['reasoning', 'subtasks', 'output', 'context', 'input'].map((k) => e.dims[k]).join(' ')}</td><td>${f(e.score)}</td><td><b ${e.tier === 'Deep' ? 'class="red"' : ''}>${e.tier}</b></td><td>$${f(e.budget.budget)}</td></tr>`).join('')}</tbody></table></div>` },
+    { c: 6, t: 'A follow-up', s: `"and for ETCH?" means nothing alone. Reading the earlier question in front of it, the model gives context = <b>5</b> (${pct(ex[2].heads.context.p[4], 0)} sure), which adds 0.6 to the score: 0.3 + 0.25 + 0.2 + 0.15×5 + 0.1 = <b>${f(ex[2].score)}</b>. Still Fast: it's the same lookup, for one more area.`,
+      v: () => `<div class="box a"><div class="lab">What it reads</div><div style="font-size:20px;font-weight:700">${esc(ex[2].text)}</div></div><div class="a" ${d(2)} style="margin-top:12px"><div class="lab"><b>Context</b></div>${bars(ex[2].heads.context.p, one5)}</div>${scoreLine(ex[2].score, 2)}` },
+    { c: 6, t: 'How often it agrees with the judge', s: `On questions it never trained on, the model picks the same tier as the real judge on <b>90.2%</b> of MES questions and ${f(D.accuracy.rows[1][1], 1)}% of general ones. "The judge's tier" is the one at least two of its three runs gave. The judge agrees with itself 96 to 98% of the time: that is the ceiling for any copy. Of the 79 MES misses, 46 were <b>close calls</b>, within 0.3 of a cut-off, and none was wrong by two tiers. On your own questions, expect 88 to 91%.`,
+      v: () => `<div class="bars">${D.accuracy.rows.map(([t, v], i) => `<div class="a ${i === 0 ? 'hi' : ''}" ${d(i, 0.3)}><span>${esc(t)}</span><u><i class="g" style="width:${v}%;--d:${(i * 0.3).toFixed(2)}s"></i><b style="position:absolute;top:-4px;bottom:-4px;left:${D.accuracy.judge[i]}%;width:3px;background:var(--grey)"></b></u><em>${f(v, 1)}%</em></div>`).join('')}</div><div class="note">In brackets: the number of test questions. Grey mark: how often the judge agrees with itself.</div>` },
+    { c: 6, t: 'The whole picture', s: `That's Auto, start to finish: the question becomes <b>${T.length} word pieces</b>, then rows of 768 numbers, twelve layers of attention boil them into one <b>768-number fingerprint</b>, five small heads turn it into <b>chances</b>, the chances become <b>five scores</b>, a weighted sum gives <b>${f(M.score)}</b>, which means <b>${M.tier}</b> on ${TIERS[M.tier][0]} with a <b>$${f(B.budget)}</b> budget. All in about 70 milliseconds, inside the app.`,
+      v: () => `<svg viewBox="0 0 980 300" role="img" aria-label="The whole pipeline with this question's numbers">${arrowDefs}
+        ${[['Question', `${M.chars} characters`], ['Word pieces', `${T.length} ids`], ['Word table', `${T.length} × 768`], ['12 layers', 'attention + feed-forward'], ['Fingerprint', '768 numbers'], ['5 heads', 'chances'], ['Scores', `${M.dims.reasoning} ${M.dims.subtasks} ${M.dims.output} ${M.dims.context} ${M.dims.input}`], [`${f(M.score)} → ${M.tier}`, `${TIERS[M.tier][0]} · $${f(B.budget)}`]].map(([a, b], i) => {
+          const x = 10 + (i % 4) * 245, y = i < 4 ? 40 : 190; return sbox(x, y, 205, 76, a, b, i, i === 7) + (i % 4 < 3 ? sarrow(x + 205, y + 38, x + 245, y + 38, '', i) : '') + (i === 3 ? sarrow(x + 100, y + 76, 112, 190, '', i) : '');
+        }).join('')}</svg>` },
+  ];
+
+  const CH = ['The job', 'Words to numbers', 'Twelve layers', 'The fingerprint', 'Five heads', 'Model and budget', 'Examples and accuracy'];
+  $('chap').innerHTML = CH.map((c, i) => `<button role="tab" data-c="${i}">${c}</button>`).join('');
+  $('track').innerHTML = S.map((_, i) => `<i data-i="${i}" title="Step ${i + 1}: ${esc(S[i].t)}"><b></b></i>`).join('');
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ');
+  const durOf = (s) => Math.max(9, plain(s.s).split(/\s+/).length / 2.4 + 4);
+  let cur = 0, playing = false, timer = null, speed = 1;
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  if (!synth) $('voicel').style.display = 'none';
+  function stopTimers() { clearTimeout(timer); timer = null; try { synth && synth.cancel(); } catch (e) { /* no voice */ } }
+  function show(i) {
+    cur = Math.max(0, Math.min(S.length - 1, i));
+    const s = S[cur];
+    $('num').innerHTML = `${cur + 1}<small>of ${S.length}</small>`;
+    $('st').textContent = s.t;
+    $('vis').innerHTML = s.v();
+    $('say').innerHTML = s.s;
+    s.after && s.after();
+    document.querySelectorAll('#chap button').forEach((b) => b.classList.toggle('on', +b.dataset.c === s.c));
+    document.querySelectorAll('#track i').forEach((el, k) => { el.className = k < cur ? 'done' : k === cur ? 'cur' : ''; });
+    $('cnt').textContent = `${cur + 1} / ${S.length}`;
+    try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) { /* hash not allowed */ }
+    if (playing) schedule();
+  }
+  function schedule() {
+    stopTimers();
+    const el = document.querySelector('#track i.cur');
+    const secs = durOf(S[cur]) / speed;
+    if ($('voice').checked && synth) {
+      try {
+        const u = new SpeechSynthesisUtterance(plain(S[cur].t + '. ' + S[cur].s));
+        u.rate = Math.min(2, 0.95 * speed);
+        u.onend = () => { if (playing) timer = setTimeout(() => advance(), 900); };
+        synth.speak(u);
+      } catch (e) { timer = setTimeout(advance, secs * 1000); }
+    } else timer = setTimeout(advance, secs * 1000);
+    if (el) { el.style.setProperty('--t', secs + 's'); el.classList.add('run'); }
+  }
+  function advance() { if (cur < S.length - 1) show(cur + 1); else setPlaying(false); }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; if (p) schedule(); else { stopTimers(); document.querySelectorAll('#track i.run').forEach((el) => el.classList.remove('run')); } }
+  $('play').onclick = () => setPlaying(!playing);
+  $('next').onclick = () => show(cur + 1);
+  $('prev').onclick = () => show(cur - 1);
+  $('speed').onchange = () => { speed = +$('speed').value; if (playing) schedule(); };
+  $('voice').onchange = () => { if (playing) schedule(); };
+  $('track').onclick = (e) => { const i = e.target.closest('i'); if (i) show(+i.dataset.i); };
+  $('chap').onclick = (e) => { const b = e.target.closest('button'); if (b) show(S.findIndex((s) => s.c === +b.dataset.c)); };
+  $('vis').addEventListener('pointerdown', () => { if (playing) setPlaying(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('select,input')) return;
+    if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  const fromHash = () => { const h = /^#s(\d+)$/.exec(location.hash); return h ? +h[1] - 1 : 0; };
+  window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== cur) show(i); });
+  show(fromHash());
+}
+}
+</script>
+</body>
+</html>
