@@ -38,6 +38,11 @@ CREATE TABLE IF NOT EXISTS fabinsight_artifacts (
   refreshed_at text NOT NULL
 );
 CREATE INDEX IF NOT EXISTS fabinsight_artifacts_refreshed ON fabinsight_artifacts (refreshed_at DESC);
+CREATE TABLE IF NOT EXISTS fabinsight_settings (
+  key        text PRIMARY KEY,
+  value      text NOT NULL,
+  updated_at text NOT NULL
+);
 `;
 
 function getPool(): pg.Pool {
@@ -48,7 +53,7 @@ function getPool(): pg.Pool {
   return pool;
 }
 
-/** Runs a query, creating the two tables first if this database doesn't have them yet. */
+/** Runs a query, creating the app's tables first if this database doesn't have them yet. */
 export async function query<R extends pg.QueryResultRow = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<pg.QueryResult<R>> {
   const p = getPool();
   schema ??= p.query(SCHEMA).then(

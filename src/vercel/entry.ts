@@ -5,6 +5,8 @@
 //   data/fab.db             the fab database, opened read-only
 //   public/*.html           the app and sign-in pages (sent by the function, so sign-in covers them)
 //   vendor/chart.umd.min.js Chart.js, embedded in every dashboard file
+//   models/fine-tuned-bge-base/    the fine-tuned model that sizes up questions on Auto
+//   node_modules/onnxruntime-*     its runtime (not bundled: a compiled library)
 //
 // The fab tools run in this process ("builtin"): Vercel can't run the MCP server.
 

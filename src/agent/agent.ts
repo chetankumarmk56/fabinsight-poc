@@ -7,6 +7,7 @@ import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion } from './model-select.ts';
+import { getSettings, selectorFor } from './settings.ts';
 import {
   budgetFromCost, callCost, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type Dimensions, type Scenario, type Workload,
@@ -23,12 +24,24 @@ type ToolResultParam = Anthropic.Beta.BetaToolResultBlockParam;
 /** How the user asked for the model to be chosen: automatically, or a fixed tier. */
 export type ModelMode = 'auto' | Tier;
 
+/** What the fine-tuned model, running alongside the judge, would have picked, and whether that is the judge's tier. */
+export interface BackupPick { tier: Tier; label: string; score: number; scenario: Scenario; agree: boolean }
+
 export type AgentEvent =
   | {
       type: 'model'; tier: Tier | 'default'; label: string; model: string; effort: Effort; reason: string; auto: boolean; ms: number;
       dims: Dimensions; score: number; scenario: Scenario; scenarioLabel: string; budget: number; budgetSet: boolean; contextTokens: number;
       /** What the answer should cost on the chosen model; the tier the prompt itself calls for. */
       expected: number; sizedFor: { tier: Tier; label: string; model: string };
+      /** Who scored the question: the judge model or the fine-tuned model. Older saved chats may say "rules" (the word
+       *  rules, retired on 10 December 2026) or nothing. */
+      method?: 'llm' | 'model';
+      /** The judge failed, so the fine-tuned model scored it: why the judge failed. */
+      fellBack?: string;
+      /** When the judge decided with the fine-tuned model running alongside: what the model would have picked. */
+      modelPick?: BackupPick;
+      /** The AI judge is switched off (on the admin page, or POC_SELECTOR=model), so the fine-tuned model decided by design. */
+      judgeOff?: boolean;
     }
   | {
       /** The chosen model would cost more than the prompt's budget: nothing was sent. */
@@ -156,7 +169,10 @@ let basePromptTokens = 9_100;
 const CACHE_TTL_MS = 4.5 * 60_000; // Anthropic's default cache lasts 5 minutes; a little margin
 
 interface AnswerPlan {
-  choice: ModelChoice; reason: string; auto: boolean; ms: number;
+  /** Who scored the question; none when the judge failed and middling scores stood in. */
+  choice: ModelChoice; reason: string; auto: boolean; ms: number; method?: 'llm' | 'model'; fellBack?: string;
+  modelPick?: BackupPick;
+  judgeOff: boolean;
   dims: Dimensions; score: number; scenario: Scenario; work: Workload;
   budget: number; budgetSet: boolean; warm: boolean;
   /** The tier the prompt calls for, what the work costs there, and what it would cost on the chosen model. */
@@ -178,9 +194,18 @@ interface AnswerPlan {
 async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, mode: ModelMode, budgetOverride?: number): Promise<AnswerPlan> {
   // The question being answered is already the last turn; the ones before it help score follow-ups.
   const earlier = conv.turns.slice(0, -1).slice(-3).map((t) => t.user);
-  const a = await assessQuestion(llm, userText, earlier, conv.id);
+  // The admin page's AI judge switch, read now, so a change applies from the next question.
+  const selector = selectorFor(await getSettings(), llm.selector);
+  const a = await assessQuestion(llm, userText, earlier, conv.id, selector);
   const score = weightedScore(a.dims);
-  const sizedTier = tierFor(score);
+  // The judge is down and the fine-tuned model decided. The judge's model (Haiku 5.5) is also Fast's, so it is
+  // probably down too: answer on the next tier up whose model is a different one.
+  const avoid = a.fellBack && a.judgeDown ? llm.selectorModel : null;
+  const scoredTier = tierFor(score, a.scenario);
+  const sizedTier = avoid && llm.tiers[scoredTier].model === avoid
+    ? (['lookup', 'standard', 'deep'] as const).slice(['lookup', 'standard', 'deep'].indexOf(scoredTier)).find((t) => llm.tiers[t].model !== avoid) ?? scoredTier
+    : scoredTier;
+  const steppedUp = sizedTier !== scoredTier;
   const sized = llm.tiers[sizedTier] as ModelChoice & { tier: Tier };
   const contextTokens = (conv.contextTokens ?? basePromptTokens) + estimateTokens(userText);
   const work = workloadFor(a.dims, a.scenario, contextTokens);
@@ -193,7 +218,7 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   if (mode !== 'auto') { choice = llm.tiers[mode]; reason = 'as you chose'; }
   else if (!llm.autoSelect) { choice = fallbackChoice; reason = 'automatic selection is off'; }
   else if (a.failed) { choice = fallbackChoice; reason = a.failed; auto = true; }
-  else { choice = sized; reason = a.reason; auto = true; }
+  else { choice = sized; reason = steppedUp ? `${a.reason}; ${modelName(avoid!)} is unavailable, so one tier up` : a.reason; auto = true; }
 
   const sizedCost = costOn(sized.model, sized.effort, work, isWarm(sized.model));
   const expected = costOn(choice.model, choice.effort, work, isWarm(choice.model));
@@ -201,8 +226,15 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const pickedFable = mode === 'fable';
   // If scoring failed, size the budget for the chosen model: our own failure must never block a question.
   const budget = budgetSet ? budgetOverride : a.failed || pickedFable ? budgetFromCost(expected) : budgetFromCost(sizedCost);
+  // The judge decided and the fine-tuned model ran alongside: what it would have picked, for the model line and the log.
+  const modelScore = a.model ? weightedScore(a.model.dims) : 0;
+  const modelTier = a.model ? tierFor(modelScore, a.model.scenario) : 'lookup';
+  const modelPick = a.model
+    ? { tier: modelTier, label: llm.tiers[modelTier].label, score: modelScore, scenario: a.model.scenario, agree: modelTier === sizedTier }
+    : undefined;
   return {
-    choice, reason, auto, ms: a.ms, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
+    modelPick, judgeOff: selector === 'model',
+    choice, reason, auto, ms: a.ms, method: a.failed ? undefined : a.method, fellBack: a.fellBack, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
     warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
     budgetOn: pickedFable ? (choice as ModelChoice & { tier: Tier }) : sized,
   };
@@ -234,6 +266,9 @@ export async function* runTurn(
     dims: plan.dims, score: plan.score, scenario: plan.scenario, scenarioLabel, budget, budgetSet: plan.budgetSet,
     contextTokens: plan.work.contextTokens, expected: plan.expected,
     sizedFor: { tier: plan.budgetOn.tier, label: plan.budgetOn.label, model: plan.budgetOn.model },
+    ...(plan.method ? { method: plan.method } : {}), ...(plan.fellBack ? { fellBack: plan.fellBack } : {}),
+    ...(plan.modelPick ? { modelPick: plan.modelPick } : {}),
+    ...(plan.judgeOff ? { judgeOff: true } : {}),
   };
 
   // The chosen model would cost more than this prompt is worth: send nothing, say why, offer what fits.
@@ -315,8 +350,11 @@ export async function* runTurn(
         const reason = (err.error as { error?: { message?: string } } | undefined)?.error?.message ?? err.message;
         yield {
           type: 'error',
-          message: `The model call was not authorised (${llm.via}: "${reason}"). Check LLM_GATEWAY_KEY, or ANTHROPIC_API_KEY, in .env (or the file POC_ENV_FILE points at), then restart. ` +
-            'Through the gateway, "invalid x-api-key" means the Anthropic key configured in LiteLLM was rejected.',
+          message: llm.viaLlmgate
+            ? `The model call was not authorised (${llm.via}: "${reason}"). Check that ANTHROPIC_API_KEY holds your llmgate key, in .env ` +
+              '(or the file POC_ENV_FILE points at; on Vercel, the project’s Environment Variables), then restart.'
+            : `The model call was not authorised (${llm.via}: "${reason}"). Check LLM_GATEWAY_KEY, or ANTHROPIC_API_KEY, in .env (or the file POC_ENV_FILE points at), then restart. ` +
+              'Through the gateway, "invalid x-api-key" means the Anthropic key configured in LiteLLM was rejected.',
         };
         ended = true;
         break;
@@ -340,11 +378,15 @@ export async function* runTurn(
         break;
       }
       if (err instanceof Anthropic.APIError && llm.viaGateway && /budget/i.test(err.message)) {
-        // LiteLLM's own hard stop: the POC key's daily spending limit (npm run gateway sets it).
+        // LiteLLM's own hard stop: the key's spending limit (llmgate's is set by whoever runs it;
+        // the local gateway's by npm run gateway).
         yield {
           type: 'error',
-          message: 'LiteLLM refused this call because the POC’s daily spending limit is used up, so no answer was produced. ' +
-            'The limit resets a day after it started counting. To raise it, set POC_DAILY_BUDGET in .env and run npm run gateway.',
+          message: llm.viaLlmgate
+            ? 'llmgate refused this call because your key’s spending limit is used up, so no answer was produced. ' +
+              'Ask whoever runs llmgate to raise the limit, or wait for it to reset.'
+            : 'LiteLLM refused this call because the POC’s daily spending limit is used up, so no answer was produced. ' +
+              'The limit resets a day after it started counting. To raise it, set POC_DAILY_BUDGET in .env and run npm run gateway.',
         };
         ended = true;
         break;

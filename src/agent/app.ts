@@ -5,7 +5,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
-import { authEnabled, gate, login, logout, safeNext, signedIn } from './auth.ts';
+import { adminAccess, adminLogin, adminLogout, authEnabled, gate, isAdmin, login, logout, safeNext, signedIn } from './auth.ts';
+import { getSettings, selectorFor, setJudge, settingsStorage } from './settings.ts';
+import { tunedModelStatus } from './model-select-tuned.ts';
 import { createLlm, modelName, type LlmConfig } from './llm.ts';
 import { runTurn, type AgentEvent, type ModelMode, type TurnRecord } from './agent.ts';
 import { createFabSource, type FabSource } from './fab-source.ts';
@@ -26,7 +28,9 @@ export function appContext() {
 // (the sign-in page, /login, is always sent by the function: see handleRequest).
 const STATIC: Record<string, { file: string; type: string }> = {
   '/': { file: 'public/index.html', type: 'text/html; charset=utf-8' },
+  '/admin': { file: 'public/admin.html', type: 'text/html; charset=utf-8' },
   '/app.js': { file: 'public/app.js', type: 'text/javascript; charset=utf-8' },
+  '/admin.js': { file: 'public/admin.js', type: 'text/javascript; charset=utf-8' },
   '/wafer.js': { file: 'public/wafer.js', type: 'text/javascript; charset=utf-8' },
   '/login.js': { file: 'public/login.js', type: 'text/javascript; charset=utf-8' },
   '/styles.css': { file: 'public/styles.css', type: 'text/css; charset=utf-8' },
@@ -94,7 +98,11 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
     for await (const ev of runTurn({ llm, mcp: fab }, conv, message, conv.abort.signal, mode, budgetOverride)) {
       send(ev);
       if (ev.type === 'model') {
-        chosen = `${ev.model} ${ev.effort}, score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto: ${ev.reason}, ${ev.ms} ms)` : ` (${ev.reason})`}`;
+        const who = ev.method === 'model' ? 'fine-tuned model' : 'judge';
+        const by = ev.fellBack ? `${who}, because ${ev.fellBack}` : who;
+        const p = ev.modelPick;
+        const model = p ? `; model ${p.agree ? 'agrees' : `would pick ${p.label} (${p.score})`}` : '';
+        chosen = `${ev.model} ${ev.effort}, score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto by ${by}: ${ev.reason}, ${ev.ms} ms${model})` : ` (${ev.reason})`}`;
       }
       if (ev.type === 'model_over_budget') {
         console.log(`turn ${conversationId.slice(0, 8)}: blocked, ${ev.model} would cost ~$${ev.expected.toFixed(4)} but the prompt's budget is $${ev.budget.toFixed(2)} (${ev.scenarioLabel}); suggested ${ev.suggest.model}`);
@@ -120,6 +128,42 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
     }
     res.end();
   }
+}
+
+/** The AI judge switch, as the admin page and the sidebar show it. */
+async function judgeState(llm: LlmConfig) {
+  const s = await getSettings();
+  const selector = selectorFor(s, llm.selector);
+  return {
+    on: selector !== 'model',
+    selector,
+    /** "admin": set on the admin page; "server": never set there, so POC_SELECTOR decides. */
+    setBy: s.judge ? 'admin' : 'server',
+    changedAt: s.judgeChangedAt ?? null,
+    serverDefault: llm.selector,
+    model: modelName(llm.selectorModel),
+    storage: settingsStorage(),
+  };
+}
+
+/** GET and POST /api/admin/settings: what the admin page reads and changes. */
+async function handleAdminSettings(req: IncomingMessage, res: ServerResponse) {
+  const access = adminAccess(req);
+  if (!isAdmin(req)) {
+    if (req.method === 'GET') return json(res, 200, { access });
+    return json(res, 403, { error: access === 'locked' ? 'The admin page is locked: ADMIN_PASSWORD is not set on this deployment.' : 'Sign in to the admin page first.' });
+  }
+  const { llm } = appContext();
+  if (req.method === 'POST') {
+    // A JSON body only: a form on another website can't send one, so it can't flip the switch through a visitor's browser.
+    if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) return json(res, 415, { error: 'Send JSON.' });
+    const body = await readJson(req);
+    if (body.judge !== 'on' && body.judge !== 'off') return json(res, 400, { error: 'judge must be "on" or "off".' });
+    await setJudge(body.judge === 'on');
+    console.log(`admin: AI judge turned ${body.judge}`);
+  }
+  // Whether the fine-tuned model loads on this server (it loads now if it hasn't yet: about half a second).
+  return json(res, 200, { access, judge: await judgeState(llm), tunedModel: await tunedModelStatus() });
 }
 
 /** The request's path: the original one, also when a Vercel route hands it over as ?__path=. */
@@ -151,6 +195,9 @@ export async function handleRequest(req: IncomingMessage, res: ServerResponse): 
     }
     if (req.method === 'POST' && path === '/api/login') return await login(req, res, await readJson(req));
     if (req.method === 'POST' && path === '/api/logout') return logout(req, res);
+    if (req.method === 'POST' && path === '/api/admin/login') return await adminLogin(req, res, await readJson(req));
+    if (req.method === 'POST' && path === '/api/admin/logout') return adminLogout(req, res);
+    if ((req.method === 'GET' || req.method === 'POST') && path === '/api/admin/settings') return await handleAdminSettings(req, res);
 
     if (req.method === 'GET' && STATIC[path]) {
       const s = STATIC[path];
@@ -165,6 +212,7 @@ export async function handleRequest(req: IncomingMessage, res: ServerResponse): 
       return json(res, 200, {
         model: llm.model, effort: llm.effort, via: llm.via,
         autoSelect: llm.autoSelect,
+        judge: await judgeState(llm),
         tiers: Object.values(llm.tiers).map((t) => ({ tier: t.tier, label: t.label, model: t.model, name: modelName(t.model), effort: t.effort })),
         storage: storageKind(),
         auth: authEnabled(),

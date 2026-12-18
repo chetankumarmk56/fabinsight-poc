@@ -4,8 +4,22 @@
     {
       "name": "fabinsight-poc",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/dev.ts"],
+      "runtimeArgs": [
+        "scripts/dev.ts"
+      ],
       "port": 3100
+    },
+    {
+      "name": "explainers",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "docs/explainers"
+      ],
+      "port": 8765
     }
   ]
 }

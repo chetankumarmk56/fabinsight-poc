@@ -16,8 +16,8 @@ three things:
  Browser (chat page)
      │  SSE
      ▼
- Agent web app  ── src/agent/server.ts, agent.ts ───────► Claude (Messages API, streamed;
-     │  MCP client (official SDK)                          direct or via the LiteLLM gateway)
+ Agent web app  ── src/agent/server.ts, agent.ts ───────► Claude (Messages API, streamed,
+     │  MCP client (official SDK)                          through llmgate, the team's LiteLLM)
      ▼
  Fab MES MCP server ── src/mcp/server.ts (JSON-RPC over HTTP, read-only)
      │
@@ -31,8 +31,7 @@ Needs Node 24+.
 
 ```powershell
 npm install
-copy .env.example .env      # then fill ANTHROPIC_API_KEY
-npm run gateway             # optional: the POC's own LiteLLM, to see every Claude call in its Logs
+copy .env.example .env      # then put your llmgate key in ANTHROPIC_API_KEY
 npm run dev                 # seeds data/fab.db if missing, starts MCP (:3333) + app (:3100)
 ```
 
@@ -41,7 +40,32 @@ Open http://127.0.0.1:3100.
 To reuse an existing env file instead of copying keys, point `POC_ENV_FILE` at it. You can do
 this in `.env` or in the shell. Values already set are never overridden.
 
-### The POC's own LiteLLM gateway (current setup)
+### Where Claude calls go: llmgate (current setup)
+
+Every Claude call in the POC is made by one function, `createLlm()` in `src/agent/llm.ts`. That covers the answers,
+the Auto judge and the experiment scripts. They all go to **llmgate**, the team's LiteLLM gateway, set by two lines in `.env`:
+
+```
+ANTHROPIC_BASE_URL=https://<llmgate address>
+ANTHROPIC_API_KEY=<your llmgate key>
+```
+
+This is the same as `Anthropic(base_url="https://<llmgate address>", api_key="<your key>")`; the SDK adds
+`/v1/messages`. Each call carries the LiteLLM tags `agent:fabinsight-poc` and `conversation:<chat id>` (answers also
+`tier:…`, the judge `purpose:model-select`), so llmgate's spend logs can tell the POC's calls apart. The key's spending
+limit is set in llmgate, not in this app.
+
+To check the key works (PowerShell, with the two values set in the shell):
+
+```powershell
+$body = '{"model":"claude-haiku-5-5","max_tokens":50,"messages":[{"role":"user","content":"Say hello"}]}'
+Invoke-RestMethod "$env:ANTHROPIC_BASE_URL/v1/messages" -Method Post -Headers @{ "x-api-key" = $env:ANTHROPIC_API_KEY; "anthropic-version" = "2023-06-01" } -ContentType "application/json" -Body $body
+```
+
+While `ANTHROPIC_BASE_URL` is set, `LLM_GATEWAY_URL` below is ignored. With `ANTHROPIC_BASE_URL` empty, calls go to the
+local gateway if `LLM_GATEWAY_URL` is set, otherwise straight to Anthropic with an Anthropic key in `ANTHROPIC_API_KEY`.
+
+### The POC's own local LiteLLM gateway (earlier setup)
 
 The POC has its own LiteLLM in `litellm/`, separate from the FabOrchestrator one in
 `Desktop\litellm-local` (port 4000):
@@ -63,6 +87,7 @@ npm run gateway:down     # stop it (the logs database volume is kept)
   `?c=` in the page URL.
 - **Logs:** open http://127.0.0.1:4100/ui and sign in as `admin`, with `LITELLM_MASTER_KEY` from `litellm/.env.litellm`
   as the password. Go to Logs. Filter by `conversation:<id>` to see one chat's calls.
+- It needs an Anthropic key (not the llmgate key) in `ANTHROPIC_API_KEY`, and `ANTHROPIC_BASE_URL` left empty.
 - After changing `ANTHROPIC_API_KEY`, run `npm run gateway` again (it recreates the container), then restart the POC.
 - To call Anthropic directly, delete the `LLM_GATEWAY_URL` and `LLM_GATEWAY_KEY` lines from `.env` and restart the POC.
 
@@ -89,12 +114,13 @@ Vercel runs the app as one function rather than two servers, so the deployment d
 
 Steps:
 
-1. In Vercel: **Add New → Project → Import** the GitHub repo `fabinsight-poc` (let Vercel's GitHub app see it, since it is private). Framework preset **Other**; leave the build command and output directory at their defaults. `npm run build` writes Vercel's final output itself.
+1. In Vercel: **Add New → Project → Import** the GitHub repo `fabinsight-poc` (let Vercel's GitHub app see it). Framework preset **Other**; leave the build command and output directory at their defaults. `npm run build` writes Vercel's final output itself.
 2. **Settings → Environment Variables:**
-   - `ANTHROPIC_API_KEY`: required. The LiteLLM gateway doesn't run on Vercel, so calls go straight to Anthropic. To keep using a gateway hosted elsewhere, set `LLM_GATEWAY_URL` and `LLM_GATEWAY_KEY` instead.
+   - `ANTHROPIC_BASE_URL` = `https://<llmgate address>` and `ANTHROPIC_API_KEY` = your llmgate key: required, so the deployment's calls go through llmgate too. Set both together: llmgate refuses an Anthropic key, and Anthropic refuses an llmgate key.
    - `APP_PASSWORD`: required. The team password: people enter it on the sign-in page (`/login`) and stay signed in on that browser for 7 days (an HttpOnly cookie; Sign out is at the foot of the sidebar). Changing it signs everyone out. Until it is set, the deployment answers only "locked", so a fresh deployment is never open to anyone with the link (`APP_PUBLIC=1` opens it without a password). Scripts sign in the same way: `POST /api/login` with `{"password": …}`, then send the cookie it sets.
+   - `ADMIN_PASSWORD`: needed for the admin page (`/admin`). Without it, the admin page stays locked on a deployment.
    - Optional: the `POC_*` model and budget settings from `.env.example`. Set `FUNCTION_MAX_DURATION=800` on a Pro plan to let one answer run up to 800 s (Hobby allows 300).
-3. **Storage → Create → Neon (Postgres) → connect it to the project.** This adds `DATABASE_URL`. The app creates its two tables (`fabinsight_conversations`, `fabinsight_artifacts`) on first use.
+3. **Storage → Create → Neon (Postgres) → connect it to the project.** This adds `DATABASE_URL`. The app creates its tables (`fabinsight_conversations`, `fabinsight_artifacts`, `fabinsight_settings`) on first use.
 4. **Deploy** (or redeploy after steps 2–3), then open the URL. `/api/status` shows `"storage": "postgres"` and the 12 tools.
 
 To check a build locally: `npm run build`, then look in `.vercel/output` (the function in
@@ -124,12 +150,29 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
 | Tier | Model and effort | Typical questions |
 |---|---|---|
 | Fast (`lookup`) | Haiku 5.5, medium | One fact or a short list: "how many lots are on hold", "which tools are down" |
-| Balanced (`standard`) | Sonnet 5.5, medium | Comparisons, a few tools combined, the bottleneck, an Excel export |
-| Deep (`deep`) | Opus 5.5, high | Why / root cause, custom SQL, dashboards, decks, anything unclear |
+| Balanced (`standard`) | Sonnet 5.5, medium | Comparisons, a few tools combined, the bottleneck, an Excel export, most dashboards and decks |
+| Deep (`deep`) | Opus 5.5, high | Why / root cause, and the biggest jobs (long decks, many-part investigations) |
 | Fable (`fable`) | Fable 5.2, high | Only when you pick it: Auto never does. Anthropic's most capable model, at about twice Opus 5.5's price |
 
 - The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section). Fable is the exception: picking it sets the budget from what the question costs on Fable, because against a budget sized for Fast, Balanced or Deep it would nearly always be blocked.
-- If the choosing call fails or takes longer than 8 seconds, the default model answers (`POC_MODEL` / `POC_EFFORT`).
+- If the choosing call fails or takes longer than 8 seconds, the fine-tuned model chooses instead (next point). With `POC_SELECTOR=llm`, the default model answers instead (`POC_MODEL` / `POC_EFFORT`).
+- **A fine-tuned model as backup (the default, `POC_SELECTOR=llm-then-model`):**
+  - **Both score every question; the judge decides.** The two are the Haiku call (the "AI judge") and a fine-tuned model. The model is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. Like the judge, it reads the last 3 questions too. It runs inside the app with no model call, in about 80–100 ms.
+  - **When the judge can't answer, the fine-tuned model decides.** That means the judge timed out, is unavailable, is rate-limited, its budget or credit is used up, or its key was refused. The model keeps deciding for the next minute, then the judge is asked again. If the model can't load or run either, the default model answers.
+  - **Meanwhile, Fast picks become Balanced,** because the judge and Fast both run on Haiku 5.5, so Haiku is probably down too.
+  - **One retry.** A brief outage (server error, overloaded) gets one retry; a rate limit or a spent budget doesn't.
+  - **The model line** says which decided: "Auto picked Fast (AI judge): …" or "(fine-tuned model)". Its tooltip says whether the model agreed with the judge.
+  - **Other settings:** `POC_SELECTOR=llm` is the judge alone (on failure, the default model answers). `POC_SELECTOR=model` is the fine-tuned model alone.
+  - **The word rules are retired.** Until 10 December 2026 a set of word rules was the backup; the fine-tuned model replaced them. `POC_SELECTOR=llm-then-rules` and `rules` now mean `llm-then-model` and `model`, with a warning in the log.
+- **The admin page (`/admin`) has an AI judge switch.** Use it to turn the judge on or off while the app runs; there's an "Admin" link under Model in the sidebar.
+  - **On:** the judge, with the fine-tuned model as backup.
+  - **Off:** the fine-tuned model alone, with no model call.
+  - **The page also says** whether the fine-tuned model works on the server it's running on.
+  - **When it applies:** from the next question, with no restart.
+  - **Where it's saved:** in `data/settings.json` locally, or in Postgres when deployed. Once set, it overrides `POC_SELECTOR`.
+  - **Who can use it:** the page asks for `ADMIN_PASSWORD`, on top of the team sign-in, and stays signed in for 12 hours. Without that password set, it is open on a local run and locked on a deployment.
+- **How well the model matches the judge:** on questions it had never trained on, it picked the same tier as the judge's majority answer (three runs) on 90% of 808 MES questions, 83% of 317 general ones, and 92% of 856 questions from earlier rounds. The judge agrees with itself 96–98% of the time, so that is the ceiling. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
+- **Background:** the retired rules are explained in [docs/word-rules-explained.md](docs/word-rules-explained.md) and tested in [docs/auto-without-judge.md](docs/auto-without-judge.md). An embeddings experiment that didn't beat them is in [docs/embeddings-experiment.md](docs/embeddings-experiment.md). Other ways to choose the model are compared in [docs/auto-methods-compared.md](docs/auto-methods-compared.md), and LiteLLM's own Auto Router is compared with the AI judge in [docs/litellm-smart-router.md](docs/litellm-smart-router.md).
 - In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, and the choosing call carries `purpose:model-select`. Spend per tier is visible there.
 - Settings: `POC_AUTO_MODEL=off` disables automatic choice. `POC_MODEL_LOOKUP|STANDARD|DEEP|FABLE` and `POC_EFFORT_LOOKUP|STANDARD|DEEP|FABLE` change a tier. `POC_SELECTOR_MODEL` changes the model that chooses.
 
@@ -137,17 +180,17 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
 
 Every question gets a dollar budget before the first model call ([src/agent/budget.ts](src/agent/budget.ts)). The budget comes from the **prompt only**: its complexity, the chat's size and the kind of request. The model in the picker never changes it.
 
-**Five dimensions.** The same Haiku call that picks the model scores four of them from 1 to 5. The app measures the fifth.
+**Five dimensions.** The same Haiku call that picks the model (or its backup) scores four of them from 1 to 5. The app measures the fifth.
 
 | Dimension | How | Weight |
 |---|---|---|
 | Reasoning complexity | judged | 0.30 |
 | Task complexity (subtasks / data lookups) | judged | 0.25 |
 | Output complexity (fact, table, dashboard / Excel, deck) | judged | 0.20 |
-| Context dependency (relies on earlier answers) | judged | 0.15 |
+| Context dependency (relies on earlier answers) | judged; counts only for a real follow-up (4 or 5), otherwise as 1 | 0.15 |
 | Input size | measured (question tokens) | 0.10 |
 
-The weighted score names the tier the question **needs**: below 1.8 is Fast, below 3.0 is Balanced, otherwise Deep. On Auto, that tier also answers.
+The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.4 or more is Deep, and anything between is Balanced. A root-cause question is Deep from 2.6, because it gains most from the strongest model. On Auto, that tier also answers. (Until 15 December 2026, Deep started at 3.0 for everything. Many questions scored right beside that line, so one point on one score changed the tier.)
 
 **Scenario.** The Haiku call also names the kind of request. It sets the least work the answer can take; higher subtask or output scores raise it.
 
@@ -190,7 +233,8 @@ The question is scored again each time it is sent, so "Ask with …" can show a 
 
 **LiteLLM.**
 - Every call carries the tags `question:<id>` and `budget:<usd>` (plus `tier:`), so Logs show budget against spend per question.
-- `npm run gateway` sets a **daily limit on the POC's key**: `POC_DAILY_BUDGET`, default $20, reset every day. Past it, LiteLLM refuses the call and the app says so plainly.
+- Through llmgate, the key's spending limit is whatever llmgate's admin set on it. Past it, llmgate refuses the call and the app says so plainly.
+- With the local gateway instead, `npm run gateway` sets a **daily limit on the POC's key**: `POC_DAILY_BUDGET`, default $20, reset every day.
 - LiteLLM doesn't enforce each question's budget itself, because the app would need LiteLLM's master key to do that.
 
 ## The MCP server's tools
@@ -213,12 +257,14 @@ rewrite the curated SQL for the Opcenter schema.
 |---|---|
 | `src/db/` | Schema with column descriptions, and the deterministic synthetic-data seed |
 | `src/mcp/` | MCP server, the tool catalogue both modes share (`catalog.ts`), curated tools and the read-only SQL guard |
-| `src/agent/` | Request handler (`app.ts`), local server, agent loop, fab tool sources (MCP client or built-in, `fab-source.ts`), LLM client (same gateway switch as FO's `llm-gateway.ts`), system prompt, conversation store |
+| `src/agent/` | Request handler (`app.ts`), local server, agent loop, fab tool sources (MCP client or built-in, `fab-source.ts`), LLM client (`llm.ts`: llmgate, the local gateway or Anthropic directly), system prompt, conversation store |
 | `src/db/pg.ts` | Postgres for chats, files and Stop when deployed; creates its tables on first use |
 | `src/vercel/entry.ts`, `scripts/build-vercel.ts` | The Vercel function and the build that bundles it with the database and static files |
 | `data/conversations/` | One JSON file per chat: what the model sees (`messages`, thinking blocks kept) and what the page drew (`turns`). A reload, a click away to a dashboard, or a server restart brings the chat back; the chat id is in the URL (`?c=…`) |
 | `src/artifacts/` | Spec schemas and data resolver; renderers for the dashboard (Chart.js, inlined), PPTX (pptxgenjs, native charts) and XLSX (exceljs); artifact store (files or Postgres) and refresh |
 | `public/` | Chat page |
+| `test/`, `scripts/auto-eval*.ts` | `npm test`: the fine-tuned model, the `POC_SELECTOR` switch and the retired word rules. `npm run auto-eval:tuned`: the fine-tuned model on 386 test questions, beside the retired rules. `npm run auto-eval`: the rules compared with the Haiku call's saved scores on 597 fab questions (`test/auto-eval/`). `npm run auto-eval:embed`: the embeddings experiment |
+| `models/fine-tuned-bge-base/` | The fine-tuned model Auto uses as its backup (111 MB, in two parts because GitHub takes files up to 100 MB), run by `src/agent/model-select-tuned.ts` |
 | `output/<id>/` | Each artifact: the file, `spec.json` (to rebuild it) and `meta.json` (the MCP calls it used) |
 
 ## Not in this POC (yet)

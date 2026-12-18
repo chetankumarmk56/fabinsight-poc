@@ -3,7 +3,8 @@
 //
 //   static/                  app.js, styles.css, vendor/, fonts/ (served by Vercel's CDN)
 //   functions/api.func/      the app as one bundled Node function, plus the fab
-//                            database (seeded now) and the page
+//                            database (seeded now), the pages, the fine-tuned
+//                            model and its runtime (onnxruntime-node, Linux only)
 //   config.json              routes: "/" and anything that isn't a static file
 //                            go to the function
 //
@@ -11,7 +12,7 @@
 // writes .vercel/output and never touches data/ or output/.
 
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seed } from '../src/db/seed.ts';
@@ -42,7 +43,9 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node24',
-  external: ['pg-native'], // optional native driver that pg never loads unless asked
+  // pg-native: an optional driver that pg never loads unless asked. onnxruntime-node: the
+  // fine-tuned model's runtime, a compiled library esbuild can't bundle; copied beside it (step 2).
+  external: ['pg-native', 'onnxruntime-node'],
   banner: {
     js: [
       "import { createRequire as __createRequire } from 'node:module';",
@@ -62,7 +65,17 @@ await build({
 const { lots, asOf } = seed(resolve(FUNC, 'data/fab.db'));
 copy('public/index.html', resolve(FUNC, 'public/index.html'));
 copy('public/login.html', resolve(FUNC, 'public/login.html'));
+copy('public/admin.html', resolve(FUNC, 'public/admin.html'));
 copy('node_modules/chart.js/dist/chart.umd.min.js', resolve(FUNC, 'vendor/chart.umd.min.js'));
+// The fine-tuned model that sizes up questions on Auto (111 MB), and its runtime: the
+// JavaScript and the Linux x64 library only (Vercel runs Linux x64), about 47 MB
+// instead of the 290 MB package with every platform's library.
+for (const file of ['model.onnx.part-00', 'model.onnx.part-01', 'tokenizer.json', 'tokenizer_config.json', 'heads.json']) {
+  copy(`models/fine-tuned-bge-base/${file}`, resolve(FUNC, 'models/fine-tuned-bge-base', file));
+}
+const ORT = resolve(ROOT, 'node_modules/onnxruntime-node');
+for (const part of ['package.json', 'dist', 'bin/napi-v6/linux/x64']) cpSync(resolve(ORT, part), resolve(FUNC, 'node_modules/onnxruntime-node', part), { recursive: true });
+cpSync(resolve(ROOT, 'node_modules/onnxruntime-common'), resolve(FUNC, 'node_modules/onnxruntime-common'), { recursive: true });
 writeFileSync(
   resolve(FUNC, '.vc-config.json'),
   JSON.stringify(
@@ -79,11 +92,12 @@ writeFileSync(
   ),
 );
 
-// 3. Static files for the CDN. The pages (/ and /login) are sent by the function.
+// 3. Static files for the CDN. The pages (/, /login and /admin) are sent by the function.
 copy('public/app.js', resolve(STATIC, 'app.js'));
 copy('public/styles.css', resolve(STATIC, 'styles.css'));
 copy('public/wafer.js', resolve(STATIC, 'wafer.js'));
 copy('public/login.js', resolve(STATIC, 'login.js'));
+copy('public/admin.js', resolve(STATIC, 'admin.js'));
 copy('node_modules/marked/lib/marked.esm.js', resolve(STATIC, 'vendor/marked.js'));
 copy('node_modules/dompurify/dist/purify.es.mjs', resolve(STATIC, 'vendor/purify.js'));
 copy('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2', resolve(STATIC, 'fonts/archivo.woff2'));

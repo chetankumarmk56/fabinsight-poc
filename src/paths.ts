@@ -15,6 +15,10 @@ export const paths = {
   get fabDb(): string {
     return process.env.FAB_DB_PATH ?? resolve(this.root, 'data/fab.db');
   },
+  /** The fine-tuned model that sizes up questions on Auto without a model call (model-select-tuned.ts). */
+  get tunedModelDir(): string {
+    return process.env.TUNED_MODEL_DIR ?? resolve(this.root, 'models/fine-tuned-bge-base');
+  },
   /** Saved chats and generated files when no Postgres is configured. Vercel can only write to /tmp. */
   get dataDir(): string {
     return process.env.DATA_DIR ?? (process.env.VERCEL ? '/tmp/fabinsight' : resolve(this.root, 'data'));

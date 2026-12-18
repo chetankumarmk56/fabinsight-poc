@@ -46,8 +46,12 @@ export interface Dimensions {
   input: number; // measured 1-5: size of the question
 }
 export const WEIGHTS: Dimensions = { reasoning: 0.3, subtasks: 0.25, output: 0.2, context: 0.15, input: 0.1 };
-/** Weighted score below 1.8 -> Fast, below 3.0 -> Balanced, else Deep. */
-export const TIER_CUTS = { standard: 1.8, deep: 3.0 };
+/**
+ * Weighted score below 1.8 -> Fast, 3.4 or more -> Deep, else Balanced. A root-cause question is Deep from 2.6: it needs
+ * the strongest model most, and a simple "why is it on hold?" scores lower. Until 15 December 2026 everything was Deep
+ * from 3.0, where many questions sat right on the line (data/experiments/finetune-2026-12-14/README.md, round 5).
+ */
+export const TIER_CUTS = { standard: 1.8, deep: 3.4, rootCauseDeep: 2.6 };
 
 export const clampScore = (n: unknown) => Math.min(5, Math.max(1, Math.round(Number(n) || 3)));
 export const estimateTokens = (text: string) => Math.ceil(text.length / 3.6);
@@ -56,12 +60,21 @@ export function inputSizeScore(tokens: number): number {
   return tokens <= 40 ? 1 : tokens <= 200 ? 2 : tokens <= 800 ? 3 : tokens <= 3000 ? 4 : 5;
 }
 
+/**
+ * A context score counts only from here: a real follow-up. After unrelated questions in the same chat the judge says
+ * 1, 2 or 3 more or less at random, which used to push some questions a tier up for nothing. They now count as 1 (stands
+ * alone), so a question gets about the same tier in a long chat as in a new one.
+ */
+export const FOLLOW_UP_CONTEXT = 4;
+
 export function weightedScore(d: Dimensions): number {
-  return Math.round((Object.keys(WEIGHTS) as (keyof Dimensions)[]).reduce((s, k) => s + WEIGHTS[k] * d[k], 0) * 100) / 100;
+  const counted = { ...d, context: d.context >= FOLLOW_UP_CONTEXT ? d.context : 1 };
+  return Math.round((Object.keys(WEIGHTS) as (keyof Dimensions)[]).reduce((s, k) => s + WEIGHTS[k] * counted[k], 0) * 100) / 100;
 }
 
-export function tierFor(score: number): Tier {
-  return score >= TIER_CUTS.deep ? 'deep' : score >= TIER_CUTS.standard ? 'standard' : 'lookup';
+export function tierFor(score: number, scenario: Scenario): Tier {
+  const deep = scenario === 'root_cause' ? TIER_CUTS.rootCauseDeep : TIER_CUTS.deep;
+  return score >= deep ? 'deep' : score >= TIER_CUTS.standard ? 'standard' : 'lookup';
 }
 
 // ── the work a prompt needs (no model involved) ─────────────────────────────

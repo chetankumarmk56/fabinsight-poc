@@ -1,0 +1,8087 @@
+{
+ "model": "claude-haiku-5-5",
+ "passes": [
+  {
+   "g04.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks message with no data needed"
+   },
+   "g03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "casual greeting with no data needed"
+   },
+   "g02.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple morning greeting, no data needed"
+   },
+   "g01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting with no data needed"
+   },
+   "g05.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "asks about assistant capabilities; no data lookup needed"
+   },
+   "g06.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "small talk asking who built the assistant; no fab data needed"
+   },
+   "g07.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "farewell message with no data needed"
+   },
+   "g08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "greeting from a new yield team member; no data needed"
+   },
+   "g09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "closing thanks and small talk, no data needed"
+   },
+   "l03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current equipment state and list tools that are down"
+   },
+   "l02.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one probe yield figure for a recent 7-day window"
+   },
+   "l01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single WIP count read from MES, standalone fact"
+   },
+   "l05.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single lot status read from MES, no prior context needed"
+   },
+   "l04.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the list of currently open holds from MES"
+   },
+   "l07.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read WIP counts grouped by process step, a small table"
+   },
+   "l06.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single throughput count of wafers moved out yesterday"
+   },
+   "l09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current equipment state for one tool, SCN03"
+   },
+   "l11.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranked downtime reasons over last seven days, requires one data query and short table"
+   },
+   "l10.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks defect types by count for this week; one query, short list"
+   },
+   "l08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads a single target yield value for product RF-65"
+   },
+   "l15.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the age of the oldest active hold from MES"
+   },
+   "l12.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots whose due date has passed using one data query"
+   },
+   "l14.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of hot lots from WIP data"
+   },
+   "l13.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read daily throughput figures for the last 10 days, presented as a small table"
+   },
+   "l19.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks hold placers by count for current month, needs one aggregate query"
+   },
+   "l16.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists route steps with their areas from route data"
+   },
+   "l18.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list database tables and describe each, likely via schema inspection and explanation"
+   },
+   "l17.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single product attribute lookup: die count per wafer for MCU-40LP"
+   },
+   "l21.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current state of CMP tools, a status list across equipment"
+   },
+   "l22.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots on hold for SPC violations, one data read"
+   },
+   "l20.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists etchers with particle defects for a single prior day from defect data"
+   },
+   "l23.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve lot history for one lot ID from MES"
+   },
+   "l24.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current WIP wafer count and count of wafers moved out in last 24 hours"
+   },
+   "a02.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "identify current bottleneck by comparing WIP, throughput and equipment state across tools"
+   },
+   "l25.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists products and customers from fab master data, a short list"
+   },
+   "a01.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare yield across five products against targets, needs lookups and explanation"
+   },
+   "a06.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "explain scheduled versus unscheduled downtime using equipment downtime data with tables"
+   },
+   "a03.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare two weeks of throughput and explain the difference with tables"
+   },
+   "a04.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare scanner downtime against Gate Litho queue times and explain any correlation"
+   },
+   "a05.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare equipment availability across areas and explain the worst performer with tables"
+   },
+   "a07.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks equipment tools by mean time between failures over 30 days"
+   },
+   "a09.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare cycle times of hot lots against normal lots, with tables"
+   },
+   "a10.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "summarise fab state across WIP, holds, equipment and yield for meeting"
+   },
+   "a08.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares average cycle time per product against standard hours for last month's lots"
+   },
+   "a14.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "per-product yield, holds and defects over 30 days; multiple sources, small table"
+   },
+   "a12.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "count moves per operator, then compare distribution and balance across them"
+   },
+   "a13.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare daily hold counts over three weeks and judge the trend with a table"
+   },
+   "a11.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "aggregate defect counts by step and type for one equipment, a small table"
+   },
+   "a17.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare litho WIP, SCN01 PM timing and downtime to recommend rescheduling"
+   },
+   "a18.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "forecast weekly wafer shipments using throughput history and current WIP"
+   },
+   "a15.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "custom SQL joining lot history across two tools for a yield list"
+   },
+   "a16.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "write a SQL query computing average queue time per process step, returned as a small table"
+   },
+   "a20.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares etch and litho uptime this month, needing equipment downtime data and an explained comparison"
+   },
+   "r01.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why particle defects spiked at Gate Etch, needing defect, equipment and lot data correlation"
+   },
+   "r02.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why PMIC-180 yield dropped by correlating defects, tools, and holds"
+   },
+   "a19.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "needs WIP due-date, cycle-time and queue data, compared to identify at-risk lots and expedite priorities"
+   },
+   "r06.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why RF-65 yield is bimodal; check tool and chamber data across sources"
+   },
+   "r04.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why ETC03 repeatedly goes down across equipment, downtime, and defect data"
+   },
+   "r03.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why lots accumulate at Contact Litho, needing WIP, holds, equipment and downtime data"
+   },
+   "r05.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find drivers of a 20% monthly cycle time increase across several MES sources"
+   },
+   "r07.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why today's line throughput is low; needs multiple data sources"
+   },
+   "r08.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "correlate low-yield lots with scanner and etcher equipment history to find a shared tool"
+   },
+   "r10.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find shared factor across three Metrology OOS holds at one step"
+   },
+   "r09.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain last week's probe yield dip by comparing yield, defects, equipment and lots"
+   },
+   "e03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull equipment events for last 30 days into an Excel file"
+   },
+   "r11.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why wafer outs fell; needs throughput, holds, downtime, yield data"
+   },
+   "e02.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export full lot history for lot L26153 to a spreadsheet"
+   },
+   "e01.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull open holds from MES and write them to an Excel file"
+   },
+   "e04.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull WIP by step and hold list, write to Excel with two sheets"
+   },
+   "e05.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull DRV-130 yield results and write them to an Excel file"
+   },
+   "e06.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull this week's defect inspection records and package them as CSV export"
+   },
+   "e07.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "multi-metric 30-day data pulled and assembled into an Excel workbook"
+   },
+   "d02.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build litho dashboard combining scanner states, downtime pareto, and Gate Litho queue data"
+   },
+   "d01.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "builds a dashboard combining WIP, holds, yield and throughput from several data sources"
+   },
+   "e08.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export all lots with status and current step to Excel"
+   },
+   "d03.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build yield-by-product dashboard with trend and target line"
+   },
+   "k01.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slides covering throughput, yield, downtime and holds from several MES sources"
+   },
+   "d05.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a recurring equipment health dashboard from MES downtime, state and tool data"
+   },
+   "d04.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a dashboard for etch area metrics, pulling several fab data sources"
+   },
+   "d06.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "live hold view grouped by reason, step, and age needs several lookups and a dashboard"
+   },
+   "k04.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on litho bottleneck with charts and recommendations from fab data"
+   },
+   "k02.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a five-slide yield excursion deck for a customer, needing several data pulls"
+   },
+   "k05.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build one slide per product showing yield trend from MES data"
+   },
+   "k03.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "monthly equipment performance needs downtime, OEE and utilisation data compiled into a slide deck"
+   },
+   "f01.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "follow-up asking WIP for ETCH area, depends on prior WIP-by-area question"
+   },
+   "f01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current WIP counts grouped by fab area"
+   },
+   "f02.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists currently down tools from equipment state data"
+   },
+   "f01.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "breaks down earlier ETCH WIP figure by process step, needs prior context"
+   },
+   "f02.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why SCN02 is down, building on earlier tool status question"
+   },
+   "f02.4": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export SCN02 downtime events to Excel, relying on earlier tool-down context"
+   },
+   "f02.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "duration of SCN02 downtime, depends on earlier question about its outage"
+   },
+   "f03.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read yield per product over 14 days; a small table result"
+   },
+   "f04.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads a single count of lots currently on hold"
+   },
+   "f03.4": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build yield review slides from earlier yield and root-cause analysis"
+   },
+   "f03.3": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why the product is below target, using earlier yield results"
+   },
+   "f03.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare yield-by-product against target, relying on the prior 14-day yield table"
+   },
+   "f04.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "re-sort the prior hot-lot hold list by hold time; depends on earlier results"
+   },
+   "f05.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranked equipment downtime totals by reason for the current week, a short table"
+   },
+   "f04.4": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple thanks; no data needed, minor reference to earlier hold list"
+   },
+   "f04.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filters previously listed held lots by hot-lot priority flag"
+   },
+   "f06.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare two weeks of throughput and explain the difference with a table"
+   },
+   "f05.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "repeats downtime pareto by tool, relying on prior reason-based pareto context"
+   },
+   "f05.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "repeats earlier downtime pareto request, now for last month; depends on prior context"
+   },
+   "f06.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "extends prior week-over-week throughput comparison by splitting results by product"
+   },
+   "f07.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single yield value for one product this week"
+   },
+   "f06.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build dashboard of earlier throughput comparison by product, relies on prior turns"
+   },
+   "f07.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "same yield lookup as before, for another product; depends on prior question"
+   },
+   "f07.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why RF-65 yield is lower than SENSOR-90 this week, using earlier yield results"
+   },
+   "f09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting with no data needed"
+   },
+   "f08.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the prior lots-on-hold list to Excel, depends on earlier question"
+   },
+   "f08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filter WIP holds by duration and list matching lots"
+   },
+   "f09.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "find current bottleneck by comparing equipment utilization, WIP queues, and throughput"
+   },
+   "f09.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain bottleneck cause using downtime and hold data from earlier question"
+   },
+   "f10.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "narrows earlier particle-defect-by-tool question to etch tools only"
+   },
+   "f10.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks tools by particle defect counts over seven days, needing a defect query grouped by tool"
+   },
+   "f09.4": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck summarizing earlier bottleneck and downtime-hold root cause findings"
+   },
+   "f11.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read a list of lots past due from MES data"
+   },
+   "f10.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "judge whether ETC03 stands out among etchers' defect data, relying on earlier turns"
+   },
+   "f11.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "counts past-due lots of one product, depending on the previous answer"
+   },
+   "f10.4": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "confirms earlier ETC03 outlier check; depends entirely on prior etcher defect context"
+   },
+   "f12.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads the current status of a single lot"
+   },
+   "f12.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lot history for L26042, relying on prior lot status question"
+   },
+   "f12.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "check holds on lot L26042, which depends on the prior lot questions"
+   },
+   "f11.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "find process step for past-due PMIC-180 lots, depends on prior answer"
+   },
+   "f13.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists hold reasons for the current month from MES hold data"
+   },
+   "f13.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares hold reasons over time, relying on earlier hold reasons list"
+   },
+   "f12.4": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "follow-up asking yield of lot L26042 from prior lot context"
+   },
+   "f13.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why fastest-growing hold reason rises, using prior hold context"
+   },
+   "f15.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read weekly downtime totals for scanner equipment, a short table"
+   },
+   "f14.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart the earlier 10-day throughput figures; depends entirely on prior question"
+   },
+   "f14.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "add yield to prior throughput chart, requiring yield lookup and chart rebuild"
+   },
+   "f14.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read 10-day throughput figures, likely a short table from one tool"
+   },
+   "f15.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and acknowledgement; no data needed"
+   },
+   "f16.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "verify chamber data behind earlier Gate Etch root-cause finding; depends on prior analysis"
+   },
+   "f16.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "finding why Gate Etch defects spiked needs cross-source investigation of defects, equipment and lots"
+   },
+   "f15.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare etcher downtime against scanner downtime from prior question"
+   },
+   "f16.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "summarise prior Gate Etch root-cause findings into three bullets, needing earlier answers"
+   },
+   "x004.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks message with no data request"
+   },
+   "x002.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple morning greeting with no data request"
+   },
+   "x001.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting with no data needed"
+   },
+   "x003.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "friendly greeting with no data request"
+   },
+   "x006.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "asks what the assistant can do; no data lookup needed"
+   },
+   "x007.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "asks whether the assistant is a bot; no data needed"
+   },
+   "x008.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and small talk; no data lookup needed"
+   },
+   "x005.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "casual acknowledgement with no data request; depends on prior turn"
+   },
+   "x009.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "farewell small talk with no data needed"
+   },
+   "x012.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "new user asking what the assistant can do; no data needed"
+   },
+   "x010.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "general how-to question about the chat tool, no fab data needed"
+   },
+   "x011.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "casual thanks or small talk, no data needed"
+   },
+   "x020.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single current WIP count from one tool"
+   },
+   "x015.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple thanks; no data lookup needed"
+   },
+   "x014.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "asks the assistant's identity; no fab data needed"
+   },
+   "x013.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and acknowledgement; no data needed, mild reliance on prior exchange"
+   },
+   "x023.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single equipment state check for one tool"
+   },
+   "x022.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots currently on hold from MES data"
+   },
+   "x021.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one current WIP count, standalone question"
+   },
+   "x024.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists currently running scanners from equipment state data"
+   },
+   "x028.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one lot's due date from MES data"
+   },
+   "x026.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the current state of one equipment tool"
+   },
+   "x027.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current location of a single lot from MES"
+   },
+   "x025.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current status of one furnace; single equipment lookup"
+   },
+   "x032.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one probe yield figure for last week from MES data"
+   },
+   "x030.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read yield for one product over a two-week window"
+   },
+   "x031.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single yield value for one product on a given day"
+   },
+   "x029.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single lot-to-product fact lookup from MES lot history"
+   },
+   "x033.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of wafer outs for today from throughput data"
+   },
+   "x036.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots currently queued at one named station, a single data lookup"
+   },
+   "x035.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots flagged hot via one MES query"
+   },
+   "x034.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "daily wafer outs over fourteen days from throughput data, shown as a small table"
+   },
+   "x037.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current queued lots at one station, a short list"
+   },
+   "x039.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "aggregate equipment downtime by tool for one week, a short table"
+   },
+   "x038.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list preventive maintenance tools; one lookup, short list output"
+   },
+   "x040.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "rank the top three hold reasons for the current month from hold data"
+   },
+   "x041.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list open holds filtered to one product or lot family"
+   },
+   "x043.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single lot hold duration lookup from MES hold records"
+   },
+   "x042.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single fact: who released the most holds yesterday, from hold records"
+   },
+   "x044.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots processed on tool SCN02 today from lot history"
+   },
+   "x047.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "fetch inspection records for one lot and list them"
+   },
+   "x048.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "find the etcher with most unscheduled downtime this month, a single ranked fact"
+   },
+   "x046.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of yesterday's particle defects from defect data"
+   },
+   "x045.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "defect counts by type for one area over one week, a small table"
+   },
+   "x049.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists LITHO tools and their current state from equipment data"
+   },
+   "x052.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single average cycle time value from lot history for last month"
+   },
+   "x050.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads target yield values per product from a reference table"
+   },
+   "x051.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count WIP lots grouped by customer; one lookup, small table"
+   },
+   "x055.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots held for metrology out-of-spec; needs hold and metrology data lookup"
+   },
+   "x056.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single equipment alarm count for one tool today"
+   },
+   "x053.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read a single standard process time value for one operation"
+   },
+   "x054.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the route steps for one product from MES data"
+   },
+   "x058.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots completing probe today from MES history"
+   },
+   "x060.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists high-priority lots and their current locations from MES data"
+   },
+   "x059.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read WIP quantities grouped by fab area, a short table"
+   },
+   "x057.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one equipment state timestamp for SCN02 downtime event"
+   },
+   "x063.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots started this week, one fact"
+   },
+   "x061.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one die-per-wafer value for a single product"
+   },
+   "x064.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots completed yesterday from MES data"
+   },
+   "x062.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single lookup of the oldest lot's age"
+   },
+   "x066.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists last week's scrap or low-yield lots from MES data"
+   },
+   "x068.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list holds placed by engineering this week from MES hold data"
+   },
+   "x067.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list operators who processed lot L26188 from lot history"
+   },
+   "x065.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read yield value for a single named lot"
+   },
+   "x069.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count lots grouped by product; a single aggregate query and small table"
+   },
+   "x070.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read status of each tool, returned as a short list"
+   },
+   "x071.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read equipment availability per area over seven days; a small table"
+   },
+   "x072.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "sum prober downtime for this week from equipment state data, shown as a short list"
+   },
+   "x076.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current WIP wafer counts grouped by product from MES"
+   },
+   "x075.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read list of lots currently at Final Inspection step"
+   },
+   "x074.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read daily yield values for one product over ten days, a short table"
+   },
+   "x073.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one reliability metric (MTBF) for a single tool, ETC03"
+   },
+   "x080.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count open holds and find the age of the oldest one"
+   },
+   "x079.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "checks current equipment status for ETCH tools, a single state lookup"
+   },
+   "x077.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve lot L26061 history for yesterday and summarize events"
+   },
+   "x078.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read lot L26112 move history from MES lot history"
+   },
+   "x083.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "write and run a read-only SQL query counting lots by status"
+   },
+   "x084.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "join holds and lots via SQL to list open holds with product and reason"
+   },
+   "x081.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks which data tables are queryable; short list answer"
+   },
+   "x082.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the schema of the lots table and list its columns"
+   },
+   "x087.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranked list of the ten longest holds from hold records"
+   },
+   "x088.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists tools that ran Gate Etch this week, a single lookup"
+   },
+   "x086.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count of lots past due by more than two days; single data read"
+   },
+   "x085.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve SCN01 equipment event records since Monday, a filtered list"
+   },
+   "x092.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "checks WIP lots currently stuck at Wafer Probe; a short list from one lookup"
+   },
+   "x090.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count holds grouped by process step and hold reason from MES"
+   },
+   "x089.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one throughput target value from fab data"
+   },
+   "x091.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve last month's residue defect counts at Metal CMP, a short table"
+   },
+   "x094.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one equipment downtime figure for last week"
+   },
+   "x093.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current contents of equipment SCN03 from MES data"
+   },
+   "x095.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots filtered by one customer, a single lookup returning a small table"
+   },
+   "x096.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads yield, holds and WIP for one product, three separate lookups"
+   },
+   "x099.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the most recent Gate CD Measure inspection result"
+   },
+   "x097.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read yesterday's wafer outs grouped by shift, a small table"
+   },
+   "x100.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve hold history for one specific lot, a small table"
+   },
+   "x098.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots that ran on CVD02 today from lot history"
+   },
+   "x104.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots on hold longer than 48 hours from MES hold data"
+   },
+   "x103.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current implanter equipment status and summarize it in a small table"
+   },
+   "x102.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks for a general morning status snapshot of the fab, needing a few current metrics"
+   },
+   "x101.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current WIP, outs, and holds counts from MES tools"
+   },
+   "x106.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count void defects grouped by tool, a short table from defect data"
+   },
+   "x108.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists products below yield target for the current week from yield data"
+   },
+   "x105.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one queue time value for the Contact Etch step"
+   },
+   "x107.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "fetch yield for last five RF-65 lots and list them"
+   },
+   "x121.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare litho and etch constraint levels using WIP and equipment data"
+   },
+   "x110.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of scrapped wafers for last month from MES data"
+   },
+   "x109.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve unscheduled downtime events for scanners this week, a filtered list"
+   },
+   "x120.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares two products' monthly yield, needing lookups and an explanation"
+   },
+   "x125.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare two tools' uptime over 30 days, with tables explaining the difference"
+   },
+   "x123.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks areas by line-holding impact using holds and WIP data"
+   },
+   "x124.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare yield trend over last month and explain direction with tables"
+   },
+   "x122.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare weekly wafer output against target and project whether it will be met"
+   },
+   "x129.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare hot lot versus normal lot cycle times at litho, then explain"
+   },
+   "x127.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "summarise yesterday's production across WIP, throughput and yield via several tools"
+   },
+   "x128.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare hold counts across quarter and explain the trend with tables"
+   },
+   "x126.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "summarize weekly fab performance across WIP, yield, and downtime, comparing to prior weeks"
+   },
+   "x130.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "compare yield against target per product, identify worst gap, short table"
+   },
+   "x132.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare yield between night and day shifts and explain with tables"
+   },
+   "x131.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "correlate particle counts with yield for one product, needs multiple data sources and explanation"
+   },
+   "x133.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare load across four etchers and explain imbalance with tables"
+   },
+   "x137.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "rank products by yield gap to target and explain the differences"
+   },
+   "x134.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "prioritisation across Gate Litho needs WIP, holds, tool downtime and yield compared together"
+   },
+   "x136.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "projects shipment count from current throughput rate through Friday, needing rate and forecast calculation"
+   },
+   "x135.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "project WIP buildup at litho if equipment SCN02 stays down another day"
+   },
+   "x139.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare CVD tool performance metrics and identify the weakest tool"
+   },
+   "x138.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare cycle time over time and explain the trend with supporting tables"
+   },
+   "x141.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare new versus old recipe yield on ETC04, needing recipe history and yield data"
+   },
+   "x140.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare capacity losses across equipment, holds, downtime and yield, then explain the biggest sources"
+   },
+   "x144.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "needs shipment targets, lot status and WIP to rank lots for expediting"
+   },
+   "x142.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare throughput with and without CMP02 outage and explain the impact"
+   },
+   "x145.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare hold timing at Gate CD Measure against scanner downtime and explain overlap"
+   },
+   "x143.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares this month's actuals against plan, needing several lookups and an explanation"
+   },
+   "x149.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "rank customers by at-risk lots this week, comparing holds, delays and yield"
+   },
+   "x146.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain recurring Monday WIP build-up before Contact Litho across several data sources"
+   },
+   "x147.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "summarise equipment state and downtime for handover, comparing tools with explanation and tables"
+   },
+   "x148.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare defect density before and after CMP01 PM, depends on prior PM context"
+   },
+   "x152.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare actual cycle time against standard hours per step and explain gaps"
+   },
+   "x150.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare this week's throughput against last week and explain the movement with a table"
+   },
+   "x151.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare probe yield across three probers and explain stability with tables"
+   },
+   "x153.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "simulate WIP impact of adding scanner, needing capacity and queue data comparison"
+   },
+   "x156.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "summarize today's fab health from several KPIs into three bullets"
+   },
+   "x155.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "needs equipment trend data across tools to flag those degrading toward failure"
+   },
+   "x157.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare MCU-40LP performance against last quarter, requiring metric pulls and explanation"
+   },
+   "x154.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "needs equipment downtime, defect and throughput data compared to rank maintenance priorities"
+   },
+   "x158.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "finds the process step with the largest queue time, likely one lookup over lot history"
+   },
+   "x161.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare Final Inspection inspection volume against defect rate and explain the relationship"
+   },
+   "x160.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "forecast DRV-130 deliveries for the month from fab data"
+   },
+   "x159.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare etch and litho throughput or WIP to judge whether etch keeps pace"
+   },
+   "x164.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "decide whether to pause RF-65 on ETC03, comparing yield, defects and downtime"
+   },
+   "x170.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why PMIC-180 yield dropped, comparing defects, equipment, and lots"
+   },
+   "x162.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "decompose PMIC-180 lot cycle time by step and explain outliers"
+   },
+   "x163.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare SCN04 performance against other scanners and explain differences"
+   },
+   "x172.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why ETC02 keeps going down, using downtime, equipment and hold data"
+   },
+   "x171.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why Gate Etch failed yesterday across equipment, yield, and holds"
+   },
+   "x174.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain cause of elevated hold count using holds, history, and equipment data"
+   },
+   "x173.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why RF-65 yield drops; needs defects, equipment, and lot history"
+   },
+   "x176.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why Tuesday throughput dropped; needs equipment, WIP, holds and lot history"
+   },
+   "x178.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "tracing particle excursion source needs defect, equipment, and lot history correlation across tools"
+   },
+   "x177.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain SPC hold causes at Gate CD Measure across holds, equipment, and process data"
+   },
+   "x175.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why scratch defects at CMP are rising; needs defect trends, tool data, and correlation"
+   },
+   "x182.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why residue defects occur at Contact Etch across several data sources"
+   },
+   "x180.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why cycle time rose this month; needs comparison across equipment, WIP, and lot data"
+   },
+   "x179.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find common factors among low-yield SENSOR-90 lots from last week"
+   },
+   "x181.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find which tool causes yield drop on MCU-40LP, needing yield, defect, and equipment data"
+   },
+   "x184.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why equipment SCN03 keeps alarming, across alarm and equipment data"
+   },
+   "x186.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain hold spike since Friday by correlating holds with equipment, defects, and lots"
+   },
+   "x183.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find causes of weekly wafer-out shortfall across WIP, equipment downtime, and yield data"
+   },
+   "x185.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find shared factors behind Monday's low-yield lots across multiple data sources"
+   },
+   "x188.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why Metal CMP queue is large today, needing equipment, WIP and downtime data"
+   },
+   "x187.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "compare litho and etch yield impact on RF-65 to find the cause"
+   },
+   "x190.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find root cause of void defects on PMIC-180 across defect, process, and equipment data"
+   },
+   "x189.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "finding why DRV-130 is behind schedule requires multi-source root cause analysis"
+   },
+   "x193.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why Gate Litho queue builds; needs WIP, equipment, downtime and lot data"
+   },
+   "x192.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain cause of bimodal yield on SENSOR-90 across equipment, lots and defects"
+   },
+   "x191.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why probe yield on PRB02 dropped, across yield, defects, equipment and lots"
+   },
+   "x194.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find common factor behind lots failing metrology after spacer deposition across equipment, recipes, and lot history"
+   },
+   "x198.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare pattern defect counts across scanners and explain any association"
+   },
+   "x195.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why FUR02 downtime occurred this week across equipment and event data"
+   },
+   "x197.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find where about 200 wafer outs were lost yesterday across scrap, holds and equipment data"
+   },
+   "x196.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain last week's yield dip across yield, defects, equipment and holds data"
+   },
+   "x199.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "finding why hot lots are late needs lot history, WIP, holds, and equipment data"
+   },
+   "x200.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why CVD01 pressure alarms recur, using equipment, alarm and process data"
+   },
+   "x201.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find causes of last month's late lots across lot history, WIP, holds, and equipment data"
+   },
+   "x202.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why PMIC-180 excursion happened across defects, tools and holds"
+   },
+   "x206.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why CMP uptime dropped; needs equipment downtime and trend analysis"
+   },
+   "x203.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why Wednesday defect excursion holds occurred, across holds, defects, equipment and lots"
+   },
+   "x204.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why etch throughput is slow, needing equipment, WIP and yield data"
+   },
+   "x205.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares good and bad RF-65 lots across process history, needs tables and explanation"
+   },
+   "x220.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull all lots currently on hold into an Excel file"
+   },
+   "x209.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find causes of Contact Litho backlog across WIP, equipment downtime and throughput data"
+   },
+   "x208.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why holds last long at Wafer Probe, comparing hold reasons and equipment data"
+   },
+   "x207.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find causes of yield variation across lots using multiple fab data sources"
+   },
+   "x222.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export yield results for last 30 days to Excel"
+   },
+   "x224.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the MCU-40LP lot list to an Excel file"
+   },
+   "x223.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export WIP counts by process step to an Excel file"
+   },
+   "x221.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export this week's equipment events to CSV file"
+   },
+   "x228.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the full lot history table to an Excel file"
+   },
+   "x226.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "excel workbook combining holds, downtime and yield data for monthly review"
+   },
+   "x227.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export a list of past-due lots to Excel"
+   },
+   "x225.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export defect inspection data for Gate Etch into Excel, one sheet per defect type"
+   },
+   "x232.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export this month's completed lots with yield to Excel"
+   },
+   "x229.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull scanner downtime events and package them into an Excel file"
+   },
+   "x231.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull open holds with lot, product, step and age into Excel"
+   },
+   "x230.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export daily throughput raw data to Excel for user analysis"
+   },
+   "x233.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "requests a CSV export of current equipment states from MES data"
+   },
+   "x236.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "filter low-yield PMIC-180 lots and join their tool history into an Excel file"
+   },
+   "x234.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "exports all holds from last quarter to an Excel file, a single data pull"
+   },
+   "x235.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull last week's operator move records and export them to Excel"
+   },
+   "x237.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull current WIP list and write it to an Excel file"
+   },
+   "x250.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a litho area dashboard from fab MES data across several metrics"
+   },
+   "x238.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull downtime pareto data and deliver it as an Excel sheet"
+   },
+   "x239.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export list of hot lots with due dates to Excel"
+   },
+   "x251.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build yield-by-product dashboard with trend; needs yield data queries and charting"
+   },
+   "x254.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "charting equipment downtime grouped by reason needs a query and a dashboard"
+   },
+   "x253.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart daily wafer outs over the last month, requiring a throughput query and a visual"
+   },
+   "x252.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a recurring morning dashboard tracking fab holds"
+   },
+   "x256.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a live equipment-state dashboard for the fab office screen"
+   },
+   "x258.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a visual of current WIP counts grouped by process step"
+   },
+   "x255.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "plot RF-65 yield over time; needs yield query then a chart dashboard"
+   },
+   "x257.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build KPI dashboard combining WIP, outs, holds and availability from several MES sources"
+   },
+   "x261.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a live equipment health dashboard from MES state and downtime data"
+   },
+   "x262.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a yield dashboard for a customer review meeting"
+   },
+   "x260.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a bar chart of holds grouped by reason from MES data"
+   },
+   "x259.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build dashboard combining tool states, defects and queue data for etch engineers"
+   },
+   "x266.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a dashboard of scanner uptime from equipment state data"
+   },
+   "x264.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a cycle time dashboard grouped by product from MES data"
+   },
+   "x263.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart comparing five products' yields needs yield queries and a dashboard visual"
+   },
+   "x265.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a daily-updated defect-by-step dashboard from MES defect data"
+   },
+   "x282.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on PMIC-180 excursion, needing excursion data gathered from multiple sources"
+   },
+   "x280.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a slide deck of yield data for tomorrow's review"
+   },
+   "x281.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on equipment performance across multiple MES data sources"
+   },
+   "x267.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a multi-metric fab overview dashboard covering WIP, holds, yield, and equipment"
+   },
+   "x285.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build three-slide weekly summary from fab MES data for ops meeting"
+   },
+   "x284.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "builds a slide deck summarizing hold trends from MES data for the quality team"
+   },
+   "x283.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a slide deck summarizing throughput data for a plant manager"
+   },
+   "x286.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on litho bottleneck, needing prior analysis and data lookups"
+   },
+   "x288.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build shift handover slides from fab data, likely needing several lookups and context on the shift"
+   },
+   "x287.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a multi-slide customer deck on RF-65 quality, needing several data pulls"
+   },
+   "x290.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a quarterly fab performance slide deck for a VP presentation"
+   },
+   "x289.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 5,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck from earlier downtime numbers, needing data pulls and prior context"
+   },
+   "xf01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single yield value for one product this week"
+   },
+   "x292.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "slide deck needing WIP and hold data pulled for each area"
+   },
+   "x291.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a slide deck summarizing new etcher qualification data from multiple sources"
+   },
+   "x293.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "requests a slide deck summarizing fab metrics, likely pulling multiple data sources and earlier context"
+   },
+   "xf01.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "repeat yield lookup for two products last week, depends on prior turns"
+   },
+   "xf02.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots currently on hold, a single data lookup"
+   },
+   "xf01.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "same yield lookup as before, now for DRV-130; depends on prior question"
+   },
+   "xf02.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filters the earlier lots-on-hold list down to the PMIC-180 product"
+   },
+   "xf03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists equipment currently in down state, a single status lookup"
+   },
+   "xf02.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filters previously listed PMIC-180 held lots by age over one day"
+   },
+   "xf02.4": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the filtered on-hold PMIC-180 lots older than a day to Excel"
+   },
+   "xf03.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why the tools that are down failed, using equipment state and downtime history"
+   },
+   "xf04.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks equipment downtime by tool for the current month"
+   },
+   "xf04.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "repeats prior downtime query, now grouped by downtime reason; depends on earlier question"
+   },
+   "xf04.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "refilters earlier downtime-by-reason results to scanner tools only"
+   },
+   "xf03.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "needs prior downtime tool list and causes to estimate restoration times"
+   },
+   "xf05.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare monthly yield for two products, explained with a table"
+   },
+   "xf06.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the current location of a single lot ID"
+   },
+   "xf05.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on prior RF-65 yield comparison and root cause findings"
+   },
+   "xf05.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why RF-65 yield trails SENSOR-90, using prior comparison"
+   },
+   "xf07.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists WIP lot counts broken down by process step"
+   },
+   "xf07.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "find the step with max WIP, building on earlier WIP-by-step table"
+   },
+   "xf06.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "check lot L26170 hold history, relying on earlier lot context"
+   },
+   "xf06.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "pulls lot L26170 history; depends on earlier lot location question"
+   },
+   "xf08.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart the prior wafer-outs figure, needing earlier data and a dashboard"
+   },
+   "xf08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read a daily wafer-out count over seven days, a small table"
+   },
+   "xf07.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explains why WIP piles up at the step identified earlier, needs cross-source causes"
+   },
+   "xf08.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "adds a target line to the earlier wafer-outs chart, depends on prior turns"
+   },
+   "xf10.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "pull this week's particle defect counts for Gate Etch, likely a short table"
+   },
+   "xf09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of past-due lots from WIP data"
+   },
+   "xf09.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "re-sorts the earlier past-due lot list by lateness; depends entirely on prior turns"
+   },
+   "xf09.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists the past-due lots from the prior count question"
+   },
+   "xf10.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find what changed on the etcher behind the defect spike, using earlier context"
+   },
+   "xf10.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "checks whether Gate Etch particle defects trace to a single etcher, building on prior defect question"
+   },
+   "xf11.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count current month's holds grouped by hold reason, a single table"
+   },
+   "xf11.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares hold reasons this month against last month, depending on prior hold-by-reason answer"
+   },
+   "xf11.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "drill into the hold reason that grew most, needs prior context and tables"
+   },
+   "xf12.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one equipment status value for tool SCN02"
+   },
+   "xf12.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks closing an earlier equipment status exchange; no data needed"
+   },
+   "xf12.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "follow-up asking duration of SCN02's current status; needs earlier context and a timestamp lookup"
+   },
+   "xf13.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots currently flagged hot, a simple status lookup"
+   },
+   "xf14.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare this week's throughput against last week and explain the difference"
+   },
+   "xf13.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filters the earlier hot-lots list down to lots at litho"
+   },
+   "xf13.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the filtered hot litho lots to an Excel file, depends on prior turns"
+   },
+   "xf15.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find when PMIC-180 weekly yield began declining, building on prior yield query"
+   },
+   "xf14.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "follow-up splitting weekly throughput comparison by product, needs prior context"
+   },
+   "xf14.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "repeats throughput comparison split by fab area, relying on earlier product breakdown"
+   },
+   "xf15.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "weekly yield trend for one product over last quarter, a small table"
+   },
+   "xf16.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks which tool in ETCH is busiest, relying on the prior tool listing"
+   },
+   "xf16.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list available tools for the ETCH area, a short list"
+   },
+   "xf15.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find events near the yield drop date, depends on earlier turns"
+   },
+   "xf16.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare ETCH tool load against others, relying on prior busiest-tool answer"
+   },
+   "xf17.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "adds MTBF metric to the existing availability dashboard, needing downtime and failure data"
+   },
+   "xf17.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read weekly equipment availability figures, likely as a short table by tool"
+   },
+   "xf17.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build dashboard from prior equipment availability analysis, needs earlier context"
+   },
+   "xf18.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots for one customer, one tool needed"
+   },
+   "xf19.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads cycle time per product for one month, a short table"
+   },
+   "xf18.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "checks hold status of the Voltera lots just counted earlier"
+   },
+   "xf19.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks which product has longest cycle time, relying on prior cycle-time results"
+   },
+   "xf18.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the Voltera Power held lots to Excel, depending on prior turns"
+   },
+   "xf20.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare two queue lists from earlier turns, needing explanation with a table"
+   },
+   "xf20.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the current queued lots at one station"
+   },
+   "xf19.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why the slowest product's cycle time is high, using earlier context"
+   },
+   "xf20.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "same queue lookup as prior question, for Gate Litho instead"
+   },
+   "xf21.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "break down residue defects by process step, building on prior question"
+   },
+   "xf21.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "checks if Metal CMP drives residue defects, using prior by-step breakdown"
+   },
+   "xf21.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "pull residue defect counts for the current month, shown as a short table"
+   },
+   "xf21.4": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "digs into Metal CMP residue defects, needs cross-source cause analysis, depends on prior turns"
+   },
+   "xf22.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "pull several fab KPIs for today from MES tools"
+   },
+   "xf22.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "closing thanks with no data request"
+   },
+   "xf22.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares today's fab KPIs with yesterday's, needing prior KPI context and two data pulls"
+   },
+   "xf23.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots that completed today; one data lookup"
+   },
+   "xf23.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "yield of lots that finished today, depends on prior lot list"
+   },
+   "xf23.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filters earlier lot yields against a target; depends on prior answer"
+   },
+   "xf24.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why the top downtime tool failed, building on prior ranking"
+   },
+   "xf24.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks tools by downtime for the current month, a short list from equipment data"
+   },
+   "xf25.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "needs hold start times from earlier SPC hold list, depends on prior answer"
+   },
+   "xf24.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a slide deck on the previously explained top-downtime tool, relying on earlier turns"
+   },
+   "xf25.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks who placed the SPC-violation holds from prior question; needs hold records"
+   },
+   "xf25.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list open holds caused by SPC violations from MES data"
+   },
+   "m02.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the current list of lots on hold"
+   },
+   "m01.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why PMIC-180 probe yield dropped, across yield, defects, equipment, and lots"
+   },
+   "m03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "casual morning greeting with a coffee machine complaint; no fab data needed"
+   },
+   "m04.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare December wafer-out run rate against 12k target and explain gap"
+   },
+   "m06.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "full hold list with reasons and times, delivered as a sortable Excel file"
+   },
+   "m07.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why chamber ETC03 keeps dropping out; needs downtime, alarms, and process data"
+   },
+   "m05.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why SPC holds doubled at Gate Litho, using prior hold count"
+   },
+   "m05.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots placed on SPC hold yesterday"
+   },
+   "m09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count lots currently at Wafer Probe; single WIP lookup, no export"
+   },
+   "m11.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "presentation on November output, yield, and major holds requires multiple data pulls and slides"
+   },
+   "m10.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 5,
+     "output": 3,
+     "context": 1,
+     "input": 2
+    },
+    "scenario": "root_cause",
+    "reason": "find which cause drives post-CMP scratches across slurry, pads, and upstream data"
+   },
+   "m08.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 2
+    },
+    "scenario": "dashboard",
+    "reason": "live dashboard combining tool states, WIP per step and holds, with auto-refresh"
+   },
+   "m12.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare SCN02 performance against litho peers this month and explain"
+   },
+   "m14.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of currently down tools from equipment state"
+   },
+   "m15.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain yesterday's throughput drop of about 110 wafer outs versus baseline"
+   },
+   "m13.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why DRV-130 Wafer Probe yield dropped ~10 points this week"
+   },
+   "m17.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart daily wafer outs for November as bar graph"
+   },
+   "m18.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find cause of IMP01 downtime spike across equipment, holds, and lots this month"
+   },
+   "m16.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single yield value for one probe tool this month"
+   },
+   "m16.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares MCU-40LP yield with RF-65, relying on the earlier probe yield question"
+   },
+   "m21.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single lookup of the hold reason for one lot"
+   },
+   "m20.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export last week's raw defect inspection rows as CSV for JMP"
+   },
+   "m22.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why lot L26118 held three days at Contact Litho, using hold, equipment and history data"
+   },
+   "m19.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare etcher performance metrics and explain which is weakest"
+   },
+   "m23.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and closing small talk; no data needed"
+   },
+   "m24.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the prior November etcher downtime results as a file for the report"
+   },
+   "m25.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "forecast queue impact of CMP02 PM and recommend whether to delay a week"
+   },
+   "m24.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read downtime per etcher for November and list results by tool"
+   },
+   "m27.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export current WIP list per process step as downloadable Excel file"
+   },
+   "m28.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 2
+    },
+    "scenario": "deck",
+    "reason": "build a 5-6 slide QBR deck covering wafer outs, yield losses, and worst tools"
+   },
+   "m26.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find causes of rising SENSOR-90 residue defects since week 46 across sources"
+   },
+   "m29.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 1,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single throughput figure for today; relies on earlier trend context"
+   },
+   "m32.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare holds before and after October SPC limit change, explaining the trend"
+   },
+   "m33.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks last month's hold reasons from MES hold data, a short list"
+   },
+   "m31.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart weekly yield per product over eight weeks, one line each"
+   },
+   "m30.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why RF-65 cycle time rose; needs cross-source tracing of queue, hold, and tool data"
+   },
+   "m34.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 5,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "trace FUR02 film thickness failures across tool, recipe and incoming wafers"
+   },
+   "m35.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one equipment state value for tool PRB02"
+   },
+   "m33.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "turn prior hold-reason results into a multi-page slide deck for ops review"
+   },
+   "m36.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "casual greeting from night shift, no data needed"
+   },
+   "f001.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "friendly greeting checking system status; no data lookup needed"
+   },
+   "f003.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one WIP count for a single area"
+   },
+   "f004.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain last week's PMIC-180 yield drop across yield, defects, equipment and lots"
+   },
+   "f002.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots currently on hold from MES data"
+   },
+   "f005.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads current status of one named entity, SCN03"
+   },
+   "f008.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single lot location lookup from MES data, no prior context needed"
+   },
+   "f007.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare probe yield for two products over four weeks, with explanation and tables"
+   },
+   "f006.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull current hold list and write it to an Excel file"
+   },
+   "f012.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks message with no data request needed"
+   },
+   "f010.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots currently on hold for SPC violation via one hold query"
+   },
+   "f009.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a WIP and holds dashboard from MES data"
+   },
+   "f011.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why Contact Litho WIP queue is growing; needs equipment, holds, and lot data"
+   },
+   "f013.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current equipment state and list tools that are down"
+   },
+   "f016.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare this month's hold rate against October and explain the trend direction"
+   },
+   "f014.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build weekly fab performance slide deck pulling WIP, yield, downtime, throughput data"
+   },
+   "f015.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read probe yield for one product over last week, a small table"
+   },
+   "f020.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve lot history for one lot ID from MES"
+   },
+   "f017.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks process steps by queue size, a single lookup returning a short list"
+   },
+   "f018.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why scratch defects spiked on Tuesday, needing defect, equipment and lot correlation"
+   },
+   "f019.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export open lots with due date and current step as CSV"
+   },
+   "f024.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one fact: wafer outs from yesterday"
+   },
+   "f022.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart daily wafer outs over last 30 days from MES throughput data"
+   },
+   "f021.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one equipment PM due date for ETC02"
+   },
+   "f023.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "forecast whether six RF-65 lots meet Skylink delivery date, needing WIP, cycle time, and throughput data"
+   },
+   "f027.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots due this week and judge if on track"
+   },
+   "f025.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "general greeting asking what the assistant can help with"
+   },
+   "f026.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why SCN02 keeps going down this week, using equipment downtime and related data"
+   },
+   "f028.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list alarms for one tool over the past 24 hours"
+   },
+   "f030.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare SCN02 and SCN04 state, queue and downtime to pick a scanner"
+   },
+   "f031.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read a single average cycle time value for product PMIC-180"
+   },
+   "f029.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export last month's equipment downtime events to an Excel file"
+   },
+   "f032.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read operator name for one lot at one step from history"
+   },
+   "f034.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why lot L26190 missed due date across history, holds, and equipment data"
+   },
+   "f036.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots past due date; needs WIP and due-date lookup"
+   },
+   "f035.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "aggregate defect counts by type for last week's final inspections, shown as a small table"
+   },
+   "f033.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "dashboard of equipment status and weekly downtime by tool across groups"
+   },
+   "f040.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and small talk; no data lookup needed"
+   },
+   "f037.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slides on PMIC-180 yield excursion, needs root-cause data and deck output"
+   },
+   "f038.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current state of all CMP tools, presented as a short table"
+   },
+   "f039.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare DRV-130 cycle time to other products and locate time spent by step"
+   },
+   "f043.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filter open holds by reason and age, then list owners for follow-up"
+   },
+   "f044.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "excel export of November probe yield by lot, one tab per product"
+   },
+   "f041.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count RF-65 lots in WIP and list their process steps"
+   },
+   "f042.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why yesterday's outs dropped, needs multiple data sources and comparison"
+   },
+   "f045.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single yield value for one named lot"
+   },
+   "f047.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single aggregate of furnace downtime hours for the current month"
+   },
+   "f048.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "charting yield trend per product needs yield data grouped by product over time"
+   },
+   "f046.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare 30-day particle defect trend and judge whether it is worsening"
+   },
+   "f051.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads current WIP counts grouped by product from one source"
+   },
+   "f049.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks operators by lots processed this week from lot history"
+   },
+   "f050.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why SENSOR-90 lots fail Gate CD Measure; needs multi-source cause analysis"
+   },
+   "f052.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "needs queue causes at Gate Etch and recommended actions before shift end"
+   },
+   "f056.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export WIP grouped by process step to a CSV file"
+   },
+   "f055.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "rank etcher equipment by uptime over last seven days, a short list"
+   },
+   "f054.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting from night shift, no data needed"
+   },
+   "f053.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads current status of one tool MET01, a single fact"
+   },
+   "f060.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the hold reason for one lot ID"
+   },
+   "f057.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "find lots queued at Metal CMP over 12 hours; needs WIP query and filter"
+   },
+   "f058.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain month-over-month cycle time rise for one product across multiple data sources"
+   },
+   "f059.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "slide deck on November equipment downtime: top offenders, causes, PM compliance"
+   },
+   "f063.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks hold reasons by count for the current month, a short table from hold data"
+   },
+   "f061.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "forecast next week's wafer outs from current WIP, needing throughput history, cycle times, and explanation"
+   },
+   "f064.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of scratch defects on one tool in November"
+   },
+   "f062.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares on-time delivery for two suppliers over three months, needing data and explanation"
+   },
+   "f066.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list lots at Wafer Probe and their assigned prober, via WIP and equipment data"
+   },
+   "f065.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find whether SPC holds at Gate Etch cluster on one tool and identify the driver"
+   },
+   "f067.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare ETC03 yield against other etchers and explain the difference with tables"
+   },
+   "f068.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks message with no data request"
+   },
+   "f069.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current equipment state for CVD02 as a single fact"
+   },
+   "f072.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "explain current line bottleneck by comparing WIP, equipment state and throughput"
+   },
+   "f070.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export defect records from two weeks into a spreadsheet with lot, product, type, count"
+   },
+   "f071.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks lowest-yield lots this month; one query returning a top-10 list"
+   },
+   "f075.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build dashboard combining outs, WIP by step, holds, and tool downtime data"
+   },
+   "f074.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads a single due date for one lot from MES"
+   },
+   "f073.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why residue defects rise on WET01 lots; needs defect, equipment, and process correlation"
+   },
+   "f076.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare MTBF for two implanters over a quarter, explaining differences with tables"
+   },
+   "f079.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why lot L26163 is stalled at Metal Deposition, using lot history, holds and equipment data"
+   },
+   "f080.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "rank customers by late-order risk, needing order, WIP and lot data"
+   },
+   "f078.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build management review slide deck covering four KPIs from MES data"
+   },
+   "f077.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads tomorrow's scheduled PM list by tool, a single lookup"
+   },
+   "f084.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a bar chart of defect types by step over the last 7 days"
+   },
+   "f083.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares this week's throughput against last week using fab data"
+   },
+   "f081.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single read of today's out-of-spec holds for one tool"
+   },
+   "f082.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export this week's operator activity to Excel for the shift report"
+   },
+   "f087.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "weigh PM timing on FUR02 against queue backlog and downtime data"
+   },
+   "f086.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 2
+    },
+    "scenario": "root_cause",
+    "reason": "find why probe yield dropped on one lot across tools, holds, defects and history"
+   },
+   "f088.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on current holds and mitigation actions, needing hold data and action history"
+   },
+   "f085.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting with no data needed"
+   },
+   "f090.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads a single current WIP count for one area"
+   },
+   "f090.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks WIP for Contact Etch, same as the prior Gate Etch lookup"
+   },
+   "f090.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart of two earlier WIP figures; depends on prior answers"
+   },
+   "f089.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and farewell; no data needed"
+   },
+   "f092.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare SENSOR-90 yield this month against last month, relying on prior question"
+   },
+   "f092.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single yield value for one sensor this month"
+   },
+   "f091.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why top downtime tool failed, building on prior downtime ranking"
+   },
+   "f091.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks equipment tools by downtime for this week from MES data"
+   },
+   "f093.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots currently on hold for a defect excursion, a single data lookup"
+   },
+   "f093.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export prior lots-on-hold list to Excel, depends on earlier question"
+   },
+   "f094.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 1,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "find last operator on PRB02, which depends on earlier PRB02 status question"
+   },
+   "f094.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current status of one tool, PRB02, a single fact"
+   }
+  },
+  {
+   "g03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "casual greeting with no data needed"
+   },
+   "g04.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks message; no data lookup needed"
+   },
+   "g02.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple morning greeting with no data needed"
+   },
+   "g01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting, no data needed"
+   },
+   "g05.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "asks what the assistant can do; no data needed"
+   },
+   "g06.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "small talk asking who built the assistant; no fab data needed"
+   },
+   "g07.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "farewell with no data request; small talk only"
+   },
+   "g08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "friendly introduction from a new team member; no data needed"
+   },
+   "g09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "closing thanks and small talk, no data needed"
+   },
+   "l01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of current WIP lots, one tool call"
+   },
+   "l03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists equipment currently in down state from live equipment status data"
+   },
+   "l02.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one yield figure for a recent window using one tool"
+   },
+   "l05.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current status of one specific lot from MES"
+   },
+   "l04.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read the list of currently open holds from MES"
+   },
+   "l07.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read WIP counts grouped by process step, a small table"
+   },
+   "l06.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of wafers moved out yesterday from throughput data"
+   },
+   "l09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single equipment status check for tool SCN03"
+   },
+   "l10.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranked list of top defect types for the current week from defect data"
+   },
+   "l11.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranked equipment downtime reasons over seven days, a short table from one data source"
+   },
+   "l08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one target yield value for product RF-65"
+   },
+   "l15.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one fact: the oldest active hold from the MES hold data"
+   },
+   "l12.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists lots past due date; one lookup of lot due dates"
+   },
+   "l14.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of hot lots from WIP data"
+   },
+   "l13.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read daily throughput values for last ten days, a small table"
+   },
+   "l19.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks hold placers this month; needs hold records grouped by user"
+   },
+   "l16.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read route steps and their areas as a short list"
+   },
+   "l17.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single product attribute lookup: die count per wafer for MCU-40LP"
+   },
+   "l18.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "describe database tables, needs schema lookup and explanation with a table"
+   },
+   "l22.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "single count of lots on hold for SPC violations, one tool"
+   },
+   "l20.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "list etchers with particle defects yesterday from defect and equipment data"
+   },
+   "l21.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current state of CMP tools, a short list of equipment status"
+   },
+   "l23.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve lot history for one specific lot ID"
+   },
+   "l24.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current WIP wafer count and count of wafers moved out in last 24h"
+   },
+   "a02.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "find current bottleneck by comparing WIP, equipment state and throughput across tools"
+   },
+   "a01.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare yield across five products against targets, needing target lookups and explanation tables"
+   },
+   "l25.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists products and customers from fab master data, likely two lookups"
+   },
+   "a06.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare scheduled versus unscheduled downtime definitions and figures using equipment data"
+   },
+   "a03.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare two weeks of throughput and explain the difference with tables"
+   },
+   "a05.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare equipment availability across areas and explain the worst one"
+   },
+   "a04.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "correlate scanner downtime with Gate Litho queue using equipment and WIP data, then explain"
+   },
+   "a10.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "summarise fab state across WIP, holds, equipment, yield for morning meeting"
+   },
+   "a09.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares cycle times of hot versus normal lots, needing lot history and explanation"
+   },
+   "a07.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks equipment tools by MTBF over 30 days, a list from one metric"
+   },
+   "a08.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares average cycle time per product against standard hours for last month's lots"
+   },
+   "a14.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "per-product yield, holds and defect rates over 30 days, a small table"
+   },
+   "a12.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "count moves per operator then compare distribution for balance"
+   },
+   "a13.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare hold counts over three weeks and judge whether the trend improves"
+   },
+   "a11.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "tabulate defect counts by process step and defect type for one tool"
+   },
+   "a17.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare litho WIP and SCN01 PM timing to recommend rescheduling"
+   },
+   "a18.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "forecast weekly shipments from throughput history and current WIP; needs trend and lookups"
+   },
+   "a15.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "custom SQL joining lot history across two tools, filtered to one week, listing yield"
+   },
+   "a16.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "write SQL for average queue time per step, requiring schema lookup and a small table result"
+   },
+   "a20.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare etch and litho uptime this month with a short explanation"
+   },
+   "r02.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why PMIC-180 yield fell; correlate defects, tools and holds"
+   },
+   "r01.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why particle defects spiked at Gate Etch, needing defect, equipment and lot correlation"
+   },
+   "a19.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "needs WIP due dates, queue times, and tool status to rank at-risk lots for expediting"
+   },
+   "r06.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find whether bimodal RF-65 lot yield traces to a specific tool chamber"
+   },
+   "r04.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why ETC03 repeatedly goes down across equipment and downtime data"
+   },
+   "r03.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why lots queue at Contact Litho across holds, equipment and WIP data"
+   },
+   "r05.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find causes of a month-over-month cycle time increase across several MES sources"
+   },
+   "r07.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why today's line throughput is low across equipment, WIP and holds"
+   },
+   "r09.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why probe yield dropped last week across yield, equipment and defect data"
+   },
+   "r10.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find common factor across three OOS holds at one metrology step"
+   },
+   "r08.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "correlate low-yield lots with scanner and etcher equipment history to find a shared tool"
+   },
+   "e03.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "single data pull of equipment events filtered to 30 days, delivered as Excel"
+   },
+   "r11.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why wafer outs dropped; needs throughput, holds, equipment downtime, and yield data over several days"
+   },
+   "e01.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull open holds from MES and write them to an Excel file"
+   },
+   "e02.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export full lot history for L26153 to Excel, needs lot history lookup"
+   },
+   "e04.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull WIP by step and hold list, write to Excel with two sheets"
+   },
+   "e05.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull DRV-130 yield results and write them to an Excel file"
+   },
+   "e06.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "pull this week's defect inspection records and deliver as CSV"
+   },
+   "e07.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "build Excel workbook combining throughput, tool downtime, and product yield over 30 days"
+   },
+   "d02.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build litho dashboard combining scanner states, downtime pareto, and queue data"
+   },
+   "d01.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a dashboard combining WIP, holds, yield and throughput from multiple data sources"
+   },
+   "e08.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export all lots with status and current step to Excel"
+   },
+   "d03.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build yield dashboard by product with trend and target lines"
+   },
+   "k01.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a slide deck pulling throughput, yield, downtime and holds data"
+   },
+   "d05.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a recurring equipment health dashboard from MES data, refreshed daily"
+   },
+   "d04.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a dashboard covering etch area metrics from fab MES data"
+   },
+   "d06.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 4,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build live hold dashboard grouped by reason, step, and age"
+   },
+   "k04.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck on litho bottleneck with charts and recommendations from fab data"
+   },
+   "k02.1": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build five-slide customer deck on PMIC-180 yield excursion, needing yield, defect and lot data"
+   },
+   "k05.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 3,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "yield trend per product, one slide each; needs per-product data pulls and a slide deck"
+   },
+   "k03.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 4,
+     "output": 5,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build a slide deck summarising monthly equipment performance from MES data"
+   },
+   "f01.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "follow-up asking WIP for ETCH area, depends on prior WIP-by-area question"
+   },
+   "f02.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lists currently down tools from equipment state data"
+   },
+   "f01.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current WIP counts grouped by fab area, one tool"
+   },
+   "f01.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "break ETCH WIP down by process step, relying on prior ETCH WIP context"
+   },
+   "f02.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 3,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why SCN02 is down, building on the earlier list of down tools"
+   },
+   "f02.4": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export SCN02 downtime events to Excel, depends on earlier tool and SCN02 context"
+   },
+   "f03.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read yield by product over 14 days, a small table"
+   },
+   "f02.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "duration of SCN02 downtime, depends on earlier equipment question"
+   },
+   "f04.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "reads one count of lots currently on hold"
+   },
+   "f03.4": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build yield review slide deck from prior yield root-cause analysis"
+   },
+   "f03.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare yield against target by product, relying on the earlier yield table"
+   },
+   "f03.3": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why the lowest-yield product is below target, using prior yield context"
+   },
+   "f05.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "ranks this week's equipment downtime by reason, needing one tool and a short ranked table"
+   },
+   "f04.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "re-sort the earlier hot-lot hold list by hold time; depends on prior answers"
+   },
+   "f04.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filters the earlier list of held lots by hot-lot priority flag"
+   },
+   "f04.4": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple thanks; no data lookup needed"
+   },
+   "f06.1": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare two weeks of throughput and explain the difference with a table"
+   },
+   "f05.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "re-runs downtime pareto grouped by tool, relying on earlier week and month context"
+   },
+   "f06.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "breaks prior throughput comparison down by product, needing context and new lookups"
+   },
+   "f05.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "repeats the downtime pareto request for last month, depends on earlier question"
+   },
+   "f07.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read one weekly yield value for a single product"
+   },
+   "f06.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "build a dashboard of throughput comparison by product, relying on earlier questions"
+   },
+   "f07.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "same yield lookup as before, for another product; depends on prior question"
+   },
+   "f07.3": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why RF-65 yield is lower, building on earlier yield comparison"
+   },
+   "f09.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "simple greeting with no data needed"
+   },
+   "f08.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "filter lots by hold duration and list them"
+   },
+   "f08.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "export",
+    "reason": "export the previous list of lots on hold to Excel"
+   },
+   "f09.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 3,
+     "output": 3,
+     "context": 2,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "find current bottleneck by comparing equipment utilization and WIP queues"
+   },
+   "f09.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find why the bottleneck occurs by checking downtime and holds, building on prior bottleneck answer"
+   },
+   "f10.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "summarize particle defect counts per tool over seven days from MES data"
+   },
+   "f10.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "narrows earlier particle defect-by-tool result to etcher tools only"
+   },
+   "f09.4": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 4,
+     "output": 5,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "deck",
+    "reason": "build slide deck summarizing earlier bottleneck and downtime-hold root cause findings"
+   },
+   "f11.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read a list of lots past their due dates from MES data"
+   },
+   "f10.3": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "judge whether ETC03 stands out against other etchers' defect data, using prior context"
+   },
+   "f11.2": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "count of past-due lots filtered to PMIC-180, depends on earlier list"
+   },
+   "f10.4": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "confirm ETC03 outlier by investigating its particle defects, relying on earlier etcher context"
+   },
+   "f12.1": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read current status of a single named lot"
+   },
+   "f12.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "lot history lookup for the lot already discussed, relies on prior question"
+   },
+   "f12.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 4,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "check holds on lot L26042 using prior lot context"
+   },
+   "f11.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "needs the process step of the PMIC-180 past-due lots, which depends on prior answers"
+   },
+   "f13.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "retrieve this month's hold reasons as a short list or small table"
+   },
+   "f12.4": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "asks yield of lot L26042, relying on earlier lot context"
+   },
+   "f13.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compares hold reasons over time, depends on prior hold list"
+   },
+   "f13.3": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "explain why fastest-growing hold reason rose, relying on prior hold analysis"
+   },
+   "f15.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read weekly scanner downtime figures, a short table by equipment"
+   },
+   "f14.2": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "chart the earlier 10-day throughput figures; depends on prior answer"
+   },
+   "f14.1": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "lookup",
+    "reason": "read 10-day throughput figures, likely a short table or list"
+   },
+   "f14.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 2,
+     "output": 4,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "dashboard",
+    "reason": "adds yield to the earlier throughput chart, needing yield data and an updated dashboard"
+   },
+   "f15.3": {
+    "dims": {
+     "reasoning": 1,
+     "subtasks": 1,
+     "output": 1,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "greeting",
+    "reason": "thanks and small talk; no data lookup needed"
+   },
+   "f16.2": {
+    "dims": {
+     "reasoning": 4,
+     "subtasks": 3,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "verify chamber data behind earlier Gate Etch root-cause analysis, needs prior context"
+   },
+   "f16.1": {
+    "dims": {
+     "reasoning": 5,
+     "subtasks": 4,
+     "output": 3,
+     "context": 1,
+     "input": 1
+    },
+    "scenario": "root_cause",
+    "reason": "find root cause across defect, equipment, and process data for Gate Etch excursion"
+   },
+   "f15.2": {
+    "dims": {
+     "reasoning": 3,
+     "subtasks": 2,
+     "output": 3,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "compare etcher downtime against scanner downtime from prior question"
+   },
+   "f16.3": {
+    "dims": {
+     "reasoning": 2,
+     "subtasks": 1,
+     "output": 2,
+     "context": 5,
+     "input": 1
+    },
+    "scenario": "analysis",
+    "reason": "summarise prior Gate Etch root-cause and chamber findings into three bullets"
+   }
+  }
+ ],
+ "cost": [
+  0.08899480000000005,
+  0.020467
+ ]
+}
