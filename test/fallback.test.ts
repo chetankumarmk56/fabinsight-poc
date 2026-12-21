@@ -75,7 +75,7 @@ test('a one-off judge error (not an outage) keeps Fast on Haiku', async (t) => {
 });
 
 test('judge working: its pick stands, and the fine-tuned model rides along', async () => {
-  const judge = () => ({ stop_reason: 'end_turn', parsed_output: { scenario: 'lookup', reasoning: 1, subtasks: 1, output: 1, context: 1, reason: 'One count' } });
+  const judge = () => ({ stop_reason: 'end_turn', parsed_output: { scenario: 'lookup', reasoning: 1, subtasks: 1, output: 1, context: 1, reason: 'One count', level: 'simple' } });
   const ev = await modelEvent(fakeLlm(judge), 'How many lots are on hold right now?');
-  assert.deepEqual([ev.method, ev.tier, ev.modelPick?.agree], ['llm', 'lookup', true]);
+  assert.deepEqual([ev.method, ev.tier, ev.level, ev.modelPick?.agree], ['llm', 'lookup', 'simple', true]);
 });

@@ -59,11 +59,11 @@
         <dl class="admin-facts">
           <div>
             <dt>On</dt>
-            <dd id="judge-on-text">An AI judge reads the question and picks. It takes 1–2 seconds and costs about $0.00015 a question. The fine-tuned model scores every question too, and picks only while the judge is down or out of quota.</dd>
+            <dd id="judge-on-text">An AI judge reads the question and picks. It takes 1–2 seconds and costs about $0.0002 a question. The fine-tuned model scores every question too, and picks only while the judge is down or out of quota.</dd>
           </div>
           <div>
             <dt>Off</dt>
-            <dd>The fine-tuned model picks alone, with no model call: a small model (111 MB) trained on about 22,200 questions with the judge's own scores, about 80–100 milliseconds a question. On test questions it had never seen, it picked the same model as the judge on 90% of MES questions and 83% of general ones.</dd>
+            <dd>The fine-tuned model picks alone, with no model call: a small model (111 MB) trained on about 22,200 questions with the judge's own scores, about 80–100 milliseconds a question. On test questions it had never seen, it picked the same model as the judge on about 81% of MES questions and 74% of general ones.</dd>
           </div>
         </dl>
         <p id="judge-status" class="admin-status" role="status"></p>

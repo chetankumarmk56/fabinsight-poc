@@ -77,6 +77,18 @@ export function tierFor(score: number, scenario: Scenario): Tier {
   return score >= deep ? 'deep' : score >= TIER_CUTS.standard ? 'standard' : 'lookup';
 }
 
+/**
+ * The level of model a question needs, named directly by whoever scores it (since 21 December 2026). It picks the tier;
+ * the scores above still set the budget. The weighted score alone missed work that needs thinking but few data lookups,
+ * such as analysing a document or planning a deployment. tierFor stands in when there is no level (nothing could score
+ * the question, or scores saved before then).
+ */
+export type Level = 'simple' | 'moderate' | 'complex';
+export const LEVELS: readonly Level[] = ['simple', 'moderate', 'complex'];
+const LEVEL_TIER: Record<Level, Tier> = { simple: 'lookup', moderate: 'standard', complex: 'deep' };
+export const pickTier = (a: { dims: Dimensions; scenario: Scenario; level?: Level }): Tier =>
+  (a.level ? LEVEL_TIER[a.level] : tierFor(weightedScore(a.dims), a.scenario));
+
 // ── the work a prompt needs (no model involved) ─────────────────────────────
 /** What kind of request it is. Sets the usual number of data rounds and the answer's size. */
 export type Scenario = 'greeting' | 'lookup' | 'analysis' | 'root_cause' | 'export' | 'dashboard' | 'deck';

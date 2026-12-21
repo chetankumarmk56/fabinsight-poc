@@ -145,13 +145,13 @@ qualification.
 
 ## Which model answers (per question)
 
-Before each answer, one small Haiku 5.5 call reads the question, plus the last 3 questions so it understands follow-ups, and picks a tier. That whole answer then runs on the tier's model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
+Before each answer, one small Haiku 5.5 call reads the question, plus the last 3 questions so it understands follow-ups, and names the level of model it needs: simple (Fast), moderate (Balanced) or complex (Deep). That whole answer then runs on the tier's model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
 
 | Tier | Model and effort | Typical questions |
 |---|---|---|
 | Fast (`lookup`) | Haiku 5.5, medium | One fact or a short list: "how many lots are on hold", "which tools are down" |
-| Balanced (`standard`) | Sonnet 5.5, medium | Comparisons, a few tools combined, the bottleneck, an Excel export, most dashboards and decks |
-| Deep (`deep`) | Opus 5.5, high | Why / root cause, and the biggest jobs (long decks, many-part investigations) |
+| Balanced (`standard`) | Sonnet 5.5, medium | One kind of measure compared, ranked or summarised, the bottleneck, an Excel export, checking or setting up one thing |
+| Deep (`deep`) | Opus 5.5, high | Why / root cause, several measures or sites weighed together, plans and priority orders, document analysis, decks and reports from several results |
 | Fable (`fable`) | Fable 5.2, high | Only when you pick it: Auto never does. Anthropic's most capable model, at about twice Opus 5.5's price |
 
 - The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section). Fable is the exception: picking it sets the budget from what the question costs on Fable, because against a budget sized for Fast, Balanced or Deep it would nearly always be blocked.
@@ -171,7 +171,8 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
   - **When it applies:** from the next question, with no restart.
   - **Where it's saved:** in `data/settings.json` locally, or in Postgres when deployed. Once set, it overrides `POC_SELECTOR`.
   - **Who can use it:** the page asks for `ADMIN_PASSWORD`, on top of the team sign-in, and stays signed in for 12 hours. Without that password set, it is open on a local run and locked on a deployment.
-- **How well the model matches the judge:** on questions it had never trained on, it picked the same tier as the judge's majority answer (three runs) on 90% of 808 MES questions, 83% of 317 general ones, and 92% of 856 questions from earlier rounds. The judge agrees with itself 96–98% of the time, so that is the ceiling. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
+- **How well Auto matches people's labels (21 December 2026):** on 1,700 MES questions that came with their own Haiku, Sonnet or Opus labels, the judge picked the labelled model on 95.0% and the fine-tuned model on 84.9%. Before the level was added they were at 70.9% and 68.4%.
+- **How well the model matches the judge:** it names the same level as the judge on about 81% of MES questions and 74% of general ones it had never trained on (samples of 350 and 150). On the scores, which set the budget, it does better: the tier they add up to matched on 90% of 808 MES questions, 83% of 317 general ones, and 92% of 856 questions from earlier rounds. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
 - **Background:** the retired rules are explained in [docs/word-rules-explained.md](docs/word-rules-explained.md) and tested in [docs/auto-without-judge.md](docs/auto-without-judge.md). An embeddings experiment that didn't beat them is in [docs/embeddings-experiment.md](docs/embeddings-experiment.md). Other ways to choose the model are compared in [docs/auto-methods-compared.md](docs/auto-methods-compared.md), and LiteLLM's own Auto Router is compared with the AI judge in [docs/litellm-smart-router.md](docs/litellm-smart-router.md).
 - In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, and the choosing call carries `purpose:model-select`. Spend per tier is visible there.
 - Settings: `POC_AUTO_MODEL=off` disables automatic choice. `POC_MODEL_LOOKUP|STANDARD|DEEP|FABLE` and `POC_EFFORT_LOOKUP|STANDARD|DEEP|FABLE` change a tier. `POC_SELECTOR_MODEL` changes the model that chooses.
@@ -190,7 +191,7 @@ Every question gets a dollar budget before the first model call ([src/agent/budg
 | Context dependency (relies on earlier answers) | judged; counts only for a real follow-up (4 or 5), otherwise as 1 | 0.15 |
 | Input size | measured (question tokens) | 0.10 |
 
-The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.4 or more is Deep, and anything between is Balanced. A root-cause question is Deep from 2.6, because it gains most from the strongest model. On Auto, that tier also answers. (Until 15 December 2026, Deep started at 3.0 for everything. Many questions scored right beside that line, so one point on one score changed the tier.)
+The tier the question **needs** comes from the level (see above), and on Auto that tier also answers. The scores set how much work the budget covers. Until 21 December 2026 the weighted score picked the tier, which missed work that needs thinking but few data lookups, such as analysing a document. That rule now stands in only when no level was named: below 1.8 is Fast, 3.4 or more is Deep (2.6 for a root-cause question), and anything between is Balanced.
 
 **Scenario.** The Haiku call also names the kind of request. It sets the least work the answer can take; higher subtask or output scores raise it.
 

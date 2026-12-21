@@ -9,8 +9,8 @@ import { modelName, supportsServerFallback, type Effort, type LlmConfig, type Mo
 import { assessQuestion } from './model-select.ts';
 import { getSettings, selectorFor } from './settings.ts';
 import {
-  budgetFromCost, callCost, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
-  type Dimensions, type Scenario, type Workload,
+  budgetFromCost, callCost, costOn, estimateTokens, nextCallEstimate, pickTier, retryBudget, SCENARIOS, usd, weightedScore, workloadFor,
+  type Dimensions, type Level, type Scenario, type Workload,
 } from './budget.ts';
 import { systemPrompt } from './prompt.ts';
 import { DashboardSpec, ExcelSpec, PresentationSpec, toolInputSchema } from '../artifacts/spec.ts';
@@ -30,7 +30,7 @@ export interface BackupPick { tier: Tier; label: string; score: number; scenario
 export type AgentEvent =
   | {
       type: 'model'; tier: Tier | 'default'; label: string; model: string; effort: Effort; reason: string; auto: boolean; ms: number;
-      dims: Dimensions; score: number; scenario: Scenario; scenarioLabel: string; budget: number; budgetSet: boolean; contextTokens: number;
+      dims: Dimensions; score: number; level?: Level; scenario: Scenario; scenarioLabel: string; budget: number; budgetSet: boolean; contextTokens: number;
       /** What the answer should cost on the chosen model; the tier the prompt itself calls for. */
       expected: number; sizedFor: { tier: Tier; label: string; model: string };
       /** Who scored the question: the judge model or the fine-tuned model. Older saved chats may say "rules" (the word
@@ -173,7 +173,7 @@ interface AnswerPlan {
   choice: ModelChoice; reason: string; auto: boolean; ms: number; method?: 'llm' | 'model'; fellBack?: string;
   modelPick?: BackupPick;
   judgeOff: boolean;
-  dims: Dimensions; score: number; scenario: Scenario; work: Workload;
+  dims: Dimensions; score: number; level?: Level; scenario: Scenario; work: Workload;
   budget: number; budgetSet: boolean; warm: boolean;
   /** The tier the prompt calls for, what the work costs there, and what it would cost on the chosen model. */
   sized: ModelChoice & { tier: Tier }; sizedCost: number; expected: number; fits: boolean;
@@ -201,7 +201,7 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   // The judge is down and the fine-tuned model decided. The judge's model (Haiku 5.5) is also Fast's, so it is
   // probably down too: answer on the next tier up whose model is a different one.
   const avoid = a.fellBack && a.judgeDown ? llm.selectorModel : null;
-  const scoredTier = tierFor(score, a.scenario);
+  const scoredTier = pickTier(a);
   const sizedTier = avoid && llm.tiers[scoredTier].model === avoid
     ? (['lookup', 'standard', 'deep'] as const).slice(['lookup', 'standard', 'deep'].indexOf(scoredTier)).find((t) => llm.tiers[t].model !== avoid) ?? scoredTier
     : scoredTier;
@@ -228,13 +228,13 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const budget = budgetSet ? budgetOverride : a.failed || pickedFable ? budgetFromCost(expected) : budgetFromCost(sizedCost);
   // The judge decided and the fine-tuned model ran alongside: what it would have picked, for the model line and the log.
   const modelScore = a.model ? weightedScore(a.model.dims) : 0;
-  const modelTier = a.model ? tierFor(modelScore, a.model.scenario) : 'lookup';
+  const modelTier = a.model ? pickTier(a.model) : 'lookup';
   const modelPick = a.model
     ? { tier: modelTier, label: llm.tiers[modelTier].label, score: modelScore, scenario: a.model.scenario, agree: modelTier === sizedTier }
     : undefined;
   return {
     modelPick, judgeOff: selector === 'model',
-    choice, reason, auto, ms: a.ms, method: a.failed ? undefined : a.method, fellBack: a.fellBack, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
+    choice, reason, auto, ms: a.ms, method: a.failed ? undefined : a.method, fellBack: a.fellBack, dims: a.dims, score, level: a.level, scenario: a.scenario, work, budget, budgetSet,
     warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
     budgetOn: pickedFable ? (choice as ModelChoice & { tier: Tier }) : sized,
   };
@@ -263,7 +263,7 @@ export async function* runTurn(
   const scenarioLabel = SCENARIOS[plan.scenario].label;
   yield {
     type: 'model', tier: choice.tier, label: choice.label, model: choice.model, effort: choice.effort, reason: plan.reason, auto: plan.auto, ms: plan.ms,
-    dims: plan.dims, score: plan.score, scenario: plan.scenario, scenarioLabel, budget, budgetSet: plan.budgetSet,
+    dims: plan.dims, score: plan.score, ...(plan.level ? { level: plan.level } : {}), scenario: plan.scenario, scenarioLabel, budget, budgetSet: plan.budgetSet,
     contextTokens: plan.work.contextTokens, expected: plan.expected,
     sizedFor: { tier: plan.budgetOn.tier, label: plan.budgetOn.label, model: plan.budgetOn.model },
     ...(plan.method ? { method: plan.method } : {}), ...(plan.fellBack ? { fellBack: plan.fellBack } : {}),

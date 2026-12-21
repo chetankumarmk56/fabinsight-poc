@@ -2,6 +2,8 @@
 // app runs it, against the AI judge's saved scores. The word rules (retired from the
 // app on 10 December 2026) are shown beside it as a yardstick. Only test questions the
 // model never trained on. No model calls: the judge's scores are saved.
+// It compares the tiers the SCORES add up to. Since 21 December 2026 the app picks the tier
+// from the level instead, and uses the scores for the budget.
 //
 //   npm run auto-eval:tuned
 //

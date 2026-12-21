@@ -1,7 +1,9 @@
 // Sizes up a question with the FINE-TUNED MODEL: an embedding model (BAAI's
 // bge-base-en-v1.5) trained on about 22,200 questions with the AI judge's own scores
 // (round 9, 15 December 2026), so it gives the judge's scenario and its reasoning,
-// subtasks, output and context scores without a model call. Input size is measured,
+// subtasks, output and context scores without a model call. A sixth table, for the level
+// of model a question needs (which picks the tier), was added on 21 December 2026, fitted
+// on 3,000 of those questions with the judge's level. Input size is measured,
 // as with the judge. It runs inside this process on the CPU: about a second to load,
 // then about 80 ms a question. Its files are in models/fine-tuned-bge-base;
 // docs/fine-tuning-experiment.md has how it was trained and how often it agrees with
@@ -9,9 +11,10 @@
 //
 // How it reads a question: the question (after up to three earlier ones) becomes
 // word pieces, the model turns them into 768 numbers (a vector) that capture what
-// the question means, and five small tables of weights ("heads", heads.json) turn
-// the vector into chances: one for each scenario, and one for each score from 1 to
-// 5 for reasoning, subtasks, output and context. It takes the likeliest scenario;
+// the question means, and six small tables of weights ("heads", heads.json) turn
+// the vector into chances: one for each scenario, one for each level, and one for each
+// score from 1 to 5 for reasoning, subtasks, output and context. It takes the likeliest
+// scenario and level;
 // for reasoning, subtasks and output, the average weighted by those chances,
 // rounded; for context, the likeliest score, because the judge nearly always gives
 // 1 (stands alone) or 5 (a follow-up), and an average would land in between.
@@ -20,16 +23,18 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { InferenceSession, Tensor } from 'onnxruntime-node';
 import type { Tokenizer } from '@huggingface/tokenizers';
-import { clampScore, estimateTokens, inputSizeScore, type Scenario } from './budget.ts';
+import { clampScore, estimateTokens, inputSizeScore, LEVELS, type Level, type Scenario } from './budget.ts';
 import type { Assessment } from './model-select.ts';
 import { paths } from '../paths.ts';
 
 /** The model reads at most this many word pieces, as in training; longer questions lose their end. */
 const MAX_TOKENS = 256;
 
+interface Head { weight: number[][]; bias: number[] }
 interface Heads {
   scenarios: Scenario[];
-  heads: Record<'scenario' | 'reasoning' | 'subtasks' | 'output' | 'context', { weight: number[][]; bias: number[] }>;
+  /** `level` is missing from model files made before 21 December 2026; the weighted score then picks the tier. */
+  heads: Record<'scenario' | 'reasoning' | 'subtasks' | 'output' | 'context', Head> & { level?: Head };
 }
 
 interface TunedModel {
@@ -55,6 +60,8 @@ export interface TunedPrediction {
   reasoning: number; subtasks: number; output: number;
   /** The likeliest context score (1-5). */
   context: number;
+  /** The likeliest level of model it needs. */
+  level?: Level;
 }
 
 /** After a failed load, the next question tries again once this long has passed (a file may have been blocked briefly). */
@@ -102,7 +109,7 @@ export async function tunedModelStatus(): Promise<{ ready: boolean; error?: stri
 export const tunedText = (question: string, earlier: string[]) => [...earlier.slice(-3), question].join(' | ');
 
 /** The chances from one head: its weights times the vector, plus its bias, made to add up to 1. */
-function chances(head: Heads['heads'][keyof Heads['heads']], v: Float32Array): number[] {
+function chances(head: Head, v: Float32Array): number[] {
   const z = head.weight.map((row, i) => row.reduce((s, w, j) => s + w * v[j]!, head.bias[i]!));
   const top = Math.max(...z);
   const e = z.map((x) => Math.exp(x - top));
@@ -126,9 +133,11 @@ export async function predictTuned(text: string, dir?: string): Promise<TunedPre
   const best = sc.indexOf(Math.max(...sc));
   const expected = (k: 'reasoning' | 'subtasks' | 'output') => chances(h[k], v).reduce((s, p, i) => s + p * (i + 1), 0);
   const ctx = chances(h.context, v);
+  const lv = h.level ? chances(h.level, v) : null;
   return {
     scenario: m.heads.scenarios[best]!, sure: sc[best]!,
     reasoning: expected('reasoning'), subtasks: expected('subtasks'), output: expected('output'), context: ctx.indexOf(Math.max(...ctx)) + 1,
+    ...(lv ? { level: LEVELS[lv.indexOf(Math.max(...lv))]! } : {}),
   };
 }
 
@@ -142,6 +151,7 @@ export async function assessByModel(question: string, earlier: string[], dir?: s
       input: inputSizeScore(estimateTokens(question)), // measured, as with the judge
     },
     scenario: p.scenario,
+    ...(p.level ? { level: p.level } : {}),
     reason: `reads like ${scenarioWords[p.scenario]} (${Math.round(100 * p.sure)}% sure)`,
     ms: Date.now() - started,
     method: 'model',

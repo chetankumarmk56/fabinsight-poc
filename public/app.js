@@ -285,7 +285,9 @@ function assistantView(live) {
         // The fine-tuned model (or, in older chats, the word rules) ran alongside the judge: did it agree?
         const said = (name, agrees, p) => (!p ? '' : p.agree ? `${name} ${agrees}. ` : `${name} would have picked ${p.label} (complexity ${Number(p.score).toFixed(1)}). `);
         const othersSaid = said('The fine-tuned model', 'agrees', ev.modelPick) + said('The word rules', 'agree', ev.rulesPick);
-        line.title = `${scoredBy}${othersSaid}Complexity ${ev.score} of 5 (reasoning ${d.reasoning}, subtasks ${d.subtasks}, output ${d.output}, context ${d.context}, input ${d.input}). `
+        // Since 21 December 2026 the level picks the model, and the scores set the budget; older chats have scores only.
+        const level = ev.level ? `Level of model needed: ${ev.level}. ` : '';
+        line.title = `${scoredBy}${othersSaid}${level}Complexity ${ev.score} of 5 (reasoning ${d.reasoning}, subtasks ${d.subtasks}, output ${d.output}, context ${d.context}, input ${d.input}). `
           + `Chat size ${Number(ev.contextTokens).toLocaleString('en-US')} tokens. `
           + (ev.sizedFor ? `The budget is sized for ${ev.sizedFor.label} (${modelName(ev.sizedFor.model)}); on ${modelName(ev.model)} this answer should cost about ${money(ev.expected)}.` : '');
       }

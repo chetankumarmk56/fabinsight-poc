@@ -102,7 +102,7 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
         const by = ev.fellBack ? `${who}, because ${ev.fellBack}` : who;
         const p = ev.modelPick;
         const model = p ? `; model ${p.agree ? 'agrees' : `would pick ${p.label} (${p.score})`}` : '';
-        chosen = `${ev.model} ${ev.effort}, score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto by ${by}: ${ev.reason}, ${ev.ms} ms${model})` : ` (${ev.reason})`}`;
+        chosen = `${ev.model} ${ev.effort}, ${ev.level ? `${ev.level}, ` : ''}score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto by ${by}: ${ev.reason}, ${ev.ms} ms${model})` : ` (${ev.reason})`}`;
       }
       if (ev.type === 'model_over_budget') {
         console.log(`turn ${conversationId.slice(0, 8)}: blocked, ${ev.model} would cost ~$${ev.expected.toFixed(4)} but the prompt's budget is $${ev.budget.toFixed(2)} (${ev.scenarioLabel}); suggested ${ev.suggest.model}`);

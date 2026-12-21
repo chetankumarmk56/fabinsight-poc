@@ -1,6 +1,6 @@
 # Fine-tuning experiment: training a small model on the AI judge's answers
 
-*9 December 2026, updated 10, 14 and 15 December.* **Since 15 December the app runs a round 9 model**, bge-base trained on 22,195 questions with the real AI judge's own scores: see "Rounds 5 to 9" below. The rest of this page describes the earlier rounds.
+*9 December 2026, updated 10, 14 and 15 December.* **Since 15 December the app runs a round 9 model**, bge-base trained on 22,195 questions with the real AI judge's own scores: see "Rounds 5 to 9" below. **Since 21 December the judge and the model also name the level of model a question needs, and that picks the tier** (the scores still set the budget): on 1,700 MES questions that came with their own labels, the judge's match rose from 70.9% to 95.0% and the model's from 68.4% to 84.9%. The "same tier" figures on this page are from before that, so they compare the tiers the scores add up to. The rest of this page describes the earlier rounds.
 
 When the AI judge is down or switched off, something else has to pick Haiku, Sonnet or Opus. Until this experiment it was the word rules ([word-rules-explained.md](word-rules-explained.md)). Earlier tests ([embeddings-experiment.md](embeddings-experiment.md)) found that no free model matched the judge as it came, because each had learned someone else's idea of a "hard" question.
 

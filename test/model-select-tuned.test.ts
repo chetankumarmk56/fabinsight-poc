@@ -20,6 +20,16 @@ test('model: clear questions get the scenario they ask for', async () => {
   for (const [q, scenario] of cases) assert.equal((await predictTuned(q)).scenario, scenario, q);
 });
 
+test('model: names the level of model a question needs', async () => {
+  const cases: [string, string][] = [
+    ['hello', 'simple'],
+    ['How many lots are on hold right now?', 'simple'],
+    ['Compare scanner uptime across the two etch bays', 'moderate'],
+    ['Find the root cause of the yield drop: check defects, the tools the low-yield lots ran on, and any holds', 'complex'],
+  ];
+  for (const [q, level] of cases) assert.equal((await assessByModel(q, [])).level, level, q);
+});
+
 test('model: gives what the trained model gave in Python, to 4 decimal places', async () => {
   // Two test questions, and the 8-bit model's answers when it was checked in Python (the round 9 model of
   // 15 December 2026, base-v9s1, docs/fine-tuning-experiment.md).

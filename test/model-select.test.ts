@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import Anthropic from '@anthropic-ai/sdk';
 import { assessQuestion, JUDGE_REST_MS, type Assessment, type Selector } from '../src/agent/model-select.ts';
 import type { LlmConfig } from '../src/agent/llm.ts';
-import { tierFor, weightedScore } from '../src/agent/budget.ts';
+import { pickTier, tierFor, weightedScore } from '../src/agent/budget.ts';
 
 after(() => { delete process.env.TUNED_MODEL_DIR; });
 
@@ -22,7 +22,7 @@ function fakeLlm(selector: Selector, judge: () => unknown): LlmConfig & { calls:
 }
 const JUDGE_SAYS = {
   stop_reason: 'end_turn',
-  parsed_output: { scenario: 'deck', reasoning: 4, subtasks: 4, output: 5, context: 1, reason: 'Deck about yield' },
+  parsed_output: { scenario: 'deck', reasoning: 4, subtasks: 4, output: 5, context: 1, reason: 'Deck about yield', level: 'complex' },
 };
 const fails = () => { throw new Error('connection refused'); };
 // What the judge's errors look like (the SDK's own error classes).
@@ -46,11 +46,11 @@ async function withoutModel<T>(fn: () => Promise<T>): Promise<T> {
 test('POC_SELECTOR=llm uses the judge alone; when it fails, middling scores (the default model answers)', async (t) => {
   t.mock.method(console, 'warn', () => {});
   const ok = await assessQuestion(fakeLlm('llm', () => JUDGE_SAYS), 'hi', [], 'test');
-  assert.deepEqual([ok.method, ok.scenario, ok.reason, ok.failed, ok.model], ['llm', 'deck', 'deck about yield', undefined, undefined]);
+  assert.deepEqual([ok.method, ok.scenario, ok.level, ok.reason, ok.failed, ok.model], ['llm', 'deck', 'complex', 'deck about yield', undefined, undefined]);
   const llm = fakeLlm('llm', rateLimited);
   const bad = await assessQuestion(llm, 'Export all open holds to Excel', [], 'test');
   assert.deepEqual([bad.method, bad.failed], ['llm', 'the AI judge is rate-limited']);
-  assert.deepEqual(scores(bad), [3, 3, 3, 1]);
+  assert.deepEqual([scores(bad), bad.level], [[3, 3, 3, 1], undefined]);
   // No rest period with llm alone: the next question asks the judge again.
   await assessQuestion(llm, 'hi', [], 'test');
   assert.equal(llm.calls, 2);
@@ -75,6 +75,7 @@ test('llm-then-model: the judge decides whenever it answers, and the model score
   assert.deepEqual([a.method, a.scenario, a.fellBack, llm.calls], ['llm', 'deck', undefined, 1]);
   // The model's own answer rides along, for the model line and the log.
   assert.equal(a.model?.scenario, 'export');
+  assert.ok(a.model?.level);
 });
 
 test('llm-then-model: when the judge is down or exhausted, the model decides, with the reason', async (t) => {
@@ -152,7 +153,14 @@ test('the context score counts only for a real follow-up (4 or 5)', () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(score), [1.75, 1.75, 1.75, 2.2, 2.35]);
 });
 
-test('the tier rule: Fast below 1.8, Deep from 3.4, and a root-cause question Deep from 2.6', () => {
+test('the level named by the judge or the model picks the tier, whatever the scores say; without one, the scores do', () => {
+  // A document review: real thinking, but no data to look up, so it scores only 2.35.
+  const dims = { reasoning: 3, subtasks: 2, output: 3, context: 1, input: 2 };
+  assert.equal(pickTier({ dims, scenario: 'analysis' }), 'standard');
+  assert.deepEqual((['simple', 'moderate', 'complex'] as const).map((level) => pickTier({ dims, scenario: 'analysis', level })), ['lookup', 'standard', 'deep']);
+});
+
+test('the tier rule from scores, used when no level was named: Fast below 1.8, Deep from 3.4, and a root-cause question Deep from 2.6', () => {
   assert.deepEqual([tierFor(1.75, 'lookup'), tierFor(1.8, 'lookup')], ['lookup', 'standard']);
   assert.deepEqual([tierFor(3.35, 'analysis'), tierFor(3.4, 'analysis'), tierFor(3.35, 'deck')], ['standard', 'deep', 'standard']);
   assert.deepEqual([tierFor(1.7, 'root_cause'), tierFor(2.5, 'root_cause'), tierFor(2.6, 'root_cause')], ['lookup', 'standard', 'deep']);
