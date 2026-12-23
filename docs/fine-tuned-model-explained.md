@@ -203,6 +203,8 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 - **Judge off:** the model decides alone.
 - **Model can't run either:** the default model answers.
 
+- **Model not sure:** when the model picks (judge down or off) and it's too close to call, the app asks you which model to use. See "When it asks you" below.
+
 **Accuracy, against the majority of three real-judge answers, on questions the model never trained on:**
 
 | Test | Questions | Same tier as the judge | The judge with itself |
@@ -218,6 +220,46 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 - **Wrong by two tiers** (Fast instead of Deep, or the other way round) almost never happens.
 
 `node data/experiments/finetune-r5/app-check.ts` checks these numbers through the app's own code, and `npm run auto-eval:tuned` checks the first-round tests. [fine-tuning-experiment.md](fine-tuning-experiment.md) tells the whole story.
+
+### When it asks you
+
+Added on 23 December 2026. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.4, or 2.6 for a root cause), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
+
+| On the test questions | MES (808) | General (317) |
+|---|---|---|
+| Right without asking | 90.2% | 82.6% |
+| How often it asks | 14.2% | 21.8% |
+| Wrong picks among the questions it asks about | 27.8% | 49.3% |
+| Wrong picks among the rest | 6.8% | 8.5% |
+| **Right with asking, if the person picks the judge's model** | **94.2%** | **93.4%** |
+
+- **The last row is the best case.** Someone who always takes the suggested model gets the first row.
+- **Why not just "close to a line"?** A question can sit near a line and still be clear. "Which lots are on hold, and why?" scores 1.75, but the model is 99% sure it is Fast. For the same number of questions asked, the chances catch more wrong picks: asking on 20% of MES questions gives 95.3%, against 93.8% by distance.
+- **Why 10%?** It was chosen on the practice questions, not the test ones. Asking more often helps less each time: at 5% it asks about 21% of MES questions for 95.4%.
+- **To change it,** set `POC_ASK_FROM` (0.1 is 10%; above 1, it never asks).
+- **It doesn't ask** while the judge decides, when you picked a model in the menu, or when one of the two is Haiku while the judge is down (Haiku is probably down too).
+
+### Is it about work at all?
+
+Added on 23 December 2026. The app only answers questions about the fab, manufacturing and work. When the judge is off or down, this model decides that too, with one more small head, the **topic head** (`topic.json`).
+
+- **It reads the middle of the model, not the end.** The five heads read the 768 numbers that come out at the end. Training bent those towards how hard a question is, and what it is about got lost: a topic head on them caught only about 80% of off-topic messages. Halfway through (after layer 6 of 12) the subject is still there.
+- **The model itself didn't change.** The head was trained on its own, and the model's files are the same byte for byte; a 145-byte extra part makes the middle layer readable. On 1,578 test questions, every score is the same as before, so the tier picks are too (90.2% on MES).
+- **It learned from** the 22,136 training questions, which all count as work apart from about 30 that were moved or left out, plus about 4,200 new messages: 2,460 off-topic ones and 1,720 near the line (work that sounds private, mixed messages, follow-ups).
+- **It reads the new question by itself.** After a few work questions, a change of subject reads like more work. A bare "why?" says nothing about its subject, so it goes through.
+- **It turns a question away from a 70% chance.** Lower catches more and turns away more real work.
+
+| On messages it had never seen | Result |
+|---|---|
+| Off-topic messages caught | 257 of 286 (89.9%); the aim was 95% |
+| Real questions wrongly turned away | 8 of 1,981 (0.4%): none of the 808 MES ones, 7 of the 317 general ones (some of them truly off topic) and 1 of the 856 from rounds 1 and 2 |
+| Work that sounds off topic, small talk and follow-ups, wrongly turned away | 10 of 167 (6.0%) |
+
+- **What it misses** is mostly short or in another language ("rain this weekend?"). The answering model's instructions carry the same rule: it declined 28 of the 29 that got through.
+- **What it wrongly turns away** is mostly work in everyday words ("what temperature is the oven for soft bake"). The button under the reply, **This is work-related**, sends the question on without the check.
+- **The AI judge does this better** when it is on: 357 of 360 caught (99.2%) on a similar test, with no MES question turned away.
+- **How often each test was looked at.** The table's off-topic messages were looked at once, with everything already fixed. An earlier version of the head caught 265 of 360 (74%) on the first test; that test then became practice, so it isn't counted here. The judge's 360 are those same messages, which its instructions were never adjusted to.
+- **If another model replaces this one, fit the topic head again** and measure it again. The head only fits the middle layer it was trained on, and `model.onnx.part-02` names that layer.
 
 ## Limits
 

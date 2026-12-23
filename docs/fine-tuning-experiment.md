@@ -247,7 +247,15 @@ The old settings `POC_SELECTOR=llm-then-rules` and `rules` now mean `llm-then-mo
 
 ## Later
 
-- Have the real judge score each training question twice more (about $1.40), so the model learns the judge's majority answer instead of one answer that sometimes wobbles. Expect about a point.
+- **Tried on 23 December, no gain:** training today's model (round 9) further. The upper six of its twelve layers got four more passes over 22,136 questions, now with three real-judge answers for each instead of one (about 3 hours on the laptop). On the 2,813 practice questions:
+
+  | Model | Same tier as the judge |
+  |---|---|
+  | Today's model | **88.9%** |
+  | After each of the four passes | 88.4%, 88.5%, 88.2%, 88.4% |
+  | Four blends of the two (averaged weights) | 88.6–88.7% |
+
+  MES practice questions rose by up to 1.1 points and general ones fell by about as much; both are small enough to be luck. The app keeps today's model, and the test questions weren't used. More passes over the same questions are not the way to a higher score.
 - Win back the first round's tricky wording (74–75%, against 81% for the first model).
 - Retrain with real questions from the app as they build up, scored by the real judge, and check them with `npm run auto-eval:tuned` and `judge/fair-real.py`.
 - Done on 14 December: the real judge scored the round 2 questions and the fair test (round 4); a bigger model, bge-base, didn't help. EmbeddingGemma, ten times bge-small's size and too big for Vercel, is no longer planned.

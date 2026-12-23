@@ -22,7 +22,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { LlmConfig } from './llm.ts';
-import { clampScore, estimateTokens, inputSizeScore, type Dimensions, type Scenario } from './budget.ts';
+import { clampScore, estimateTokens, inputSizeScore, type AutoTier, type Dimensions, type Scenario } from './budget.ts';
 import { assessByModel } from './model-select-tuned.ts';
 
 const Scores = z.object({
@@ -63,12 +63,18 @@ export interface Assessment {
   /** The judge gave no usable answer, so the fine-tuned model scored it instead: why. */
   fellBack?: string;
   /** With llm-then-model, when the judge decided: what the fine-tuned model said too. */
-  model?: Pick<Assessment, 'dims' | 'scenario' | 'reason'>;
+  model?: Pick<Assessment, 'dims' | 'scenario' | 'reason' | 'offTopic'>;
+  /** From the fine-tuned model: how likely each tier is. When two are close, the app asks the person (budget.ts, closeCall). */
+  tierChances?: Record<AutoTier, number>;
+  /** From the fine-tuned model: whether the question is off topic for this app (topic.ts). */
+  offTopic?: { chance: number; blocks: boolean };
 }
 
 /** Once the judge is found down or out of quota, its backup decides alone for this long, then it is asked again. */
 export const JUDGE_REST_MS = 60_000;
 const judgeResting = new WeakMap<LlmConfig, { until: number; reason: string }>();
+/** Whether the judge was just found down, so its model isn't asked anything for now. */
+export const judgeIsResting = (llm: LlmConfig) => Date.now() < (judgeResting.get(llm)?.until ?? 0);
 
 /**
  * Once the judge has answered, how long to wait for the model's answer, which is only shown
@@ -77,7 +83,7 @@ const judgeResting = new WeakMap<LlmConfig, { until: number; reason: string }>()
  */
 export const MODEL_NOTE_WAIT_MS = 500;
 
-const said = (a: Assessment) => ({ dims: a.dims, scenario: a.scenario, reason: a.reason });
+const said = (a: Assessment) => ({ dims: a.dims, scenario: a.scenario, reason: a.reason, ...(a.offTopic ? { offTopic: a.offTopic } : {}) });
 
 /** Scores to plan a budget with when nothing gave an answer: middling, with the measured input size. */
 function middling(question: string, earlier: string[], method: Assessment['method'], failed: string, ms: number): Assessment {

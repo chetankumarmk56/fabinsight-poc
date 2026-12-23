@@ -15,13 +15,15 @@
 // for reasoning, subtasks and output, the average weighted by those chances,
 // rounded; for context, the likeliest score, because the judge nearly always gives
 // 1 (stands alone) or 5 (a follow-up), and an average would land in between.
+// One more head (topic.json) says whether the question is off topic; see TopicHead.
 
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { InferenceSession, Tensor } from 'onnxruntime-node';
 import type { Tokenizer } from '@huggingface/tokenizers';
-import { clampScore, estimateTokens, inputSizeScore, type Scenario } from './budget.ts';
+import { clampScore, estimateTokens, inputSizeScore, tierFor, weightedScore, type AutoTier, type Scenario } from './budget.ts';
 import type { Assessment } from './model-select.ts';
+import { topicCheckOn } from './topic.ts';
 import { paths } from '../paths.ts';
 
 /** The model reads at most this many word pieces, as in training; longer questions lose their end. */
@@ -32,11 +34,23 @@ interface Heads {
   heads: Record<'scenario' | 'reasoning' | 'subtasks' | 'output' | 'context', { weight: number[][]; bias: number[] }>;
 }
 
+/**
+ * The topic head: is the question off topic for this app (topic.ts)? Trained on its own (23 December 2026), so the five
+ * heads above and the model they pick are untouched. The final vector is no use to it: training bent that towards how
+ * hard a question is, and what it is about got lost. So it reads the middle of the same model (after layer 6 of 12),
+ * averaged over the word pieces. Two layers: `hidden` rows of 768 weights (32-bit numbers as base64), then one row.
+ * `from`: the chance from which a question is turned away.
+ */
+interface TopicHead { from: number; hidden: number; weight1: string; bias1: number[]; weight2: number[]; bias2: number }
+type LoadedTopicHead = Omit<TopicHead, 'weight1'> & { weight1: Float32Array };
+
 interface TunedModel {
   tokenizer: Tokenizer;
   session: InferenceSession;
   makeTensor: (data: BigInt64Array, dims: number[]) => Tensor;
   heads: Heads;
+  /** None when the model's folder has no topic.json: then every question goes through. */
+  topic: LoadedTopicHead | null;
 }
 
 /** The model's file. GitHub takes files up to 100 MB, so a bigger model is kept in parts, joined here. */
@@ -55,6 +69,10 @@ export interface TunedPrediction {
   reasoning: number; subtasks: number; output: number;
   /** The likeliest context score (1-5). */
   context: number;
+  /** The chances behind them: of a root-cause question, and of each score from 1 to 5. */
+  chances: { rootCause: number; reasoning: number[]; subtasks: number[]; output: number[]; context: number[] };
+  /** The chance that the question has nothing to do with the fab or with work, and whether that is enough to turn it away. */
+  offTopic?: { chance: number; blocks: boolean };
 }
 
 /** After a failed load, the next question tries again once this long has passed (a file may have been blocked briefly). */
@@ -71,16 +89,17 @@ export function loadTunedModel(dir = paths.tunedModelDir): Promise<TunedModel> {
   const entry: NonNullable<typeof loading> = {
     dir,
     model: (async () => {
-      const [{ Tokenizer }, ort, tokenizerJson, tokenizerConfig, heads] = await Promise.all([
+      const [{ Tokenizer }, ort, tokenizerJson, tokenizerConfig, heads, topic] = await Promise.all([
         import('@huggingface/tokenizers'),
         import('onnxruntime-node'),
         readFile(resolve(dir, 'tokenizer.json'), 'utf8').then(JSON.parse),
         readFile(resolve(dir, 'tokenizer_config.json'), 'utf8').then(JSON.parse),
         readFile(resolve(dir, 'heads.json'), 'utf8').then((s) => JSON.parse(s) as Heads),
+        readFile(resolve(dir, 'topic.json'), 'utf8').then((s) => loadTopicHead(JSON.parse(s) as TopicHead)).catch(() => null),
       ]);
       // One thread: a question is small, and the server answers other people at the same time.
       const session = await ort.InferenceSession.create(await modelFile(dir), { intraOpNumThreads: 1, interOpNumThreads: 1 });
-      return { tokenizer: new Tokenizer(tokenizerJson, tokenizerConfig), session, makeTensor: (data, dims) => new ort.Tensor('int64', data, dims), heads };
+      return { tokenizer: new Tokenizer(tokenizerJson, tokenizerConfig), session, makeTensor: (data, dims) => new ort.Tensor('int64', data, dims), heads, topic };
     })(),
   };
   entry.model.catch(() => { entry.failedAt = Date.now(); });
@@ -110,6 +129,22 @@ function chances(head: Heads['heads'][keyof Heads['heads']], v: Float32Array): n
   return e.map((x) => x / sum);
 }
 
+const loadTopicHead = (h: TopicHead): LoadedTopicHead => ({ ...h, weight1: new Float32Array(new Uint8Array(Buffer.from(h.weight1, 'base64')).buffer) });
+
+/** The chance that a text is off topic, from the middle of the model: one row of numbers for each of its word pieces. */
+function offTopicChance(h: LoadedTopicHead, middle: Float32Array, rows: number): number {
+  const width = middle.length / rows;
+  const x = new Float64Array(width);
+  middle.forEach((v, i) => { x[i % width]! += v / rows; });
+  let z = h.bias2;
+  for (let i = 0; i < h.hidden; i++) {
+    let s = h.bias1[i]!;
+    for (let j = 0; j < x.length; j++) s += h.weight1[i * x.length + j]! * x[j]!;
+    if (s > 0) z += s * h.weight2[i]!;
+  }
+  return 1 / (1 + Math.exp(-z));
+}
+
 /** The model's answer for one text. Throws if the model can't load or run. */
 export async function predictTuned(text: string, dir?: string): Promise<TunedPrediction> {
   const m = await loadTunedModel(dir);
@@ -124,24 +159,47 @@ export async function predictTuned(text: string, dir?: string): Promise<TunedPre
   const h = m.heads.heads;
   const sc = chances(h.scenario, v);
   const best = sc.indexOf(Math.max(...sc));
-  const expected = (k: 'reasoning' | 'subtasks' | 'output') => chances(h[k], v).reduce((s, p, i) => s + p * (i + 1), 0);
-  const ctx = chances(h.context, v);
+  const [reasoning, subtasks, output, context] = (['reasoning', 'subtasks', 'output', 'context'] as const).map((k) => chances(h[k], v)) as [number[], number[], number[], number[]];
+  const middle = m.topic && (out.middle?.data as Float32Array | undefined);
+  const off = middle ? offTopicChance(m.topic!, middle, n) : 0;
+  const expected = (c: number[]) => c.reduce((s, p, i) => s + p * (i + 1), 0);
   return {
     scenario: m.heads.scenarios[best]!, sure: sc[best]!,
-    reasoning: expected('reasoning'), subtasks: expected('subtasks'), output: expected('output'), context: ctx.indexOf(Math.max(...ctx)) + 1,
+    reasoning: expected(reasoning), subtasks: expected(subtasks), output: expected(output), context: context.indexOf(Math.max(...context)) + 1,
+    chances: { rootCause: sc[m.heads.scenarios.indexOf('root_cause')] ?? 0, reasoning, subtasks, output, context },
+    ...(middle ? { offTopic: { chance: off, blocks: off >= m.topic!.from } } : {}),
   };
+}
+
+/**
+ * How likely each tier is: every mix of scores the model thinks possible goes through the same score and lines as the
+ * pick itself, and its chance is added to the tier it lands in. A score right by a line gives two tiers a real chance.
+ */
+export function tierChances(c: TunedPrediction['chances'], input: number): Record<AutoTier, number> {
+  const sum: Record<AutoTier, number> = { lookup: 0, standard: 0, deep: 0 };
+  c.reasoning.forEach((pr, r) => c.subtasks.forEach((ps, s) => c.output.forEach((po, o) => c.context.forEach((pc, x) => {
+    const p = pr * ps * po * pc;
+    if (p < 1e-6) return;
+    const score = weightedScore({ reasoning: r + 1, subtasks: s + 1, output: o + 1, context: x + 1, input });
+    sum[tierFor(score, 'root_cause') as AutoTier] += p * c.rootCause;
+    sum[tierFor(score, 'analysis') as AutoTier] += p * (1 - c.rootCause);
+  }))));
+  return sum;
 }
 
 /** Sizes up a question with the fine-tuned model. Throws if the model can't load or run. */
 export async function assessByModel(question: string, earlier: string[], dir?: string): Promise<Assessment> {
   const started = Date.now();
   const p = await predictTuned(tunedText(question, earlier), dir);
+  // The topic is read from the question by itself: after work questions, a change of subject reads like more work. A bare
+  // follow-up ("why?", "make it shorter") says nothing about its subject, so it goes through.
+  const offTopic = earlier.length && p.offTopic && topicCheckOn() ? (await predictTuned(question, dir)).offTopic : p.offTopic;
+  const input = inputSizeScore(estimateTokens(question)); // measured, as with the judge
   return {
-    dims: {
-      reasoning: clampScore(p.reasoning), subtasks: clampScore(p.subtasks), output: clampScore(p.output), context: p.context,
-      input: inputSizeScore(estimateTokens(question)), // measured, as with the judge
-    },
+    dims: { reasoning: clampScore(p.reasoning), subtasks: clampScore(p.subtasks), output: clampScore(p.output), context: p.context, input },
     scenario: p.scenario,
+    tierChances: tierChances(p.chances, input),
+    ...(offTopic ? { offTopic } : {}),
     reason: `reads like ${scenarioWords[p.scenario]} (${Math.round(100 * p.sure)}% sure)`,
     ms: Date.now() - started,
     method: 'model',

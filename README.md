@@ -143,6 +143,20 @@ ended with a chamber-leak repair. **SCN02** has been down for 14 hours, so lots 
 litho. One furnace is in preventive maintenance and a CMP tool is on an engineering
 qualification.
 
+## What it answers
+
+The app answers questions about the fab, MES and manufacturing, everyday work help that is only lightly related (an email about late lots, an Excel formula, a unit conversion), and greetings. A message that clearly has nothing to do with the fab or with work gets a fixed reply with three example questions, and **no answering model is called**. In doubt, the question goes through.
+
+- **If it got it wrong:** the button under the reply, **This is work-related**, sends the same question on without the check (typing "work-related" does the same). It is in the chat only once. The answering model still follows its own rule, so it may decline something clearly unrelated.
+- **When:** while the question is sized up, so before the "which model?" card, the budget and any answer. Picking a model in the menu makes no difference. A question that got through is not checked again when it is retried in the same chat.
+- **AI judge on:** a second small Haiku call beside the scoring call (about $0.0001; both run at once, so it adds little or no wait). The judge's own instructions are untouched, so its scores don't move. On test messages it had never seen, it caught 357 of 360 off-topic ones (99.2%).
+- **AI judge off or down:** the fine-tuned model decides, with no model call. It caught 257 of 286 (89.9%).
+- **Real questions wrongly turned away:** the fine-tuned model, 8 of the 1,981 held-out ones (0.4%). Haiku, 10 of the 1,713 it was tried on (0.6%; the rest were left out to stay within the judge's spending limit). Neither turned away any of the 808 MES questions. Several of those few really are off topic ("who won the euros in 2024").
+- **What gets past it:** the answering model has the same rule in its instructions. Of the 29 questions the fine-tuned model let through, it declined 28. A message that mixes work with something else gets its work part answered.
+- **If the check can't run,** the question goes through. `POC_TOPIC_CHECK=off` switches the check off; the rule in the instructions stays.
+
+The code is in [src/agent/topic.ts](src/agent/topic.ts); [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md#is-it-about-work-at-all) explains the fine-tuned model's part.
+
 ## Which model answers (per question)
 
 Before each answer, one small Haiku 5.5 call reads the question, plus the last 3 questions so it understands follow-ups, and picks a tier. That whole answer then runs on the tier's model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
@@ -159,6 +173,7 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
 - **A fine-tuned model as backup (the default, `POC_SELECTOR=llm-then-model`):**
   - **Both score every question; the judge decides.** The two are the Haiku call (the "AI judge") and a fine-tuned model. The model is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. Like the judge, it reads the last 3 questions too. It runs inside the app with no model call, in about 80–100 ms.
   - **When the judge can't answer, the fine-tuned model decides.** That means the judge timed out, is unavailable, is rate-limited, its budget or credit is used up, or its key was refused. The model keeps deciding for the next minute, then the judge is asked again. If the model can't load or run either, the default model answers.
+  - **When the model isn't sure, the app asks.** If the model picks and gives another tier at least a 10% chance (`POC_ASK_FROM`), nothing is sent: a card in the chat asks which of the two models to use, and the answer runs on your pick. You can also type the name ("Balanced", "Sonnet"). It asks about 1 MES question in 7. It never asks while the judge decides, or when you picked a model yourself.
   - **Meanwhile, Fast picks become Balanced,** because the judge and Fast both run on Haiku 5.5, so Haiku is probably down too.
   - **One retry.** A brief outage (server error, overloaded) gets one retry; a rate limit or a spent budget doesn't.
   - **The model line** says which decided: "Auto picked Fast (AI judge): …" or "(fine-tuned model)". Its tooltip says whether the model agreed with the judge.
@@ -173,7 +188,7 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
   - **Who can use it:** the page asks for `ADMIN_PASSWORD`, on top of the team sign-in, and stays signed in for 12 hours. Without that password set, it is open on a local run and locked on a deployment.
 - **How well the model matches the judge:** on questions it had never trained on, it picked the same tier as the judge's majority answer (three runs) on 90% of 808 MES questions, 83% of 317 general ones, and 92% of 856 questions from earlier rounds. The judge agrees with itself 96–98% of the time, so that is the ceiling. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
 - **Background:** the retired rules are explained in [docs/word-rules-explained.md](docs/word-rules-explained.md) and tested in [docs/auto-without-judge.md](docs/auto-without-judge.md). An embeddings experiment that didn't beat them is in [docs/embeddings-experiment.md](docs/embeddings-experiment.md). Other ways to choose the model are compared in [docs/auto-methods-compared.md](docs/auto-methods-compared.md), and LiteLLM's own Auto Router is compared with the AI judge in [docs/litellm-smart-router.md](docs/litellm-smart-router.md).
-- In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, and the choosing call carries `purpose:model-select`. Spend per tier is visible there.
+- In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, the choosing call carries `purpose:model-select`, and the topic check `purpose:topic-check`. Spend per tier is visible there.
 - Settings: `POC_AUTO_MODEL=off` disables automatic choice. `POC_MODEL_LOOKUP|STANDARD|DEEP|FABLE` and `POC_EFFORT_LOOKUP|STANDARD|DEEP|FABLE` change a tier. `POC_SELECTOR_MODEL` changes the model that chooses.
 
 ## Budget per question
@@ -263,7 +278,7 @@ rewrite the curated SQL for the Opcenter schema.
 | `data/conversations/` | One JSON file per chat: what the model sees (`messages`, thinking blocks kept) and what the page drew (`turns`). A reload, a click away to a dashboard, or a server restart brings the chat back; the chat id is in the URL (`?c=…`) |
 | `src/artifacts/` | Spec schemas and data resolver; renderers for the dashboard (Chart.js, inlined), PPTX (pptxgenjs, native charts) and XLSX (exceljs); artifact store (files or Postgres) and refresh |
 | `public/` | Chat page |
-| `test/`, `scripts/auto-eval*.ts` | `npm test`: the fine-tuned model, the `POC_SELECTOR` switch and the retired word rules. `npm run auto-eval:tuned`: the fine-tuned model on 386 test questions, beside the retired rules. `npm run auto-eval`: the rules compared with the Haiku call's saved scores on 597 fab questions (`test/auto-eval/`). `npm run auto-eval:embed`: the embeddings experiment |
+| `test/`, `scripts/auto-eval*.ts` | `npm test`: the fine-tuned model, the "which model?" question, the `POC_SELECTOR` switch and the retired word rules. `npm run auto-eval:tuned`: the fine-tuned model on 386 test questions, beside the retired rules. `npm run auto-eval`: the rules compared with the Haiku call's saved scores on 597 fab questions (`test/auto-eval/`). `npm run auto-eval:embed`: the embeddings experiment |
 | `models/fine-tuned-bge-base/` | The fine-tuned model Auto uses as its backup (111 MB, in two parts because GitHub takes files up to 100 MB), run by `src/agent/model-select-tuned.ts` |
 | `output/<id>/` | Each artifact: the file, `spec.json` (to rebuild it) and `meta.json` (the MCP calls it used) |
 

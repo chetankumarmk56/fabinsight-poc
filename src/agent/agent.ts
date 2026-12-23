@@ -6,11 +6,12 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
-import { assessQuestion } from './model-select.ts';
+import { assessQuestion, judgeIsResting } from './model-select.ts';
+import { askTopic, OFF_TOPIC_EXAMPLES, OFF_TOPIC_REPLY, topicCheckOn } from './topic.ts';
 import { getSettings, selectorFor } from './settings.ts';
 import {
-  budgetFromCost, callCost, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
-  type Dimensions, type Scenario, type Workload,
+  budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
+  type AutoTier, type Dimensions, type Scenario, type Workload,
 } from './budget.ts';
 import { systemPrompt } from './prompt.ts';
 import { DashboardSpec, ExcelSpec, PresentationSpec, toolInputSchema } from '../artifacts/spec.ts';
@@ -48,6 +49,15 @@ export type AgentEvent =
       type: 'model_over_budget'; budget: number; expected: number; tier: Tier | 'default'; label: string; model: string;
       scenarioLabel: string; score: number; suggest: { tier: Tier; label: string; model: string; expected: number };
     }
+  | {
+      /** The fine-tuned model can't tell two tiers apart: nothing was sent, and the person picks one in the chat. */
+      type: 'model_choice'; score: number; scenarioLabel: string;
+      options: { tier: AutoTier; label: string; model: string; expected: number; suggested: boolean }[];
+    }
+  | {
+      /** Nothing to do with the fab or with work: nothing was sent, and this is the app's own reply. `by`: who said so. */
+      type: 'off_topic'; by: 'llm' | 'model'; text: string; examples: string[];
+    }
   | { type: 'text'; delta: string }
   | { type: 'status'; text: string }
   | { type: 'tool_start'; id: string; name: string; input: unknown; kind: 'mcp' | 'artifact' }
@@ -65,6 +75,16 @@ export interface Usage { input: number; output: number; cacheRead: number; cache
 
 /** What the page showed for one question: the question and every event of its answer. */
 export interface TurnRecord { user: string; at: string; events: AgentEvent[] }
+
+/** Whether a turn stopped to ask which model to use, and no answer has started since. */
+export const awaitingPick = (turn: TurnRecord) =>
+  turn.events.some((e) => e.type === 'model_choice') && !turn.events.some((e) => e.type === 'model');
+
+/** Whether a turn got past the topic check: a model was named, or the app asked which one to use. */
+const letThrough = (turn: TurnRecord) => turn.events.some((e) => e.type === 'model' || e.type === 'model_choice');
+
+/** Whether a turn was turned away as off topic, and not sent on since with "This is work-related". */
+export const turnedAway = (turn: TurnRecord) => turn.events.some((e) => e.type === 'off_topic') && !letThrough(turn);
 
 export class Conversation {
   readonly id: string;
@@ -177,8 +197,12 @@ interface AnswerPlan {
   budget: number; budgetSet: boolean; warm: boolean;
   /** The tier the prompt calls for, what the work costs there, and what it would cost on the chosen model. */
   sized: ModelChoice & { tier: Tier }; sizedCost: number; expected: number; fits: boolean;
-  /** The model the budget was priced on: the prompt's tier, or Fable when the person picked it. */
+  /** The model the budget was priced on: the prompt's tier, or the person's pick (Fable, or the answer to "which model?"). */
   budgetOn: ModelChoice & { tier: Tier };
+  /** Too close to call between two tiers: what to offer the person, cheapest first. */
+  offer?: Extract<AgentEvent, { type: 'model_choice' }>['options'];
+  /** Nothing to do with the fab or with work, and who said so: the judge's model or the fine-tuned model. */
+  offTopic?: 'llm' | 'model';
 }
 
 /**
@@ -189,14 +213,25 @@ interface AnswerPlan {
  * changes the budget; it is then checked against it (`fits`). The one exception
  * is Fable: it costs about twice Opus, so against a budget sized for the prompt's
  * tier it would nearly always be blocked. Picking it is choosing to pay for it,
- * so its budget is priced on Fable itself.
+ * so its budget is priced on Fable itself. The same goes for a model picked because
+ * the app asked (`picked`).
  */
-async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, mode: ModelMode, budgetOverride?: number): Promise<AnswerPlan> {
-  // The question being answered is already the last turn; the ones before it help score follow-ups.
-  const earlier = conv.turns.slice(0, -1).slice(-3).map((t) => t.user);
+async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, mode: ModelMode, budgetOverride?: number, picked = false, workRelated = false): Promise<AnswerPlan> {
+  // The question being answered is already the last turn; the ones before it help score follow-ups. Not the ones
+  // turned away as off topic: they were never answered, so nothing follows on from them.
+  const earlier = conv.turns.slice(0, -1).filter((t) => !turnedAway(t)).slice(-3).map((t) => t.user);
   // The admin page's AI judge switch, read now, so a change applies from the next question.
   const selector = selectorFor(await getSettings(), llm.selector);
-  const a = await assessQuestion(llm, userText, earlier, conv.id, selector);
+  // Is it for this app at all (topic.ts)? Whatever the model picked in the menu. Not again for the same question once it
+  // got through in this chat (a model picked, a retry with more budget), or when the person says it is work after all.
+  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === userText && (letThrough(t) || (workRelated && turnedAway(t))));
+  const [a, topic] = await Promise.all([
+    assessQuestion(llm, userText, earlier, conv.id, selector),
+    checkTopic && selector !== 'model' && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
+  ]);
+  const offTopic = !checkTopic ? undefined
+    : topic ? (topic === 'unrelated' ? 'llm' as const : undefined)
+      : (a.offTopic ?? a.model?.offTopic)?.blocks ? 'model' as const : undefined;
   const score = weightedScore(a.dims);
   // The judge is down and the fine-tuned model decided. The judge's model (Haiku 5.5) is also Fast's, so it is
   // probably down too: answer on the next tier up whose model is a different one.
@@ -215,7 +250,7 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   let choice: ModelChoice;
   let reason: string;
   let auto = false;
-  if (mode !== 'auto') { choice = llm.tiers[mode]; reason = 'as you chose'; }
+  if (mode !== 'auto') { choice = llm.tiers[mode]; reason = picked ? 'your pick, as Auto was not sure' : 'as you chose'; }
   else if (!llm.autoSelect) { choice = fallbackChoice; reason = 'automatic selection is off'; }
   else if (a.failed) { choice = fallbackChoice; reason = a.failed; auto = true; }
   else { choice = sized; reason = steppedUp ? `${a.reason}; ${modelName(avoid!)} is unavailable, so one tier up` : a.reason; auto = true; }
@@ -223,25 +258,35 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const sizedCost = costOn(sized.model, sized.effort, work, isWarm(sized.model));
   const expected = costOn(choice.model, choice.effort, work, isWarm(choice.model));
   const budgetSet = budgetOverride !== undefined;
-  const pickedFable = mode === 'fable';
+  const ownPick = mode === 'fable' || (picked && mode !== 'auto');
   // If scoring failed, size the budget for the chosen model: our own failure must never block a question.
-  const budget = budgetSet ? budgetOverride : a.failed || pickedFable ? budgetFromCost(expected) : budgetFromCost(sizedCost);
+  const budget = budgetSet ? budgetOverride : a.failed || ownPick ? budgetFromCost(expected) : budgetFromCost(sizedCost);
   // The judge decided and the fine-tuned model ran alongside: what it would have picked, for the model line and the log.
   const modelScore = a.model ? weightedScore(a.model.dims) : 0;
   const modelTier = a.model ? tierFor(modelScore, a.model.scenario) : 'lookup';
   const modelPick = a.model
     ? { tier: modelTier, label: llm.tiers[modelTier].label, score: modelScore, scenario: a.model.scenario, agree: modelTier === sizedTier }
     : undefined;
+  // The fine-tuned model picked, and it is too close to call: ask. Not when one of the two is the model that is down,
+  // nor on a retry with a budget the person already set.
+  const between = mode === 'auto' && auto && !a.failed && a.tierChances && !budgetSet ? closeCall(scoredTier as AutoTier, a.tierChances) : null;
+  const offer = between && between.every((t) => llm.tiers[t].model !== avoid)
+    ? between.map((t) => {
+        const o = llm.tiers[t];
+        return { tier: t, label: o.label, model: o.model, expected: costOn(o.model, o.effort, work, isWarm(o.model)), suggested: t === scoredTier };
+      })
+    : undefined;
   return {
-    modelPick, judgeOff: selector === 'model',
+    offTopic, offer, modelPick, judgeOff: selector === 'model',
     choice, reason, auto, ms: a.ms, method: a.failed ? undefined : a.method, fellBack: a.fellBack, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
     warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
-    budgetOn: pickedFable ? (choice as ModelChoice & { tier: Tier }) : sized,
+    budgetOn: ownPick ? (choice as ModelChoice & { tier: Tier }) : sized,
   };
 }
 
 export async function* runTurn(
-  deps: AgentDeps, conv: Conversation, userText: string, signal?: AbortSignal, mode: ModelMode = 'auto', budgetOverride?: number,
+  deps: AgentDeps, conv: Conversation, userText: string, signal?: AbortSignal, mode: ModelMode = 'auto', budgetOverride?: number, picked = false,
+  workRelated = false,
 ): AsyncGenerator<AgentEvent> {
   const { llm, mcp } = deps;
   try {
@@ -258,9 +303,21 @@ export async function* runTurn(
   // One model for the whole answer: switching mid-answer would drop its earlier
   // reasoning (thinking blocks belong to the model that wrote them) and restart the cache.
   yield { type: 'status', text: 'Sizing up the question…' };
-  const plan = await planAnswer(llm, conv, userText, mode, budgetOverride);
+  const plan = await planAnswer(llm, conv, userText, mode, budgetOverride, picked, workRelated);
   const { choice, budget } = plan;
   const scenarioLabel = SCENARIOS[plan.scenario].label;
+  // Nothing to do with the fab or with work: the app answers this itself, and no model is asked.
+  if (plan.offTopic) {
+    yield { type: 'off_topic', by: plan.offTopic, text: OFF_TOPIC_REPLY, examples: OFF_TOPIC_EXAMPLES };
+    yield { type: 'done', steps: 0, usage, spent: 0 };
+    return;
+  }
+  // Too close to call: send nothing and ask which model to use. The pick comes back as the same turn (app.ts).
+  if (plan.offer) {
+    yield { type: 'model_choice', score: plan.score, scenarioLabel, options: plan.offer };
+    yield { type: 'done', steps: 0, usage, spent: 0 };
+    return;
+  }
   yield {
     type: 'model', tier: choice.tier, label: choice.label, model: choice.model, effort: choice.effort, reason: plan.reason, auto: plan.auto, ms: plan.ms,
     dims: plan.dims, score: plan.score, scenario: plan.scenario, scenarioLabel, budget, budgetSet: plan.budgetSet,

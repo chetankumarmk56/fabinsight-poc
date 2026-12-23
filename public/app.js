@@ -37,6 +37,8 @@ const modelName = (id) => {
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?$/.exec(id);
   return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}` : id;
 };
+/** What each tier is good for, in the "Which model?" card. */
+const TIER_NOTE = { lookup: 'Quickest and cheapest', standard: 'For comparing and explaining', deep: 'For finding causes and hard problems' };
 const FOLLOW_EVERY_MS = 2000;
 
 const $ = (sel) => document.querySelector(sel);
@@ -250,6 +252,7 @@ function assistantView(live) {
   let textEl = null;
   let raw = '';
   let pending = false;
+  let openCard = null; // "Which model should answer this?" or an off-topic reply, until the answer starts
 
   const place = (node) => { body.insertBefore(node, status); };
   const flush = () => {
@@ -260,7 +263,15 @@ function assistantView(live) {
 
   return {
     row,
+    /** The reply goes on in the same place, once the person has picked a model or said the question is work. */
+    resume() {
+      status.textContent = 'Reading the question…';
+      body.append(status);
+      avatar.classList.add('working');
+    },
     model(ev) {
+      openCard?.remove();
+      openCard = null;
       const line = el('div', 'model-line');
       const meter = el('span', `tier-meter ${ev.tier}`);
       meter.setAttribute('aria-hidden', 'true');
@@ -290,6 +301,53 @@ function assistantView(live) {
           + (ev.sizedFor ? `The budget is sized for ${ev.sizedFor.label} (${modelName(ev.sizedFor.model)}); on ${modelName(ev.model)} this answer should cost about ${money(ev.expected)}.` : '');
       }
       place(line);
+    },
+    modelChoice(ev, question) {
+      const card = el('div', 'choice-card');
+      const title = el('div', 'error-title', 'Which model should answer this?');
+      title.id = `choice-${crypto.randomUUID()}`;
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-labelledby', title.id);
+      const lean = ev.options.find((o) => o.suggested);
+      card.append(title, el('p', '', `Auto can’t tell whether this needs ${ev.options.map((o) => o.label).join(' or ')}. It leans towards ${lean.label}. Pick one, or type its name, and the answer starts.`));
+      const box = el('div', 'choice-options');
+      for (const o of ev.options) {
+        const b = el('button', o === lean ? 'suggested' : '');
+        b.type = 'button';
+        b.dataset.names = [o.label, modelName(o.model), modelName(o.model).split(' ')[0]].join('|').toLowerCase();
+        b.append(el('strong', '', `${o.label} (${modelName(o.model)})`), el('span', '', TIER_NOTE[o.tier]), el('span', '', `About ${money(o.expected)}`));
+        b.addEventListener('click', () => {
+          // Still the last thing in the chat: the answer goes here. Otherwise the question is asked again below.
+          ask(question, { mode: o.tier, picked: true, view: row === messages.lastElementChild ? this : undefined });
+        });
+        box.append(b);
+      }
+      card.append(box);
+      openCard?.remove();
+      openCard = card;
+      place(card);
+      toBottom(true); // all at once, and tall: without this its lower half can stay out of sight
+    },
+    /** Nothing to do with the fab or with work: the app's own reply, a way past it, and examples that fill the message box. */
+    offTopic(ev, question) {
+      const box = el('div', 'off-topic');
+      const actions = el('div', 'error-actions');
+      const work = el('button', 'work', 'This is work-related');
+      work.type = 'button';
+      work.dataset.names = 'this is work-related|this is work related|work-related|work related';
+      work.addEventListener('click', () => ask(question, { workRelated: true, view: row === messages.lastElementChild ? this : undefined }));
+      actions.append(work);
+      const chips = el('div', 'chips');
+      for (const q of ev.examples) {
+        const b = el('button', 'chip ask', q);
+        b.type = 'button';
+        b.addEventListener('click', () => { input.value = q; autosize(); input.focus(); });
+        chips.append(b);
+      }
+      box.append(el('p', '', ev.text), actions, el('p', '', 'Or try one of these:'), chips);
+      openCard = box;
+      place(box);
+      toBottom(true);
     },
     modelOverBudget(ev, question) {
       const card = el('div', 'error-card budget');
@@ -414,6 +472,8 @@ function assistantView(live) {
 /** Feeds one agent event to a reply view, live or when redrawing a saved chat. */
 function dispatch(view, ev, replay, question) {
   if (ev.type === 'model') view.model(ev);
+  else if (ev.type === 'model_choice') view.modelChoice(ev, question);
+  else if (ev.type === 'off_topic') view.offTopic(ev, question);
   else if (ev.type === 'budget_exceeded') view.budgetExceeded(ev, question);
   else if (ev.type === 'model_over_budget') view.modelOverBudget(ev, question);
   else if (ev.type === 'text') view.text(ev.delta, replay);
@@ -485,19 +545,24 @@ function stopFollowing() {
   followTimer = null;
 }
 
-/** Sends a question. `opts` (from an over-budget card's Retry) can fix the tier and the budget for this one answer. */
+/**
+ * Sends a question. `opts` can fix the tier and the budget for this one answer (an over-budget card's Retry), or say
+ * the tier was picked because Auto asked, that an off-topic question is work after all, and in which reply to carry on
+ * (`picked`, `workRelated`, `view`).
+ */
 async function ask(text, opts = {}) {
   if (busy || !text.trim()) return;
   if (!conversationId) rememberConversation(crypto.randomUUID());
   const id = conversationId;
   setBusy(true);
-  addUser(text, true);
-  const view = assistantView(true);
+  if (!opts.view) addUser(text, true);
+  const view = opts.view ?? assistantView(true);
+  if (opts.view) view.resume();
   toBottom(true, true);
   let finished = null;
   let streaming = false;
   try {
-    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ conversationId: id, message: text, mode: opts.mode ?? modeSelect.value, budget: opts.budget }) });
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ conversationId: id, message: text, mode: opts.mode ?? modeSelect.value, budget: opts.budget, picked: opts.picked, workRelated: opts.workRelated }) });
     if (!res.ok || !res.body) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || `HTTP ${res.status}`);
@@ -560,7 +625,11 @@ $('#composer').addEventListener('submit', (e) => {
   const text = input.value;
   input.value = '';
   autosize();
-  ask(text);
+  // "Balanced" or "Sonnet" typed under a "Which model?" card answers it, and so does "work-related" under an off-topic reply.
+  const name = text.trim().toLowerCase().replace(/[.!]$/, '');
+  const pick = [...(messages.lastElementChild?.querySelectorAll('.choice-options button, .off-topic .work') ?? [])].find((b) => b.dataset.names.split('|').includes(name));
+  if (pick) pick.click();
+  else ask(text);
 });
 $('#new-chat').addEventListener('click', () => {
   if (busy && !followTimer) return;

@@ -279,6 +279,25 @@ details[open]::details-content { block-size: auto; }
 }
 .error-actions button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
 .error-actions button:hover { border-color: var(--ink); }
+/* Turned away as off topic: the app's own reply, a button that sends the question on, and example questions */
+.off-topic { margin: 2px 0 8px; }
+.off-topic p { margin: 0 0 12px; max-width: 62ch; line-height: 1.55; }
+.off-topic .error-actions { margin: 0 0 16px; }
+.off-topic .chips { max-width: 460px; }
+/* Auto can't tell two models apart: the person picks one */
+.choice-card { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 14px 16px; margin: 8px 0; font-size: var(--t-14); }
+.choice-card p { margin: 0 0 12px; max-width: 72ch; line-height: 1.5; }
+.choice-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.choice-options button {
+  display: grid; gap: 2px; text-align: left; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  border-radius: 9px; padding: 10px 14px; font-size: var(--t-13); cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease;
+}
+.choice-options button strong { font-size: var(--t-14); font-weight: 650; }
+.choice-options button span { color: var(--ink-2); }
+.choice-options button.suggested { background: var(--ink); border-color: var(--ink); color: #fff; }
+.choice-options button.suggested span { color: rgba(255, 255, 255, 0.82); }
+.choice-options button:hover { border-color: var(--ink); }
+.choice-options button.suggested:hover { background: #2a3a48; }
 .turn-meta { font-size: var(--t-12); color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
 
 /* ── composer ───────────────────────────────────────────────────────── */

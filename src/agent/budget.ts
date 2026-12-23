@@ -77,6 +77,25 @@ export function tierFor(score: number, scenario: Scenario): Tier {
   return score >= deep ? 'deep' : score >= TIER_CUTS.standard ? 'standard' : 'lookup';
 }
 
+/** The tiers Auto picks from, cheapest first. */
+export const AUTO_TIERS = ['lookup', 'standard', 'deep'] as const;
+export type AutoTier = (typeof AUTO_TIERS)[number];
+
+/**
+ * When the fine-tuned model picks and gives another tier at least this chance, it is too close to call: the app asks
+ * the person which model to use. At 0.1 it asks about 1 MES question in 7 (14%) and 1 general one in 5 (22%). Of the
+ * MES ones it asks about, 28% would have got the wrong tier, against 7% of the rest (docs/fine-tuned-model-explained.md).
+ * Above 1, it never asks.
+ */
+export const ASK_FROM = Number(process.env.POC_ASK_FROM ?? 0.1);
+
+/** Two tiers it is too close to call between (cheapest first), or null when the pick is clear enough. */
+export function closeCall(picked: AutoTier, chances: Record<AutoTier, number>, askFrom = ASK_FROM): [AutoTier, AutoTier] | null {
+  const [other] = AUTO_TIERS.filter((t) => t !== picked).sort((a, b) => chances[b] - chances[a]);
+  if (1 - chances[picked] < askFrom) return null;
+  return AUTO_TIERS.indexOf(picked) < AUTO_TIERS.indexOf(other!) ? [picked, other!] : [other!, picked];
+}
+
 // ── the work a prompt needs (no model involved) ─────────────────────────────
 /** What kind of request it is. Sets the usual number of data rounds and the answer's size. */
 export type Scenario = 'greeting' | 'lookup' | 'analysis' | 'root_cause' | 'export' | 'dashboard' | 'deck';

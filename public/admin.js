@@ -34,7 +34,7 @@ function render(state) {
   sw.setAttribute('aria-checked', String(j.on));
   sw.disabled = false;
   $('#judge-switch-label').textContent = j.on ? 'On' : 'Off';
-  $('#judge-on-text').textContent = `An AI judge (${j.model}) reads the question and picks. It takes 1–2 seconds and costs about $0.00015 a question. `
+  $('#judge-on-text').textContent = `An AI judge (${j.model}) reads the question and picks. It takes 1–2 seconds and costs about $0.00025 a question, with a second small call that turns away questions unrelated to the fab or to work. `
     + (j.selector === 'llm' ? 'With POC_SELECTOR=llm there is no backup: while the judge is down, the default model answers.'
       : 'The fine-tuned model scores every question too, and picks only while the judge is down or out of quota.');
   $('#judge-status').textContent = j.setBy === 'admin'

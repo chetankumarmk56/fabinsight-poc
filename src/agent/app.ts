@@ -9,7 +9,7 @@ import { adminAccess, adminLogin, adminLogout, authEnabled, gate, isAdmin, login
 import { getSettings, selectorFor, setJudge, settingsStorage } from './settings.ts';
 import { tunedModelStatus } from './model-select-tuned.ts';
 import { createLlm, modelName, type LlmConfig } from './llm.ts';
-import { runTurn, type AgentEvent, type ModelMode, type TurnRecord } from './agent.ts';
+import { awaitingPick, runTurn, turnedAway, type AgentEvent, type ModelMode, type TurnRecord } from './agent.ts';
 import { createFabSource, type FabSource } from './fab-source.ts';
 import {
   CONVERSATION_ID, beginTurn, getConversation, getOrCreateConversation, listConversations, recordEvent, saveConversation, stopTurn, storageKind,
@@ -80,9 +80,16 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
   conv.busy = true;
   conv.abort = new AbortController();
   if (!conv.title) conv.title = message.length > 80 ? `${message.slice(0, 77)}…` : message;
-  const turn: TurnRecord = { user: message, at: new Date().toISOString(), events: [] };
-  conv.turns.push(turn);
-  conv.updatedAt = turn.at;
+  // The answer to "Which model should answer this?", and "This is work-related" under an off-topic reply, carry on the
+  // turn they belong to, so the question isn't there twice.
+  const picked = body.picked === true && mode !== 'auto';
+  const workRelated = body.workRelated === true;
+  const asked = conv.turns.at(-1);
+  const resumes = asked !== undefined && asked.user === message && ((picked && awaitingPick(asked)) || (workRelated && turnedAway(asked)));
+  const turn: TurnRecord = resumes ? asked : { user: message, at: new Date().toISOString(), events: [] };
+  if (resumes) turn.events = turn.events.filter((e) => e.type !== 'done' && e.type !== 'error');
+  else conv.turns.push(turn);
+  conv.updatedAt = new Date().toISOString();
   const running = await beginTurn(conv);
 
   res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', connection: 'keep-alive' });
@@ -93,9 +100,10 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
     if (!res.destroyed) res.write(`data: ${JSON.stringify(ev)}\n\n`);
   };
   const started = Date.now();
+  if (workRelated) console.log(`turn ${conversationId.slice(0, 8)}: off-topic question sent on, the person says it is work-related`);
   try {
     let chosen = '';
-    for await (const ev of runTurn({ llm, mcp: fab }, conv, message, conv.abort.signal, mode, budgetOverride)) {
+    for await (const ev of runTurn({ llm, mcp: fab }, conv, message, conv.abort.signal, mode, budgetOverride, picked, workRelated)) {
       send(ev);
       if (ev.type === 'model') {
         const who = ev.method === 'model' ? 'fine-tuned model' : 'judge';
@@ -104,11 +112,15 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
         const model = p ? `; model ${p.agree ? 'agrees' : `would pick ${p.label} (${p.score})`}` : '';
         chosen = `${ev.model} ${ev.effort}, score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto by ${by}: ${ev.reason}, ${ev.ms} ms${model})` : ` (${ev.reason})`}`;
       }
+      if (ev.type === 'off_topic') console.log(`turn ${conversationId.slice(0, 8)}: off topic (${ev.by === 'llm' ? 'judge' : 'fine-tuned model'}), nothing sent`);
+      if (ev.type === 'model_choice') {
+        console.log(`turn ${conversationId.slice(0, 8)}: asked which model, ${ev.options.map((o) => `${o.label}${o.suggested ? ' (suggested)' : ''}`).join(' or ')}, score ${ev.score}`);
+      }
       if (ev.type === 'model_over_budget') {
         console.log(`turn ${conversationId.slice(0, 8)}: blocked, ${ev.model} would cost ~$${ev.expected.toFixed(4)} but the prompt's budget is $${ev.budget.toFixed(2)} (${ev.scenarioLabel}); suggested ${ev.suggest.model}`);
       }
       if (ev.type === 'budget_exceeded') console.log(`turn ${conversationId.slice(0, 8)}: over budget after ${ev.steps} steps, spent $${ev.spent.toFixed(4)} of $${ev.budget.toFixed(2)}, next ~$${ev.next.toFixed(4)}`);
-      if (ev.type === 'done') {
+      if (ev.type === 'done' && chosen) {
         console.log(`turn ${conversationId.slice(0, 8)}: ${chosen}; ${ev.steps} steps, ${((Date.now() - started) / 1000).toFixed(1)} s, spent $${(ev.spent ?? 0).toFixed(4)}, in ${ev.usage.input} (+${ev.usage.cacheRead} cached), out ${ev.usage.output}`);
       }
     }

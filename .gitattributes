@@ -1,0 +1,2 @@
+# Never turn line ends round in the model: its small last part looks like text to git.
+models/**/model.onnx* binary

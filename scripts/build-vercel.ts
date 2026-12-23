@@ -70,7 +70,7 @@ copy('node_modules/chart.js/dist/chart.umd.min.js', resolve(FUNC, 'vendor/chart.
 // The fine-tuned model that sizes up questions on Auto (111 MB), and its runtime: the
 // JavaScript and the Linux x64 library only (Vercel runs Linux x64), about 47 MB
 // instead of the 290 MB package with every platform's library.
-for (const file of ['model.onnx.part-00', 'model.onnx.part-01', 'tokenizer.json', 'tokenizer_config.json', 'heads.json']) {
+for (const file of ['model.onnx.part-00', 'model.onnx.part-01', 'model.onnx.part-02', 'tokenizer.json', 'tokenizer_config.json', 'heads.json', 'topic.json']) {
   copy(`models/fine-tuned-bge-base/${file}`, resolve(FUNC, 'models/fine-tuned-bge-base', file));
 }
 const ORT = resolve(ROOT, 'node_modules/onnxruntime-node');

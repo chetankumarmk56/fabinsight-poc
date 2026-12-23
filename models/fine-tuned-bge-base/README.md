@@ -5,8 +5,10 @@ The small model that sizes up a question on Auto when the AI judge is down or sw
 | File | What it is |
 |---|---|
 | `model.onnx.part-00`, `.part-01` | The model in 8 bits (111 MB), in two parts because GitHub takes files up to 100 MB; the app joins them. It takes word pieces and gives 768 numbers that capture what the question means. |
+| `model.onnx.part-02` | 145 bytes, joined on at the end: a second output, `middle`, with the numbers after layer 6 of 12. It changes nothing else. `.gitattributes` marks it as binary, because to git it looks like text. |
 | `tokenizer.json`, `tokenizer_config.json` | Its word list, which splits a question into word pieces. |
 | `heads.json` | Five small tables of weights that turn the 768 numbers into chances for each scenario and for each score from 1 to 5. (A sixth, `tier`, was used in training only; the app ignores it.) |
+| `topic.json` | The topic head (23 December 2026): from `middle`, the chance that a question has nothing to do with the fab or with work. Without it, every question goes through. It fits this model only: replace the model, and both this and `model.onnx.part-02` must be made and measured again. |
 
 **Where it came from**
 - **Base model:** [BAAI/bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5), MIT licence.
