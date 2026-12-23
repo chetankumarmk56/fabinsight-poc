@@ -247,6 +247,7 @@ The old settings `POC_SELECTOR=llm-then-rules` and `rules` now mean `llm-then-mo
 
 ## Later
 
+- **Deep now starts at 3.1** (23 December), not 3.4; root cause stays at 2.6. The scores on this page are with the line that applied at the time. At 3.1 the app's model agrees with the judge on 89.4% of the MES test questions, 81.4% of the general ones and 87.1% of both, against 90.2%, 82.6% and 88.1% at 3.4. In exchange it matches 80.1% of an outside set of 1,700 labelled MES prompts, against 68.4%. The line was chosen on that set, so expect less on new prompts: counting its repeated prompts once, the gain is 75.8% to 82.8%.
 - **Tried on 23 December, no gain:** training today's model (round 9) further. The upper six of its twelve layers got four more passes over 22,136 questions, now with three real-judge answers for each instead of one (about 3 hours on the laptop). On the 2,813 practice questions:
 
   | Model | Same tier as the judge |

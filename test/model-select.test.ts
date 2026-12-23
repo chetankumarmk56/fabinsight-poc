@@ -152,8 +152,8 @@ test('the context score counts only for a real follow-up (4 or 5)', () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(score), [1.75, 1.75, 1.75, 2.2, 2.35]);
 });
 
-test('the tier rule: Fast below 1.8, Deep from 3.4, and a root-cause question Deep from 2.6', () => {
+test('the tier rule: Fast below 1.8, Deep from 3.1, and a root-cause question Deep from 2.6', () => {
   assert.deepEqual([tierFor(1.75, 'lookup'), tierFor(1.8, 'lookup')], ['lookup', 'standard']);
-  assert.deepEqual([tierFor(3.35, 'analysis'), tierFor(3.4, 'analysis'), tierFor(3.35, 'deck')], ['standard', 'deep', 'standard']);
+  assert.deepEqual([tierFor(3.05, 'analysis'), tierFor(3.1, 'analysis'), tierFor(3.05, 'deck')], ['standard', 'deep', 'standard']);
   assert.deepEqual([tierFor(1.7, 'root_cause'), tierFor(2.5, 'root_cause'), tierFor(2.6, 'root_cause')], ['lookup', 'standard', 'deep']);
 });

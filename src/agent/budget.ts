@@ -47,11 +47,12 @@ export interface Dimensions {
 }
 export const WEIGHTS: Dimensions = { reasoning: 0.3, subtasks: 0.25, output: 0.2, context: 0.15, input: 0.1 };
 /**
- * Weighted score below 1.8 -> Fast, 3.4 or more -> Deep, else Balanced. A root-cause question is Deep from 2.6: it needs
+ * Weighted score below 1.8 -> Fast, 3.1 or more -> Deep, else Balanced. A root-cause question is Deep from 2.6: it needs
  * the strongest model most, and a simple "why is it on hold?" scores lower. Until 15 December 2026 everything was Deep
- * from 3.0, where many questions sat right on the line (data/experiments/finetune-2026-12-14/README.md, round 5).
+ * from 3.0, where many questions sat right on the line (data/experiments/finetune-2026-12-14/README.md, round 5); then
+ * Deep was from 3.4 until 23 December, which sent too much planning and review work to Balanced.
  */
-export const TIER_CUTS = { standard: 1.8, deep: 3.4, rootCauseDeep: 2.6 };
+export const TIER_CUTS = { standard: 1.8, deep: 3.1, rootCauseDeep: 2.6 };
 
 export const clampScore = (n: unknown) => Math.min(5, Math.max(1, Math.round(Number(n) || 3)));
 export const estimateTokens = (text: string) => Math.ceil(text.length / 3.6);
@@ -83,8 +84,8 @@ export type AutoTier = (typeof AUTO_TIERS)[number];
 
 /**
  * When the fine-tuned model picks and gives another tier at least this chance, it is too close to call: the app asks
- * the person which model to use. At 0.1 it asks about 1 MES question in 7 (14%) and 1 general one in 5 (22%). Of the
- * MES ones it asks about, 28% would have got the wrong tier, against 7% of the rest (docs/fine-tuned-model-explained.md).
+ * the person which model to use. At 0.1 it asks about 1 MES question in 6 (17%) and 1 general one in 4 (23%). Of the
+ * MES ones it asks about, 29% would have got the wrong tier, against 7% of the rest (docs/fine-tuned-model-explained.md).
  * Above 1, it never asks.
  */
 export const ASK_FROM = Number(process.env.POC_ASK_FROM ?? 0.1);

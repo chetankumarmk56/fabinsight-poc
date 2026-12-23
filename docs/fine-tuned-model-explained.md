@@ -21,7 +21,7 @@ flowchart TD
   S --> T
   T --> F["Fast (Haiku): below 1.8"]
   T --> B["Balanced (Sonnet): in between"]
-  T --> D["Deep (Opus): 3.4 and above, or root cause from 2.6"]
+  T --> D["Deep (Opus): 3.1 and above, or root cause from 2.6"]
 ```
 
 ## In short
@@ -55,10 +55,10 @@ Input size is the one part that isn't learned: it's measured from the question's
 
 **The formula** ([src/agent/budget.ts](../src/agent/budget.ts)): weighted score = 0.3 × reasoning + 0.25 × subtasks + 0.2 × output + 0.15 × context + 0.1 × input.
 - **Below 1.8:** Fast (Haiku).
-- **3.4 and above:** Deep (Opus). A **root-cause** question is already Deep from 2.6.
+- **3.1 and above:** Deep (Opus). A **root-cause** question is already Deep from 2.6.
 - **In between:** Balanced (Sonnet).
 
-Until 15 December 2026, Deep started at 3.0 for every question. Many questions scored right beside that line, so one point on one score changed the tier. The new rule sits where fewer questions fall and keeps root-cause questions on the strongest model.
+Until 15 December 2026, Deep started at 3.0 for every question. Many questions scored right beside that line, so one point on one score changed the tier. It then moved to 3.4, where fewer questions fall, with root-cause questions kept on the strongest model from 2.6. On 23 December it came down to 3.1: on an outside set of 1,700 MES prompts with their own labels, 3.4 sent most of the planning and review work labelled Opus to Balanced. The model matches 80.1% of those labels at 3.1, against 68.4% at 3.4, and agrees with the judge about 1 point less often on our own test questions (87.1%, from 88.1%).
 
 **Context counts only for a real follow-up** (a score of 4 or 5). After unrelated questions in the same chat, the judge gives 1, 2 or 3 more or less at random, so those all count as 1. A question therefore gets about the same tier late in a chat as in a new one.
 
@@ -209,13 +209,14 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 
 | Test | Questions | Same tier as the judge | The judge with itself |
 |---|---|---|---|
-| **MES**, end users and developers | 808 | **90.2%** | 96.7% |
-| MES, asked on their own (not later in a chat) | 516 | 90.7% | 97.0% |
-| **General**, lightly related to MES | 317 | **82.6%** | 95.6% |
-| Both together | 1,125 | 88.1% | 96.4% |
-| Rounds 1 and 2 | 856 | 91.5% | 98.0% |
+| **MES**, end users and developers | 808 | **89.4%** | 96.5% |
+| MES, asked on their own (not later in a chat) | 516 | 90.1% | 97.0% |
+| **General**, lightly related to MES | 317 | **81.4%** | 95.2% |
+| Both together | 1,125 | 87.1% | 96.1% |
+| Rounds 1 and 2 | 856 | 90.4% | 97.7% |
 
-- **How sure these numbers are:** the same training from another random start scored 88.5% on MES, so expect 88–91% on your own questions, not exactly 90.2%.
+- **These are with Deep from 3.1.** With 3.4, the line until 23 December 2026, they were 90.2%, 90.7%, 82.6%, 88.1% and 91.5%; older documents and reports quote those.
+- **How sure these numbers are:** the same training from another random start scored 1.7 points lower on MES (88.5% against 90.2%, with the line at 3.4), so expect about 87–90% on your own questions, not exactly 89.4%.
 - **Before 15 December** the app's model scored 71.9% on the same MES questions. Better training data, the new Deep rule and the chat rule each closed part of the gap.
 - **Wrong by two tiers** (Fast instead of Deep, or the other way round) almost never happens.
 
@@ -223,19 +224,19 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 
 ### When it asks you
 
-Added on 23 December 2026. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.4, or 2.6 for a root cause), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
+Added on 23 December 2026. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.1, or 2.6 for a root cause), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
 
 | On the test questions | MES (808) | General (317) |
 |---|---|---|
-| Right without asking | 90.2% | 82.6% |
-| How often it asks | 14.2% | 21.8% |
-| Wrong picks among the questions it asks about | 27.8% | 49.3% |
-| Wrong picks among the rest | 6.8% | 8.5% |
-| **Right with asking, if the person picks the judge's model** | **94.2%** | **93.4%** |
+| Right without asking | 89.4% | 81.4% |
+| How often it asks | 16.8% | 22.7% |
+| Wrong picks among the questions it asks about | 29% | 49% |
+| Wrong picks among the rest | 7.0% | 9.8% |
+| **Right with asking, if the person picks the judge's model** | **94.1%** | **92.4%** |
 
 - **The last row is the best case.** Someone who always takes the suggested model gets the first row.
-- **Why not just "close to a line"?** A question can sit near a line and still be clear. "Which lots are on hold, and why?" scores 1.75, but the model is 99% sure it is Fast. For the same number of questions asked, the chances catch more wrong picks: asking on 20% of MES questions gives 95.3%, against 93.8% by distance.
-- **Why 10%?** It was chosen on the practice questions, not the test ones. Asking more often helps less each time: at 5% it asks about 21% of MES questions for 95.4%.
+- **Why not just "close to a line"?** A question can sit near a line and still be clear. "Which lots are on hold, and why?" scores 1.75, but the model is 99% sure it is Fast. For the same number of questions asked, the chances catch more wrong picks: asking on 20% of MES questions gave 95.3%, against 93.8% by distance (measured with the line at 3.4).
+- **Why 10%?** It was chosen on the practice questions, not the test ones. Asking more often helps less each time: at 5% it asked about 21% of MES questions for 95.4% (also at 3.4).
 - **To change it,** set `POC_ASK_FROM` (0.1 is 10%; above 1, it never asks).
 - **It doesn't ask** while the judge decides, when you picked a model in the menu, or when one of the two is Haiku while the judge is down (Haiku is probably down too).
 
@@ -244,7 +245,7 @@ Added on 23 December 2026. A score right by a line can fall either way, so a gue
 Added on 23 December 2026. The app only answers questions about the fab, manufacturing and work. When the judge is off or down, this model decides that too, with one more small head, the **topic head** (`topic.json`).
 
 - **It reads the middle of the model, not the end.** The five heads read the 768 numbers that come out at the end. Training bent those towards how hard a question is, and what it is about got lost: a topic head on them caught only about 80% of off-topic messages. Halfway through (after layer 6 of 12) the subject is still there.
-- **The model itself didn't change.** The head was trained on its own, and the model's files are the same byte for byte; a 145-byte extra part makes the middle layer readable. On 1,578 test questions, every score is the same as before, so the tier picks are too (90.2% on MES).
+- **The model itself didn't change.** The head was trained on its own, and the model's files are the same byte for byte; a 145-byte extra part makes the middle layer readable. On 1,578 test questions, every score is the same as before, so the tier picks are too.
 - **It learned from** the 22,136 training questions, which all count as work apart from about 30 that were moved or left out, plus about 4,200 new messages: 2,460 off-topic ones and 1,720 near the line (work that sounds private, mixed messages, follow-ups).
 - **It reads the new question by itself.** After a few work questions, a change of subject reads like more work. A bare "why?" says nothing about its subject, so it goes through.
 - **It turns a question away from a 70% chance.** Lower catches more and turns away more real work.

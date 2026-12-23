@@ -205,7 +205,7 @@ Every question gets a dollar budget before the first model call ([src/agent/budg
 | Context dependency (relies on earlier answers) | judged; counts only for a real follow-up (4 or 5), otherwise as 1 | 0.15 |
 | Input size | measured (question tokens) | 0.10 |
 
-The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.4 or more is Deep, and anything between is Balanced. A root-cause question is Deep from 2.6, because it gains most from the strongest model. On Auto, that tier also answers. (Until 15 December 2026, Deep started at 3.0 for everything. Many questions scored right beside that line, so one point on one score changed the tier.)
+The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.1 or more is Deep, and anything between is Balanced. A root-cause question is Deep from 2.6, because it gains most from the strongest model. On Auto, that tier also answers. (Until 15 December 2026, Deep started at 3.0 for everything. Many questions scored right beside that line, so one point on one score changed the tier. From then until 23 December it started at 3.4, which sent too much planning and review work to Balanced.)
 
 **Scenario.** The Haiku call also names the kind of request. It sets the least work the answer can take; higher subtask or output scores raise it.
 
