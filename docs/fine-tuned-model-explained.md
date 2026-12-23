@@ -246,20 +246,21 @@ Added on 23 December 2026. The app only answers questions about the fab, manufac
 
 - **It reads the middle of the model, not the end.** The five heads read the 768 numbers that come out at the end. Training bent those towards how hard a question is, and what it is about got lost: a topic head on them caught only about 80% of off-topic messages. Halfway through (after layer 6 of 12) the subject is still there.
 - **The model itself didn't change.** The head was trained on its own, and the model's files are the same byte for byte; a 145-byte extra part makes the middle layer readable. On 1,578 test questions, every score is the same as before, so the tier picks are too.
-- **It learned from** the 22,136 training questions, which all count as work apart from about 30 that were moved or left out, plus about 4,200 new messages: 2,460 off-topic ones and 1,720 near the line (work that sounds private, mixed messages, follow-ups).
+- **It learned from** the 22,136 training questions, which all count as work apart from about 40 that were moved or left out, plus about 5,400 new messages: 3,105 off-topic ones and 2,262 near the line (work that sounds private, mixed messages, follow-ups).
+- **Retrained the same evening.** The first version let short everyday questions through ("how's the weather?", "will it rain tomorrow?"): one word carries the subject, the rest reads like small talk, and two such questions had been left marked as work. About 1,190 short examples were added, with private and work subjects in the same sentence shapes ("how's the weather", "how's the yield").
 - **It reads the new question by itself.** After a few work questions, a change of subject reads like more work. A bare "why?" says nothing about its subject, so it goes through.
 - **It turns a question away from a 70% chance.** Lower catches more and turns away more real work.
 
 | On messages it had never seen | Result |
 |---|---|
-| Off-topic messages caught | 257 of 286 (89.9%); the aim was 95% |
-| Real questions wrongly turned away | 8 of 1,981 (0.4%): none of the 808 MES ones, 7 of the 317 general ones (some of them truly off topic) and 1 of the 856 from rounds 1 and 2 |
-| Work that sounds off topic, small talk and follow-ups, wrongly turned away | 10 of 167 (6.0%) |
+| Off-topic messages caught, mostly short ones | 144 of 157 (91.7%), against 138 (87.9%) for the first version; the aim was 95% |
+| Real questions wrongly turned away | 8 of 1,981 (0.4%): 1 of the 808 MES ones ("can you make coffee lol"), 6 of the 317 general ones (some of them truly off topic) and 1 of the 856 from rounds 1 and 2 |
+| Short work messages, office help, small talk and follow-ups, wrongly turned away | 1 of 128 (0.8%): "is Ravi in today?" |
 
-- **What it misses** is mostly short or in another language ("rain this weekend?"). The answering model's instructions carry the same rule: it declined 28 of the 29 that got through.
+- **What it misses** is mostly school sums ("area of a circle radius 5"), festivals, and talk about the weather that never names it ("why is it so humid lately"). The answering model's instructions carry the same rule: it declined 28 of the 29 that got past the first version.
 - **What it wrongly turns away** is mostly work in everyday words ("what temperature is the oven for soft bake"). The button under the reply, **This is work-related**, sends the question on without the check.
 - **The AI judge does this better** when it is on: 357 of 360 caught (99.2%) on a similar test, with no MES question turned away.
-- **How often each test was looked at.** The table's off-topic messages were looked at once, with everything already fixed. An earlier version of the head caught 265 of 360 (74%) on the first test; that test then became practice, so it isn't counted here. The judge's 360 are those same messages, which its instructions were never adjusted to.
+- **How often each test was looked at.** The table's messages were looked at once, with everything already fixed. They were written by a helper that saw no training examples; 115 of its 400 were left out because the training examples had the same or nearly the same words. Two earlier tests became practice after they were used, so they aren't counted here. The judge's 360 are from the first of those, which its instructions were never adjusted to.
 - **If another model replaces this one, fit the topic head again** and measure it again. The head only fits the middle layer it was trained on, and `model.onnx.part-02` names that layer.
 
 ## Limits

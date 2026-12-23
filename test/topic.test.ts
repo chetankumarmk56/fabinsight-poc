@@ -221,3 +221,10 @@ test('the agent\'s own instructions carry the rule too, and stay the same from c
   assert.match(p, /mixes the two, answer only the work part/);
   assert.equal(p, systemPrompt('fab', 'notes'));
 });
+
+// "How's the weather?" used to slip through: one word carries the subject, and the rest reads like small talk or work.
+test('the fine-tuned model tells short private questions from work ones asked the same way', async () => {
+  const blocks = async (q: string) => (await predictTuned(q)).offTopic!.blocks;
+  for (const q of ["how's the weather?", 'what is the weather today', 'will it rain tomorrow?', 'who won the match yesterday']) assert.equal(await blocks(q), true, q);
+  for (const q of ["how's the yield?", "how's it going?", 'is it hot in bay 3', "who's on shift", 'tell me a joke', 'why?', 'Status of lot L26055 and what is the weather in Pune?']) assert.equal(await blocks(q), false, q);
+});
