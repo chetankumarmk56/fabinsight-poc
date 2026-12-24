@@ -1,12 +1,12 @@
-// The POC_SELECTOR switch (model-select.ts): the AI judge, with the fine-tuned model
-// as its backup. A fake judge (no network) and the real fine-tuned model from
+// Who scores a question, POC_SELECTOR (model-select.ts): the AI judge and the fine-tuned
+// model, both or one of them. A fake judge (no network) and the real fine-tuned model from
 // models/fine-tuned-bge-base. Run: npm test
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import Anthropic from '@anthropic-ai/sdk';
 import { assessQuestion, JUDGE_REST_MS, type Assessment, type Selector } from '../src/agent/model-select.ts';
-import type { LlmConfig } from '../src/agent/llm.ts';
+import { createLlm, type LlmConfig } from '../src/agent/llm.ts';
 import { tierFor, weightedScore } from '../src/agent/budget.ts';
 
 after(() => { delete process.env.TUNED_MODEL_DIR; });
@@ -67,17 +67,31 @@ test('POC_SELECTOR=model: the fine-tuned model decides, with no judge call; midd
   assert.deepEqual(scores(b), [3, 3, 3, 1]);
 });
 
-test('llm-then-model: the judge decides whenever it answers, and the model scores every question too', async () => {
-  // Loaded first: once the judge has answered, the app waits only MODEL_NOTE_WAIT_MS for the model's note.
-  await assessQuestion(fakeLlm('model', () => JUDGE_SAYS), 'hello', [], 'test');
-  const llm = fakeLlm('llm-then-model', () => JUDGE_SAYS);
+test('both is the default, and the names it had before still mean it', (t) => {
+  const warned = t.mock.method(console, 'warn', () => {});
+  const selector = (value?: string) => {
+    if (value === undefined) delete process.env.POC_SELECTOR; else process.env.POC_SELECTOR = value;
+    return createLlm().selector;
+  };
+  try {
+    assert.deepEqual([selector(), selector('both'), selector('llm-then-model')], ['both', 'both', 'both']);
+    assert.equal(warned.mock.calls.filter((c) => /POC_SELECTOR/.test(String(c.arguments[0]))).length, 0);
+    assert.deepEqual([selector('llm-then-rules'), selector('rules'), selector('no-such')], ['both', 'model', 'both']);
+    assert.deepEqual([selector('llm'), selector('model')], ['llm', 'model']);
+  } finally {
+    delete process.env.POC_SELECTOR;
+  }
+});
+
+test('both: the judge and the model each score every question, and the two answers come back together', async () => {
+  const llm = fakeLlm('both', () => JUDGE_SAYS);
   const a = await assessQuestion(llm, 'Export all open holds to Excel', [], 'test');
   assert.deepEqual([a.method, a.scenario, a.fellBack, llm.calls], ['llm', 'deck', undefined, 1]);
-  // The model's own answer rides along, for the model line and the log.
+  // The model's own answer is there to compare with (agent.ts).
   assert.equal(a.model?.scenario, 'export');
 });
 
-test('llm-then-model: when the judge is down or exhausted, the model decides, with the reason', async (t) => {
+test('both: when the judge is down or exhausted, the model decides, with the reason', async (t) => {
   t.mock.method(console, 'warn', () => {});
   const cases: [() => never, string][] = [
     [rateLimited, 'the AI judge is rate-limited'],
@@ -88,47 +102,47 @@ test('llm-then-model: when the judge is down or exhausted, the model decides, wi
     [fails, "the AI judge's call failed"],
   ];
   for (const [judge, reason] of cases) {
-    const a = await assessQuestion(fakeLlm('llm-then-model', judge), 'Export all open holds to Excel', [], 'test');
+    const a = await assessQuestion(fakeLlm('both', judge), 'Export all open holds to Excel', [], 'test');
     assert.deepEqual([a.method, a.scenario, a.failed, a.fellBack], ['model', 'export', undefined, reason]);
   }
   // A refusal or an empty answer counts as a failure too.
-  const empty = await assessQuestion(fakeLlm('llm-then-model', () => ({ stop_reason: 'refusal', parsed_output: null })), 'hi', [], 'test');
+  const empty = await assessQuestion(fakeLlm('both', () => ({ stop_reason: 'refusal', parsed_output: null })), 'hi', [], 'test');
   assert.deepEqual([empty.method, empty.scenario, empty.fellBack], ['model', 'greeting', 'the AI judge gave no answer']);
 });
 
-test('llm-then-model: if the model can\'t run either, middling scores (the default model answers), with both reasons', async (t) => {
+test('both: if the model can\'t run either, middling scores (the default model answers), with both reasons', async (t) => {
   t.mock.method(console, 'warn', () => {});
-  const a = await withoutModel(() => assessQuestion(fakeLlm('llm-then-model', rateLimited), 'Export all open holds to Excel', [], 'test'));
+  const a = await withoutModel(() => assessQuestion(fakeLlm('both', rateLimited), 'Export all open holds to Excel', [], 'test'));
   assert.deepEqual([a.method, a.failed, a.fellBack, a.judgeDown], ['model', 'the AI judge is rate-limited, and the fine-tuned model could not run', undefined, true]);
-  // The judge answering is enough: a model that can't run only loses its side note.
-  const b = await withoutModel(() => assessQuestion(fakeLlm('llm-then-model', () => JUDGE_SAYS), 'hi', [], 'test'));
+  // The judge answering is enough: with no model to compare with, it decides alone.
+  const b = await withoutModel(() => assessQuestion(fakeLlm('both', () => JUDGE_SAYS), 'hi', [], 'test'));
   assert.deepEqual([b.method, b.scenario, b.failed, b.model], ['llm', 'deck', undefined, undefined]);
 });
 
-test('llm-then-model: a brief outage gets one retry; a rate limit or a spent budget does not', async (t) => {
+test('both: a brief outage gets one retry; a rate limit or a spent budget does not', async (t) => {
   t.mock.method(console, 'warn', () => {});
   // Overloaded, then fine: the judge's answer is used.
   let n = 0;
-  const flaky = fakeLlm('llm-then-model', () => (n++ === 0 ? overloaded() : JUDGE_SAYS));
+  const flaky = fakeLlm('both', () => (n++ === 0 ? overloaded() : JUDGE_SAYS));
   const a = await assessQuestion(flaky, 'hi', [], 'test');
   assert.deepEqual([a.method, a.scenario, flaky.calls], ['llm', 'deck', 2]);
   // Overloaded twice: two calls, then the model.
-  const down = fakeLlm('llm-then-model', overloaded);
+  const down = fakeLlm('both', overloaded);
   assert.equal((await assessQuestion(down, 'hi', [], 'test')).method, 'model');
   assert.equal(down.calls, 2);
   // Rate-limited, or out of budget: one call only, straight to the model.
   for (const judge of [rateLimited, budgetSpent, timedOut]) {
-    const llm = fakeLlm('llm-then-model', judge);
+    const llm = fakeLlm('both', judge);
     await assessQuestion(llm, 'hi', [], 'test');
     assert.equal(llm.calls, 1);
   }
 });
 
-test('llm-then-model: once the judge is down, the model decides alone for a minute, then the judge is asked again', async (t) => {
+test('both: once the judge is down, the model decides alone for a minute, then the judge is asked again', async (t) => {
   t.mock.method(console, 'warn', () => {});
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
   let limited = true;
-  const llm = fakeLlm('llm-then-model', () => (limited ? rateLimited() : JUDGE_SAYS));
+  const llm = fakeLlm('both', () => (limited ? rateLimited() : JUDGE_SAYS));
   await assessQuestion(llm, 'hi', [], 'test');
   assert.equal(llm.calls, 1);
   // Within the minute: no call, the model decides and says why.
@@ -141,7 +155,7 @@ test('llm-then-model: once the judge is down, the model decides alone for a minu
   const back = await assessQuestion(llm, 'Export all open holds to Excel', [], 'test');
   assert.deepEqual([back.method, back.scenario, llm.calls], ['llm', 'deck', 2]);
   // A failure about one question (not the judge being down) starts no rest period.
-  const odd = fakeLlm('llm-then-model', fails);
+  const odd = fakeLlm('both', fails);
   await assessQuestion(odd, 'hi', [], 'test');
   await assessQuestion(odd, 'hi', [], 'test');
   assert.equal(odd.calls, 2);

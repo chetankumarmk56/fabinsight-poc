@@ -135,14 +135,10 @@ async function loadStatus() {
       el('span', 'sub', tiers.some((t) => t.tier === 'fable') ? `${tiers.find((t) => t.tier === 'fable').name} when you pick it` : ''),
       el('span', 'sub', s.via.replace('http://', '')),
     );
-    // The AI judge switch (set on the admin page): who picks the model on Auto.
-    if (s.autoSelect && s.judge) {
-      const judge = el('span', 'sub judge-state');
-      const link = el('a', '', 'Admin');
-      link.href = '/admin';
-      const backup = s.judge.selector === 'llm-then-model' ? ', fine-tuned model as backup' : '';
-      judge.append(s.judge.on ? `AI judge on (${s.judge.model})${backup}. ` : 'AI judge off: the fine-tuned model picks. ', link);
-      info.append(judge);
+    // Who picks the model on Auto.
+    if (s.autoSelect) {
+      const by = { both: `the AI judge (${s.judge}) and the fine-tuned model together`, llm: `the AI judge (${s.judge})`, model: 'the fine-tuned model' }[s.selector];
+      info.append(el('span', 'sub', `Picked by ${by}`));
     }
   } catch {
     box.className = 'conn err';
@@ -279,9 +275,10 @@ function assistantView(live) {
       const text = el('span');
       text.append(el('strong', '', modelName(ev.model)), `, ${ev.effort} effort. Budget `, el('strong', '', money(ev.budget)));
       text.append(ev.budgetSet ? ', set by you. ' : ev.scenarioLabel ? ` for ${ev.scenarioLabel}. ` : '. ');
-      // Which method scored the question: the AI judge (a Haiku call) or the fine-tuned model. Chats from before
+      // Which method scored the question: the AI judge (a Haiku call), the fine-tuned model, or both. Chats from before
       // 10 December 2026 may say the word rules (since retired), and older ones nothing.
-      const by = { rules: ' (rules)', model: ' (fine-tuned model)', llm: ' (AI judge)' }[ev.method] ?? '';
+      const by = ev.method === 'llm' && ev.modelPick?.agree ? ' (AI judge and fine-tuned model agree)'
+        : { rules: ' (rules)', model: ' (fine-tuned model)', llm: ' (AI judge)' }[ev.method] ?? '';
       if (ev.tier === 'default') text.append(`Default model: ${ev.reason}.`);
       else if (ev.auto) text.append(`Auto picked ${ev.label}${by}: ${ev.reason}.`);
       else text.append(`${ev.label}, ${ev.reason}.`);
@@ -293,7 +290,7 @@ function assistantView(live) {
           ? (ev.fellBack ? `Scored by ${backupName}, with no model call, because ${ev.fellBack}. `
             : ev.judgeOff ? `Scored by ${backupName}, with no model call: the AI judge is switched off. ` : `Scored by ${backupName}, with no model call. `)
           : ev.method === 'llm' ? `Scored by the AI judge in ${(ev.ms / 1000).toFixed(1)} s. ` : '';
-        // The fine-tuned model (or, in older chats, the word rules) ran alongside the judge: did it agree?
+        // The fine-tuned model (or, in older chats, the word rules) scored it too: did it agree with the judge?
         const said = (name, agrees, p) => (!p ? '' : p.agree ? `${name} ${agrees}. ` : `${name} would have picked ${p.label} (complexity ${Number(p.score).toFixed(1)}). `);
         const othersSaid = said('The fine-tuned model', 'agrees', ev.modelPick) + said('The word rules', 'agree', ev.rulesPick);
         line.title = `${scoredBy}${othersSaid}Complexity ${ev.score} of 5 (reasoning ${d.reasoning}, subtasks ${d.subtasks}, output ${d.output}, context ${d.context}, input ${d.input}). `
@@ -309,13 +306,17 @@ function assistantView(live) {
       card.setAttribute('role', 'group');
       card.setAttribute('aria-labelledby', title.id);
       const lean = ev.options.find((o) => o.suggested);
-      card.append(title, el('p', '', `Auto can’t tell whether this needs ${ev.options.map((o) => o.label).join(' or ')}. It leans towards ${lean.label}. Pick one, or type its name, and the answer starts.`));
+      // The judge and the fine-tuned model picked different ones; or (no `by`) the fine-tuned model alone wasn't sure.
+      const [judged, tuned] = ['llm', 'model'].map((by) => ev.options.find((o) => o.by === by));
+      card.append(title, el('p', '', `${judged ? `The AI judge picked ${judged.label}, but the fine-tuned model picked ${tuned.label}.`
+        : `Auto can’t tell whether this needs ${ev.options.map((o) => o.label).join(' or ')}. It leans towards ${lean.label}.`} Pick one, or type its name, and the answer starts.`));
       const box = el('div', 'choice-options');
       for (const o of ev.options) {
         const b = el('button', o === lean ? 'suggested' : '');
         b.type = 'button';
         b.dataset.names = [o.label, modelName(o.model), modelName(o.model).split(' ')[0]].join('|').toLowerCase();
         b.append(el('strong', '', `${o.label} (${modelName(o.model)})`), el('span', '', TIER_NOTE[o.tier]), el('span', '', `About ${money(o.expected)}`));
+        if (o.by) b.append(el('span', '', o.by === 'llm' ? 'The AI judge’s pick' : 'The fine-tuned model’s pick'));
         b.addEventListener('click', () => {
           // Still the last thing in the chat: the answer goes here. Otherwise the question is asked again below.
           ask(question, { mode: o.tier, picked: true, view: row === messages.lastElementChild ? this : undefined });

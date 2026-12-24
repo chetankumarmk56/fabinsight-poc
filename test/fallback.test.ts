@@ -16,7 +16,7 @@ import type { FabSource } from '../src/agent/fab-source.ts';
 let dataDir = '';
 before(() => {
   dataDir = mkdtempSync(join(tmpdir(), 'fabinsight-fallback-test-'));
-  process.env.DATA_DIR = dataDir; // no admin switch saved: POC_SELECTOR's default decides
+  process.env.DATA_DIR = dataDir;
 });
 after(() => rmSync(dataDir, { recursive: true, force: true }));
 
@@ -31,7 +31,7 @@ function fakeLlm(judge: () => unknown): LlmConfig {
   return {
     client: { messages: { parse: async () => judge() } },
     via: 'test', viaGateway: false, model: 'claude-opus-5-5', effort: 'medium', autoSelect: true,
-    selectorModel: 'claude-haiku-5-5', selector: 'llm-then-model', tiers,
+    selectorModel: 'claude-haiku-5-5', selector: 'both', tiers,
   } as unknown as LlmConfig;
 }
 const fab = { url: 'test', kind: 'builtin', tools: [], serverName: 'test', instructions: '', status: 'connected', error: null, connect: async () => {} } as unknown as FabSource;
@@ -74,7 +74,7 @@ test('a one-off judge error (not an outage) keeps Fast on Haiku', async (t) => {
   assert.deepEqual([ev.method, ev.tier], ['model', 'lookup']);
 });
 
-test('judge working: its pick stands, and the fine-tuned model rides along', async () => {
+test('judge working, and the fine-tuned model agrees: the question goes to that model', async () => {
   const judge = () => ({ stop_reason: 'end_turn', parsed_output: { scenario: 'lookup', reasoning: 1, subtasks: 1, output: 1, context: 1, reason: 'One count' } });
   const ev = await modelEvent(fakeLlm(judge), 'How many lots are on hold right now?');
   assert.deepEqual([ev.method, ev.tier, ev.modelPick?.agree], ['llm', 'lookup', true]);

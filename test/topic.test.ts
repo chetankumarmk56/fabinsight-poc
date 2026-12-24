@@ -113,9 +113,9 @@ test('from 85% the answer is no; from 70 to 85% the app asks whether it is work'
     assert.equal(await said(fakeLlm('model').llm, q), false, q);
   }
   // Judge on: it gives no chance, so its "no" is final only when the fine-tuned model is sure too.
-  assert.equal(await said(fakeLlm('llm-then-model', says('no')).llm, OFF[0]!), true);
-  assert.equal(await said(fakeLlm('llm-then-model', says('no')).llm, NOT_SURE[0]!), false);
-  assert.equal(await said(fakeLlm('llm-then-model', says('no')).llm, 'How many lots are on hold right now?'), false);
+  assert.equal(await said(fakeLlm('both', says('no')).llm, OFF[0]!), true);
+  assert.equal(await said(fakeLlm('both', says('no')).llm, NOT_SURE[0]!), false);
+  assert.equal(await said(fakeLlm('both', says('no')).llm, 'How many lots are on hold right now?'), false);
   assert.equal(await said(fakeLlm('llm', says('no')).llm, OFF[0]!), false); // no fine-tuned model beside it
 });
 
@@ -126,14 +126,14 @@ test('a change of subject after work questions is still turned away', async () =
 
 test('judge on: its topic call decides, and only a clear "no" stops the question', async () => {
   for (const [topic, want] of [['yes', 'model'], ['unsure', 'model'], ['no', 'off_topic']] as const) {
-    assert.equal(await first(fakeLlm('llm-then-model', says(topic)).llm, OFF[0]!), want, topic);
+    assert.equal(await first(fakeLlm('both', says(topic)).llm, OFF[0]!), want, topic);
   }
   const [ev] = await outcome(fakeLlm('llm', says('no')).llm, OFF[0]!);
   assert.ok(ev!.type === 'off_topic' && ev.by === 'llm');
 });
 
 test('judge on: the topic call sees the earlier questions, but not the ones that were turned away', async () => {
-  const { llm, sent } = fakeLlm('llm-then-model', says('yes'));
+  const { llm, sent } = fakeLlm('both', says('yes'));
   await outcome(llm, 'why?', { before: [turn('Which tools are down?'), turn('who won the match', [OFF_EVENT])] });
   assert.equal(sent.length, 1);
   assert.match(sent[0]!, /- Which tools are down\?/);
@@ -144,7 +144,7 @@ test('judge on: the topic call sees the earlier questions, but not the ones that
 test('a model picked in the menu makes no difference, and the check comes before the budget', async () => {
   for (const mode of ['lookup', 'standard', 'deep', 'fable'] as const) {
     assert.equal(await first(fakeLlm('model').llm, OFF[1]!, { mode }), 'off_topic', mode);
-    assert.equal(await first(fakeLlm('llm-then-model', says('no')).llm, OFF[1]!, { mode, budget: 0.000001 }), 'off_topic', mode);
+    assert.equal(await first(fakeLlm('both', says('no')).llm, OFF[1]!, { mode, budget: 0.000001 }), 'off_topic', mode);
     assert.equal(await first(fakeLlm('model').llm, 'How many lots are on hold right now?', { mode }), 'model', mode);
   }
 });
@@ -152,13 +152,13 @@ test('a model picked in the menu makes no difference, and the check comes before
 test('the topic call fails: the fine-tuned model decides instead; if that can\'t run either, the question goes through', async (t) => {
   t.mock.method(console, 'warn', () => {});
   for (const broken of [down, () => ({ stop_reason: 'refusal', parsed_output: null })]) {
-    assert.equal(await first(fakeLlm('llm-then-model', broken).llm, OFF[0]!), 'off_topic');
-    assert.equal(await first(fakeLlm('llm-then-model', broken).llm, 'How many lots are on hold right now?'), 'model');
+    assert.equal(await first(fakeLlm('both', broken).llm, OFF[0]!), 'off_topic');
+    assert.equal(await first(fakeLlm('both', broken).llm, 'How many lots are on hold right now?'), 'model');
     assert.equal(await first(fakeLlm('llm', broken).llm, OFF[0]!), 'model'); // the judge alone: no fine-tuned model beside it
   }
   process.env.TUNED_MODEL_DIR = 'models/no-such-model';
   try {
-    assert.equal(await first(fakeLlm('llm-then-model', down).llm, OFF[0]!), 'model');
+    assert.equal(await first(fakeLlm('both', down).llm, OFF[0]!), 'model');
     assert.equal(await first(fakeLlm('model').llm, OFF[0]!), 'model');
   } finally {
     delete process.env.TUNED_MODEL_DIR;
@@ -167,7 +167,7 @@ test('the topic call fails: the fine-tuned model decides instead; if that can\'t
 
 test('the judge is down: the fine-tuned model decides, and for the next minute the topic call is not tried', async (t) => {
   t.mock.method(console, 'warn', () => {});
-  const { llm, sent } = fakeLlm('llm-then-model', down, down);
+  const { llm, sent } = fakeLlm('both', down, down);
   assert.equal(await first(llm, OFF[0]!), 'off_topic');
   assert.equal(await first(llm, OFF[1]!), 'off_topic');
   assert.equal(sent.length, 1);
@@ -177,7 +177,7 @@ test('"Which model?" comes after the check, and the pick is not checked again', 
   const q = 'what is a campaign run and when is it better than mixing recipes';
   const [asked] = await outcome(fakeLlm('model').llm, q);
   assert.equal(asked!.type, 'model_choice');
-  const { llm, sent } = fakeLlm('llm-then-model', says('no'));
+  const { llm, sent } = fakeLlm('both', says('no'));
   assert.equal(await first(llm, q, { mode: 'standard', picked: true, events: [asked!] }), 'model');
   assert.equal(sent.length, 0);
   assert.equal(await first(llm, OFF[0]!, { mode: 'standard', picked: true, events: [OFF_EVENT, asked!] }), 'model'); // sent on as work first
@@ -186,7 +186,7 @@ test('"Which model?" comes after the check, and the pick is not checked again', 
 });
 
 test('"This is work-related" sends the question on without the check, judge on or off', async () => {
-  const saysNo = () => fakeLlm('llm-then-model', says('no'));
+  const saysNo = () => fakeLlm('both', says('no'));
   for (const make of [() => fakeLlm('model'), saysNo]) {
     const { llm, sent } = make();
     assert.equal(await first(llm, OFF[1]!, { mode: 'standard', workRelated: true, events: [OFF_EVENT] }), 'model');
@@ -205,7 +205,7 @@ test('"This is work-related" sends the question on without the check, judge on o
 test('a question that got through is not checked again on a retry, and counts as an earlier question', async () => {
   const sentOn = turn(OFF[1]!, [OFF_EVENT, { type: 'model' } as AgentEvent]);
   assert.equal(await first(fakeLlm('model').llm, OFF[1]!, { mode: 'standard', budget: 1, before: [sentOn] }), 'model');
-  const { llm, sent } = fakeLlm('llm-then-model', says('yes'));
+  const { llm, sent } = fakeLlm('both', says('yes'));
   await outcome(llm, 'why?', { before: [sentOn] });
   assert.match(sent[0]!, /holiday in Italy/);
 });
@@ -214,7 +214,7 @@ test('POC_TOPIC_CHECK=off: nothing is turned away, and no topic call is made', a
   process.env.POC_TOPIC_CHECK = 'off';
   try {
     assert.notEqual(await first(fakeLlm('model').llm, OFF[0]!), 'off_topic');
-    const { llm, sent } = fakeLlm('llm-then-model', says('no'));
+    const { llm, sent } = fakeLlm('both', says('no'));
     assert.equal(await first(llm, OFF[0]!), 'model');
     assert.equal(sent.length, 0);
   } finally {

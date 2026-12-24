@@ -38,11 +38,6 @@ CREATE TABLE IF NOT EXISTS fabinsight_artifacts (
   refreshed_at text NOT NULL
 );
 CREATE INDEX IF NOT EXISTS fabinsight_artifacts_refreshed ON fabinsight_artifacts (refreshed_at DESC);
-CREATE TABLE IF NOT EXISTS fabinsight_settings (
-  key        text PRIMARY KEY,
-  value      text NOT NULL,
-  updated_at text NOT NULL
-);
 `;
 
 function getPool(): pg.Pool {

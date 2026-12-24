@@ -1,5 +1,5 @@
-// "Which model should answer this?": when the fine-tuned model can't tell two tiers apart, the app asks instead of
-// guessing. Drives the real agent loop and the real request handler with the real fine-tuned model; no model that
+// "Which model should answer this?": when the AI judge and the fine-tuned model pick different tiers, or the fine-tuned
+// model alone can't tell two apart, the app asks instead of guessing. Drives the real agent loop and the real request handler with the real fine-tuned model; no model that
 // answers is ever called. Run: npm test
 
 import { test, before, after } from 'node:test';
@@ -12,7 +12,7 @@ import type { AddressInfo } from 'node:net';
 import Anthropic from '@anthropic-ai/sdk';
 import { awaitingPick, Conversation, runTurn, type AgentEvent, type ModelMode, type TurnRecord } from '../src/agent/agent.ts';
 import { handleRequest } from '../src/agent/app.ts';
-import { closeCall } from '../src/agent/budget.ts';
+import { closeCall, tierFor, weightedScore } from '../src/agent/budget.ts';
 import { assessByModel } from '../src/agent/model-select-tuned.ts';
 import type { Selector } from '../src/agent/model-select.ts';
 import type { LlmConfig } from '../src/agent/llm.ts';
@@ -105,18 +105,63 @@ test('the pick is used, and its budget is priced on the pick, so it is never blo
   }
 });
 
-test('never asks: a model picked in the menu, a budget already set, the judge deciding', async () => {
-  assert.equal(choice(await events(fakeLlm('model'), FAST_OR_BALANCED, 'standard')), undefined);
-  assert.equal(choice(await events(fakeLlm('model'), FAST_OR_BALANCED, 'auto', 0.5)), undefined);
-  const judge = () => ({ stop_reason: 'end_turn', parsed_output: { scenario: 'analysis', reasoning: 2, subtasks: 1, output: 3, context: 1, reason: 'Explains a term' } });
-  const evs = await events(fakeLlm('llm-then-model', judge), FAST_OR_BALANCED);
-  assert.deepEqual([choice(evs), model(evs)?.method], [undefined, 'llm']);
+/** A fake judge that puts a question in this tier. */
+const judgeSays = (tier: 'lookup' | 'standard' | 'deep') => () => {
+  const n = { lookup: 1, standard: 3, deep: 4 }[tier];
+  return { stop_reason: 'end_turn', parsed_output: { scenario: 'analysis', reasoning: n, subtasks: n, output: n, context: 1, reason: 'Made up for the test' } };
+};
+/** Questions the fine-tuned model is sure about: Fast, and Deep. */
+const CLEARLY_FAST = 'How many lots are on hold right now?';
+const CLEARLY_DEEP = 'PMIC-180 yield has been below target for two weeks. Find the root cause: check defects, the tools the low-yield lots ran on, and any holds.';
+
+test('judge and fine-tuned model agree: that model answers, without asking', async () => {
+  // Also when the fine-tuned model by itself would have found it too close to call (the last two).
+  const own = async (q: string) => { const a = await assessByModel(q, []); return tierFor(weightedScore(a.dims), a.scenario) as 'lookup' | 'standard' | 'deep'; };
+  for (const q of [CLEARLY_FAST, CLEARLY_DEEP, FAST_OR_BALANCED, BALANCED_OR_DEEP]) {
+    const tier = await own(q);
+    const evs = await events(fakeLlm('both', judgeSays(tier)), q);
+    assert.deepEqual([choice(evs), model(evs)?.tier, model(evs)?.method, model(evs)?.modelPick?.agree], [undefined, tier, 'llm', true], q);
+  }
+});
+
+test('judge and fine-tuned model differ: asks between exactly those two, says whose pick is whose, and sends nothing', async () => {
+  for (const [q, judged, tuned] of [[CLEARLY_FAST, 'standard', 'lookup'], [CLEARLY_FAST, 'deep', 'lookup'], [CLEARLY_DEEP, 'standard', 'deep'], [CLEARLY_DEEP, 'lookup', 'deep']] as const) {
+    const evs = await events(fakeLlm('both', judgeSays(judged)), q);
+    assert.deepEqual(evs.map((e) => e.type), ['model_choice', 'done'], q);
+    const options = choice(evs)!.options;
+    assert.deepEqual(Object.fromEntries(options.map((o) => [o.by, o.tier])), { llm: judged, model: tuned });
+    assert.deepEqual(options.filter((o) => o.suggested).map((o) => o.by), ['llm']);
+    assert.ok(options[0]!.expected < options[1]!.expected, 'cheapest first');
+  }
+});
+
+test('when the two differ, the pick is used and never blocked', async () => {
+  for (const tier of ['lookup', 'standard'] as const) {
+    const ev = model(await events(fakeLlm('both', judgeSays('standard')), CLEARLY_FAST, tier, undefined, true))!;
+    assert.deepEqual([ev.tier, ev.auto, ev.expected <= ev.budget], [tier, false, true]);
+  }
+});
+
+test('never asks: a model picked in the menu, a budget already set, or only one of the two answering', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  for (const llm of [fakeLlm('model'), fakeLlm('both', judgeSays('deep'))]) {
+    assert.equal(choice(await events(llm, FAST_OR_BALANCED, 'standard')), undefined);
+    assert.equal(choice(await events(llm, FAST_OR_BALANCED, 'auto', 0.5)), undefined);
+  }
+  // The fine-tuned model can't load: the judge decides alone.
+  process.env.TUNED_MODEL_DIR = 'models/no-such-model';
+  try {
+    const evs = await events(fakeLlm('both', judgeSays('deep')), CLEARLY_FAST);
+    assert.deepEqual([choice(evs), model(evs)?.tier, model(evs)?.modelPick], [undefined, 'deep', undefined]);
+  } finally {
+    delete process.env.TUNED_MODEL_DIR;
+  }
 });
 
 test('judge down: asks between Balanced and Deep, but never offers Haiku, which is down too', async (t) => {
   t.mock.method(console, 'warn', () => {});
-  assert.deepEqual(choice(await events(fakeLlm('llm-then-model', rateLimited), BALANCED_OR_DEEP))?.options.map((o) => o.tier), ['standard', 'deep']);
-  const evs = await events(fakeLlm('llm-then-model', rateLimited), FAST_OR_BALANCED);
+  assert.deepEqual(choice(await events(fakeLlm('both', rateLimited), BALANCED_OR_DEEP))?.options.map((o) => o.tier), ['standard', 'deep']);
+  const evs = await events(fakeLlm('both', rateLimited), FAST_OR_BALANCED);
   assert.deepEqual([choice(evs), model(evs)?.tier], [undefined, 'standard']);
 });
 

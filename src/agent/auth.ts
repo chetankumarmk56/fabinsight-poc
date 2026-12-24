@@ -22,22 +22,18 @@ export const OPEN_FILES = new Set([
 export const authEnabled = () => Boolean(process.env.APP_PASSWORD);
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest();
-/** The signing key: one per kind of sign-in (the team's, the admin's) and password. */
-const key = (kind: string, password: string) => sha256(`${kind}\0${process.env.SESSION_SECRET ?? ''}\0${password}`);
-const sign = (kind: string, password: string, payload: string) => createHmac('sha256', key(kind, password)).update(payload).digest();
+const key = (password: string) => sha256(`fabinsight-session\0${process.env.SESSION_SECRET ?? ''}\0${password}`);
+const sign = (password: string, payload: string) => createHmac('sha256', key(password)).update(payload).digest();
 
-const TEAM = 'fabinsight-session';
-const ADMIN = 'fabinsight-admin';
-
-function newToken(password: string, seconds = SESSION_DAYS * 86_400, kind = TEAM): string {
-  const exp = Math.floor(Date.now() / 1000) + seconds;
-  return `v1.${exp}.${sign(kind, password, `v1.${exp}`).toString('base64url')}`;
+function newToken(password: string): string {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86_400;
+  return `v1.${exp}.${sign(password, `v1.${exp}`).toString('base64url')}`;
 }
 
-function validToken(token: string | undefined, password: string, kind = TEAM): boolean {
+function validToken(token: string | undefined, password: string): boolean {
   const m = /^v1\.(\d{1,12})\.([A-Za-z0-9_-]{43})$/.exec(token ?? '');
   if (!m || Number(m[1]) * 1000 < Date.now()) return false;
-  const want = sign(kind, password, `v1.${m[1]}`);
+  const want = sign(password, `v1.${m[1]}`);
   const got = Buffer.from(m[2]!, 'base64url');
   return got.length === want.length && timingSafeEqual(got, want);
 }
@@ -45,18 +41,18 @@ function validToken(token: string | undefined, password: string, kind = TEAM): b
 /** Compares hashes, so neither the time taken nor an early exit reveals the password's length. */
 const samePassword = (given: string, password: string) => timingSafeEqual(sha256(given), sha256(password));
 
-function readCookie(req: IncomingMessage, name = COOKIE): string | undefined {
+function readCookie(req: IncomingMessage): string | undefined {
   for (const part of (req.headers.cookie ?? '').split(';')) {
     const [n, ...rest] = part.trim().split('=');
-    if (n === name) return rest.join('=');
+    if (n === COOKIE) return rest.join('=');
   }
   return undefined;
 }
 
-function cookieHeader(req: IncomingMessage, value: string, maxAge: number, name = COOKIE, sameSite = 'Lax'): string {
+function cookieHeader(req: IncomingMessage, value: string, maxAge: number): string {
   // Secure on HTTPS (Vercel); left off on plain-HTTP local runs, where the browser would drop it.
   const https = req.headers['x-forwarded-proto'] === 'https' || Boolean(process.env.VERCEL);
-  return `${name}=${value}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${https ? '; Secure' : ''}`;
+  return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${https ? '; Secure' : ''}`;
 }
 
 /**
@@ -93,7 +89,7 @@ function blocked(ip: string): boolean {
   return (fails.get(ip)?.count ?? 0) >= MAX_FAILS;
 }
 
-/** Counts a wrong password (team or admin, one count) and waits a moment before answering. */
+/** Counts a wrong password and waits a moment before answering. */
 async function noteWrongPassword(ip: string): Promise<void> {
   const f = fails.get(ip) ?? { count: 0, since: Date.now() };
   f.count++;
@@ -152,50 +148,4 @@ export function gate(req: IncomingMessage, res: ServerResponse, url: URL): boole
   }
   sendJson(res, 401, { error: 'Your sign-in has ended. Sign in again to continue.' }, { 'x-fabinsight-login': '/login' });
   return false;
-}
-
-// ── admin ───────────────────────────────────────────────────────────────────
-// The admin page (/admin) changes how the app works for everyone, so on top of
-// the team sign-in it asks for its own password, ADMIN_PASSWORD. The admin
-// session lasts ADMIN_HOURS and its cookie is sent only from this site's own
-// pages (SameSite=Strict). Without ADMIN_PASSWORD the page is open on a local
-// run, like the rest of the app, and locked on a deployment.
-
-export const ADMIN_HOURS = 12;
-const ADMIN_COOKIE = 'fabinsight_admin';
-
-/** open: no admin password, local run · signed-in · needs-password · locked: deployed without ADMIN_PASSWORD. */
-export type AdminAccess = 'open' | 'signed-in' | 'needs-password' | 'locked';
-
-export function adminAccess(req: IncomingMessage): AdminAccess {
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password) return process.env.VERCEL ? 'locked' : 'open';
-  return validToken(readCookie(req, ADMIN_COOKIE), password, ADMIN) ? 'signed-in' : 'needs-password';
-}
-
-export const isAdmin = (req: IncomingMessage) => ['open', 'signed-in'].includes(adminAccess(req));
-
-/** POST /api/admin/login { password } */
-export async function adminLogin(req: IncomingMessage, res: ServerResponse, body: Record<string, unknown>): Promise<void> {
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password) {
-    return process.env.VERCEL
-      ? sendJson(res, 403, { error: 'The admin page is locked: set ADMIN_PASSWORD in the Vercel project, then redeploy.' })
-      : sendJson(res, 200, { ok: true });
-  }
-  const ip = clientIp(req);
-  if (blocked(ip)) return sendJson(res, 429, { error: 'Too many wrong passwords from this network. Wait 10 minutes, then try again.' });
-  const given = typeof body.password === 'string' ? body.password : '';
-  if (!given || !samePassword(given, password)) {
-    await noteWrongPassword(ip);
-    return sendJson(res, 401, { error: given ? "That admin password isn't right. Check it and try again." : 'Enter the admin password.' });
-  }
-  fails.delete(ip);
-  const seconds = ADMIN_HOURS * 3600;
-  sendJson(res, 200, { ok: true }, { 'set-cookie': cookieHeader(req, newToken(password, seconds, ADMIN), seconds, ADMIN_COOKIE, 'Strict') });
-}
-
-/** POST /api/admin/logout */
-export function adminLogout(req: IncomingMessage, res: ServerResponse): void {
-  sendJson(res, 200, { ok: true }, { 'set-cookie': cookieHeader(req, '', 0, ADMIN_COOKIE, 'Strict') });
 }

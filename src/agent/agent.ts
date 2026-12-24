@@ -8,9 +8,8 @@ import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion, judgeIsResting } from './model-select.ts';
 import { askTopic, FINAL_FROM, OFF_TOPIC_ASK, OFF_TOPIC_EXAMPLES, OFF_TOPIC_REPLY, topicCheckOn } from './topic.ts';
-import { getSettings, selectorFor } from './settings.ts';
 import {
-  budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
+  AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type AutoTier, type Dimensions, type Scenario, type Workload,
 } from './budget.ts';
 import { systemPrompt } from './prompt.ts';
@@ -34,14 +33,15 @@ export type AgentEvent =
       dims: Dimensions; score: number; scenario: Scenario; scenarioLabel: string; budget: number; budgetSet: boolean; contextTokens: number;
       /** What the answer should cost on the chosen model; the tier the prompt itself calls for. */
       expected: number; sizedFor: { tier: Tier; label: string; model: string };
-      /** Who scored the question: the judge model or the fine-tuned model. Older saved chats may say "rules" (the word
-       *  rules, retired on 10 December 2026) or nothing. */
+      /** Whose scores the budget comes from: the judge model's or the fine-tuned model's. Older saved chats may say
+       *  "rules" (the word rules, retired on 10 December 2026) or nothing. */
       method?: 'llm' | 'model';
       /** The judge failed, so the fine-tuned model scored it: why the judge failed. */
       fellBack?: string;
-      /** When the judge decided with the fine-tuned model running alongside: what the model would have picked. */
+      /** When the judge and the fine-tuned model both answered: what the model picked. They agree, or the person was asked
+       *  (in chats from before 24 December 2026, the judge's pick stood either way). */
       modelPick?: BackupPick;
-      /** The AI judge is switched off (on the admin page, or POC_SELECTOR=model), so the fine-tuned model decided by design. */
+      /** The AI judge is switched off (POC_SELECTOR=model), so the fine-tuned model decided by design. */
       judgeOff?: boolean;
     }
   | {
@@ -50,9 +50,12 @@ export type AgentEvent =
       scenarioLabel: string; score: number; suggest: { tier: Tier; label: string; model: string; expected: number };
     }
   | {
-      /** The fine-tuned model can't tell two tiers apart: nothing was sent, and the person picks one in the chat. */
+      /**
+       * The judge and the fine-tuned model picked different tiers, or the fine-tuned model, deciding alone, can't tell two
+       * apart: nothing was sent, and the person picks one in the chat. `by`: whose pick an option is, when the two differ.
+       */
       type: 'model_choice'; score: number; scenarioLabel: string;
-      options: { tier: AutoTier; label: string; model: string; expected: number; suggested: boolean }[];
+      options: { tier: AutoTier; label: string; model: string; expected: number; suggested: boolean; by?: 'llm' | 'model' }[];
     }
   | {
       /**
@@ -205,7 +208,7 @@ interface AnswerPlan {
   sized: ModelChoice & { tier: Tier }; sizedCost: number; expected: number; fits: boolean;
   /** The model the budget was priced on: the prompt's tier, or the person's pick (Fable, or the answer to "which model?"). */
   budgetOn: ModelChoice & { tier: Tier };
-  /** Too close to call between two tiers: what to offer the person, cheapest first. */
+  /** Two tiers to choose between (the judge and the model differ, or it is too close to call): what to offer the person, cheapest first. */
   offer?: Extract<AgentEvent, { type: 'model_choice' }>['options'];
   /** Nothing to do with the fab or with work: who said so (the judge's model or the fine-tuned model), and whether that is final. */
   offTopic?: { by: 'llm' | 'model'; final: boolean };
@@ -226,14 +229,12 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   // The question being answered is already the last turn; the ones before it help score follow-ups. Not the ones
   // turned away as off topic: they were never answered, so nothing follows on from them.
   const earlier = conv.turns.slice(0, -1).filter((t) => !turnedAway(t)).slice(-3).map((t) => t.user);
-  // The admin page's AI judge switch, read now, so a change applies from the next question.
-  const selector = selectorFor(await getSettings(), llm.selector);
   // Is it for this app at all (topic.ts)? Whatever the model picked in the menu. Not again for the same question once it
   // got through in this chat (a model picked, a retry with more budget), or when the app asked and it is work after all.
   const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === userText && (letThrough(t) || (workRelated && canSendOn(t))));
   const [a, topic] = await Promise.all([
-    assessQuestion(llm, userText, earlier, conv.id, selector),
-    checkTopic && selector !== 'model' && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
+    assessQuestion(llm, userText, earlier, conv.id),
+    checkTopic && llm.selector !== 'model' && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
   ]);
   const modelSays = a.offTopic ?? a.model?.offTopic;
   const saidBy = !checkTopic ? undefined
@@ -269,23 +270,26 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const ownPick = mode === 'fable' || (picked && mode !== 'auto');
   // If scoring failed, size the budget for the chosen model: our own failure must never block a question.
   const budget = budgetSet ? budgetOverride : a.failed || ownPick ? budgetFromCost(expected) : budgetFromCost(sizedCost);
-  // The judge decided and the fine-tuned model ran alongside: what it would have picked, for the model line and the log.
+  // The judge and the fine-tuned model both answered: what the model picked, to compare with the judge's tier.
   const modelScore = a.model ? weightedScore(a.model.dims) : 0;
   const modelTier = a.model ? tierFor(modelScore, a.model.scenario) : 'lookup';
   const modelPick = a.model
     ? { tier: modelTier, label: llm.tiers[modelTier].label, score: modelScore, scenario: a.model.scenario, agree: modelTier === sizedTier }
     : undefined;
-  // The fine-tuned model picked, and it is too close to call: ask. Not when one of the two is the model that is down,
-  // nor on a retry with a budget the person already set.
-  const between = mode === 'auto' && auto && !a.failed && a.tierChances && !budgetSet ? closeCall(scoredTier as AutoTier, a.tierChances) : null;
+  // The two picked different tiers: ask which one to use. The fine-tuned model deciding alone asks when it is too close to
+  // call, but not when one of the two is the model that is down. Never on a retry with a budget the person already set.
+  const clash = modelPick && !modelPick.agree;
+  const between = mode !== 'auto' || !auto || a.failed || budgetSet ? null
+    : clash ? AUTO_TIERS.filter((t) => t === scoredTier || t === modelTier)
+      : a.tierChances ? closeCall(scoredTier as AutoTier, a.tierChances) : null;
   const offer = between && between.every((t) => llm.tiers[t].model !== avoid)
     ? between.map((t) => {
         const o = llm.tiers[t];
-        return { tier: t, label: o.label, model: o.model, expected: costOn(o.model, o.effort, work, isWarm(o.model)), suggested: t === scoredTier };
+        return { tier: t, label: o.label, model: o.model, expected: costOn(o.model, o.effort, work, isWarm(o.model)), suggested: t === scoredTier, ...(clash ? { by: t === scoredTier ? 'llm' as const : 'model' as const } : {}) };
       })
     : undefined;
   return {
-    offTopic, offer, modelPick, judgeOff: selector === 'model',
+    offTopic, offer, modelPick, judgeOff: llm.selector === 'model',
     choice, reason, auto, ms: a.ms, method: a.failed ? undefined : a.method, fellBack: a.fellBack, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
     warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
     budgetOn: ownPick ? (choice as ModelChoice & { tier: Tier }) : sized,
@@ -320,7 +324,7 @@ export async function* runTurn(
     yield { type: 'done', steps: 0, usage, spent: 0 };
     return;
   }
-  // Too close to call: send nothing and ask which model to use. The pick comes back as the same turn (app.ts).
+  // The two differ, or it is too close to call: send nothing and ask which model to use. The pick comes back as the same turn (app.ts).
   if (plan.offer) {
     yield { type: 'model_choice', score: plan.score, scenarioLabel, options: plan.offer };
     yield { type: 'done', steps: 0, usage, spent: 0 };

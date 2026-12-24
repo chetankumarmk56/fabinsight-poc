@@ -2,7 +2,7 @@
 
 *3 December 2026, updated 4 December.*
 
-> **Retired on 10 December 2026.** The app no longer uses the word rules. A fine-tuned model replaced them as the AI judge's backup: see [fine-tuning-experiment.md](fine-tuning-experiment.md). The code stays in `src/agent/model-select-rules.ts` as a yardstick for the evaluation scripts. This guide is kept as a record.
+> **Retired on 10 December 2026.** The app no longer uses the word rules. A fine-tuned model replaced them as the AI judge's backup: see [fine-tuning-experiment.md](fine-tuning-experiment.md). The code stays in `src/agent/model-select-rules.ts` as a yardstick for the evaluation scripts. The admin page went on 24 December 2026. This guide is kept as a record.
 
 Before each answer, FabInsight's **Auto** setting has to size up the question: how hard it is, how much data it needs, and what kind of answer it wants. From that it picks the model that answers (Fast, Balanced or Deep) and sets the question's dollar budget.
 
@@ -817,7 +817,7 @@ For example, "Why did probe yield dip last week?" scores 4, 4, 3, 1, 1. That is 
 
 ### 5.1 When the rules decide
 
-The **AI judge switch** on the admin page (`/admin`) and the `POC_SELECTOR` setting choose who scores questions. A switch set on the admin page wins ([settings.ts line 88](../src/agent/settings.ts#L88)):
+The **AI judge switch** on the admin page (`/admin`) and the `POC_SELECTOR` setting choose who scores questions. A switch set on the admin page wins (`settings.ts`, since removed):
 
 | Setting | Who scores | When the rules decide |
 |---|---|---|
@@ -1032,7 +1032,7 @@ They check:
 - **Correctly spelt test questions** score exactly the same with and without spelling correction.
 - **Agreement with the saved judge scores** stays at least 90% on the original 137 questions, and never more than one tier off.
 - **The judge-down behaviour** ([test/fallback.test.ts](../test/fallback.test.ts)): Fast moves up to Balanced while Haiku is down.
-- **The admin switch** ([test/admin.test.ts](../test/admin.test.ts)).
+- **The admin switch** (`test/admin.test.ts`, since removed).
 
 Then measure against the judge again:
 
@@ -1065,10 +1065,10 @@ Make changes while looking at the **tuning and training** misses only. If you tu
 | Weights, tier cut-offs, input size, workload, budget | [src/agent/budget.ts](../src/agent/budget.ts) |
 | Judge and rules together, failures, the one-minute rest | [src/agent/model-select.ts lines 64–112](../src/agent/model-select.ts#L64) |
 | Reading the admin switch, scoring, stepping up from Fast | [src/agent/agent.ts lines 190–236](../src/agent/agent.ts#L190) |
-| The admin switch's storage | [src/agent/settings.ts](../src/agent/settings.ts) |
-| The admin page | [public/admin.html](../public/admin.html), [public/admin.js](../public/admin.js), `/admin` |
+| The admin switch's storage | `src/agent/settings.ts` (since removed) |
+| The admin page | `public/admin.html`, `public/admin.js`, `/admin` (since removed) |
 | The model line and tooltip | [public/app.js lines 263–290](../public/app.js#L263) |
-| Tests | [test/model-select-rules.test.ts](../test/model-select-rules.test.ts), [test/fallback.test.ts](../test/fallback.test.ts), [test/admin.test.ts](../test/admin.test.ts) |
+| Tests | [test/model-select-rules.test.ts](../test/model-select-rules.test.ts), [test/fallback.test.ts](../test/fallback.test.ts), `test/admin.test.ts` (since removed) |
 | Measuring script | [scripts/auto-eval.ts](../scripts/auto-eval.ts) |
 | Test questions, and the judge's answers to them | [test/auto-eval/questions.json](../test/auto-eval/questions.json), [test/auto-eval/questions-extra.json](../test/auto-eval/questions-extra.json), [test/auto-eval/judge-scores.json](../test/auto-eval/judge-scores.json) |
 | Measurements and design notes | [auto-without-judge.md](auto-without-judge.md) |

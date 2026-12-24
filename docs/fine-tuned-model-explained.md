@@ -1,6 +1,6 @@
 # How the fine-tuned model picks the model: a complete guide
 
-*10 December 2026, updated 15 December for the round 9 model now in the app.* When the AI judge is down or switched off, Auto's model is picked by a fine-tuned **bge-base** that runs inside the app ([src/agent/model-select-tuned.ts](../src/agent/model-select-tuned.ts)). This guide explains what it learned, how it was trained, and how its answers become Fast, Balanced or Deep. The numbers and how they were measured are in [fine-tuning-experiment.md](fine-tuning-experiment.md).
+*10 December 2026, updated 15 December for the round 9 model now in the app, and 24 December for how it works with the AI judge.* Beside the AI judge, every question is also scored by a fine-tuned **bge-base** that runs inside the app ([src/agent/model-select-tuned.ts](../src/agent/model-select-tuned.ts)). This guide explains what it learned, how it was trained, and how its answers become Fast, Balanced or Deep. The numbers and how they were measured are in [fine-tuning-experiment.md](fine-tuning-experiment.md).
 
 ```mermaid
 flowchart TD
@@ -198,12 +198,12 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 
 ## 9. When it decides, and how well
 
-- **Judge on:** both score every question and the judge decides. The model line's tooltip says whether the model agreed.
+- **Judge and model pick the same tier:** that tier's model answers.
+- **They pick different tiers:** the app asks you which of the two to use. See "With the judge" below.
 - **Judge down:** the model decides for the next minute. Fast picks step up to Balanced, because Haiku is probably down too.
-- **Judge off:** the model decides alone.
-- **Model can't run either:** the default model answers.
-
-- **Model not sure:** when the model picks (judge down or off) and it's too close to call, the app asks you which model to use. See "When it asks you" below.
+- **Judge off** (`POC_SELECTOR=model`): the model decides alone.
+- **Model can't run:** the judge decides alone. If the judge is down too, the default model answers.
+- **Model deciding alone, and not sure:** when it's too close to call, the app asks you which model to use. See "When it asks you" below.
 
 **Accuracy, against the majority of three real-judge answers, on questions the model never trained on:**
 
@@ -224,7 +224,7 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 
 ### When it asks you
 
-Added on 23 December 2026. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.1, or 2.6 for a root cause), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
+Added on 23 December 2026, for when the model decides alone. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.1, or 2.6 for a root cause), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
 
 | On the test questions | MES (808) | General (317) |
 |---|---|---|
@@ -238,11 +238,27 @@ Added on 23 December 2026. A score right by a line can fall either way, so a gue
 - **Why not just "close to a line"?** A question can sit near a line and still be clear. "Which lots are on hold, and why?" scores 1.75, but the model is 99% sure it is Fast. For the same number of questions asked, the chances catch more wrong picks: asking on 20% of MES questions gave 95.3%, against 93.8% by distance (measured with the line at 3.4).
 - **Why 10%?** It was chosen on the practice questions, not the test ones. Asking more often helps less each time: at 5% it asked about 21% of MES questions for 95.4% (also at 3.4).
 - **To change it,** set `POC_ASK_FROM` (0.1 is 10%; above 1, it never asks).
-- **It doesn't ask** while the judge decides, when you picked a model in the menu, or when one of the two is Haiku while the judge is down (Haiku is probably down too).
+- **It doesn't ask** when you picked a model in the menu, or when one of the two is Haiku while the judge is down (Haiku is probably down too).
 
+### With the judge
+
+Since 24 December 2026 the judge and this model both pick, and the app asks when they differ.
+
+| | MES (808) | General (317) | A separate file, labelled by someone else (1,700) |
+|---|---|---|---|
+| How often they differ, so it asks | 10.8% | 18.3% | 18.8% |
+| Right when they agree | 99.2% | 98.1% | 89.4% |
+| **Right overall, if the person picks the right one** | **99.3%** | **98.4%** | **91.4%** |
+| Right overall, if the person always takes the judge's pick (the same as the judge alone) | 98.4% | 97.2% | 83.9% |
+| *Before: this model alone, asking when not sure, and the person picks the right one* | *94.1%* | *92.4%* | *89.6%* |
+
+- **The first two columns flatter it.** "Right" there means the judge's own majority answer over three runs, so a method that includes the judge is bound to score high. The last column is the fair one: its labels don't come from our judge.
+- **Most of what is still wrong** in the last column is Deep questions that both call Balanced: 83.7% of those labelled Deep come out right, against 98.0% of Fast and 93.5% of Balanced.
+- **Who is right when they differ?** In the last column the judge 192 times, this model 127 times, neither once. That is why the card highlights the judge's pick.
+- **Measured** through the app's own code with the judge's saved answers. In the live app the judge can answer slightly differently each time: it agrees with itself on 95–97% of questions.
 ### Is it about work at all?
 
-Added on 23 December 2026. The app only answers questions about the fab, manufacturing and work. When the judge is off or down, this model decides that too, with one more small head, the **topic head** (`topic.json`).
+Added on 23 December 2026. The app only answers questions about the fab, manufacturing and work. While the judge is down or off, this model decides that too, with one more small head, the **topic head** (`topic.json`).
 
 - **It reads the middle of the model, not the end.** The five heads read the 768 numbers that come out at the end. Training bent those towards how hard a question is, and what it is about got lost: a topic head on them caught only about 80% of off-topic messages. Halfway through (after layer 6 of 12) the subject is still there.
 - **The model itself didn't change.** The head was trained on its own, and the model's files are the same byte for byte; a 145-byte extra part makes the middle layer readable. On 1,578 test questions, every score is the same as before, so the tier picks are too.

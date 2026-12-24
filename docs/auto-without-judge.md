@@ -68,6 +68,8 @@ The fresh set's 10 remaining misses:
 
 ## The switch: `POC_SELECTOR`, or the admin page
 
+> **Changed since.** The word rules were retired on 10 December 2026, and the admin page on 24 December. `POC_SELECTOR` is now `both`, `llm` or `model`: see the [README](../README.md#which-model-answers-per-question).
+
 Set it in `.env` and restart the app. Or, while the app runs, use the **AI judge** switch on the admin page (`/admin`):
 - **On** means `llm-then-rules`, and **Off** means `rules`.
 - It applies from the next question.

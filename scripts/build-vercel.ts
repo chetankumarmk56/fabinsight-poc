@@ -65,7 +65,6 @@ await build({
 const { lots, asOf } = seed(resolve(FUNC, 'data/fab.db'));
 copy('public/index.html', resolve(FUNC, 'public/index.html'));
 copy('public/login.html', resolve(FUNC, 'public/login.html'));
-copy('public/admin.html', resolve(FUNC, 'public/admin.html'));
 copy('node_modules/chart.js/dist/chart.umd.min.js', resolve(FUNC, 'vendor/chart.umd.min.js'));
 // The fine-tuned model that sizes up questions on Auto (111 MB), and its runtime: the
 // JavaScript and the Linux x64 library only (Vercel runs Linux x64), about 47 MB
@@ -92,12 +91,11 @@ writeFileSync(
   ),
 );
 
-// 3. Static files for the CDN. The pages (/, /login and /admin) are sent by the function.
+// 3. Static files for the CDN. The pages (/ and /login) are sent by the function.
 copy('public/app.js', resolve(STATIC, 'app.js'));
 copy('public/styles.css', resolve(STATIC, 'styles.css'));
 copy('public/wafer.js', resolve(STATIC, 'wafer.js'));
 copy('public/login.js', resolve(STATIC, 'login.js'));
-copy('public/admin.js', resolve(STATIC, 'admin.js'));
 copy('node_modules/marked/lib/marked.esm.js', resolve(STATIC, 'vendor/marked.js'));
 copy('node_modules/dompurify/dist/purify.es.mjs', resolve(STATIC, 'vendor/purify.js'));
 copy('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2', resolve(STATIC, 'fonts/archivo.woff2'));

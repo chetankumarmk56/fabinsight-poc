@@ -37,7 +37,7 @@ export interface LlmConfig {
   /** Per-question selection: on unless POC_AUTO_MODEL=off. */
   autoSelect: boolean;
   selectorModel: string;
-  /** Who sizes up each question (POC_SELECTOR): the judge with the fine-tuned model as backup (default), see model-select.ts. */
+  /** Who sizes up each question (POC_SELECTOR): the judge and the fine-tuned model, both (default), see model-select.ts. */
   selector: Selector;
   tiers: Record<Tier, ModelChoice>;
 }
@@ -59,13 +59,13 @@ export function createLlm(): LlmConfig {
     model, effort, tiers,
     autoSelect: env('POC_AUTO_MODEL', 'on') !== 'off',
     selectorModel: env('POC_SELECTOR_MODEL', 'claude-haiku-5-5'),
-    selector: selectorFrom(env('POC_SELECTOR', 'llm-then-model')),
+    selector: selectorFrom(env('POC_SELECTOR', 'both')),
   };
   const llmgate = llmgateUrl();
   const gateway = cleanUrl(process.env.LLM_GATEWAY_URL);
   if (llmgate) {
     const key = process.env.ANTHROPIC_API_KEY?.trim();
-    // A warning, not an error: pages that make no model call (sign-in, admin, files) keep working,
+    // A warning, not an error: pages that make no model call (sign-in, files) keep working,
     // and the first model call says the key was refused.
     if (!key) console.warn(`ANTHROPIC_BASE_URL is ${llmgate} but ANTHROPIC_API_KEY is empty: put your llmgate key there.`);
     if (gateway) console.warn(`ANTHROPIC_BASE_URL is set, so LLM_GATEWAY_URL (${gateway}) is ignored: calls go to ${llmgate}.`);
@@ -132,17 +132,18 @@ function llmgateUrl(): string {
   return fromFile && !isAnthropicItself(fromFile) ? fromFile : '';
 }
 
-const SELECTORS: Selector[] = ['llm-then-model', 'llm', 'model'];
+const SELECTORS: Selector[] = ['both', 'llm', 'model'];
 /** The word rules were retired on 10 December 2026: their settings now mean the fine-tuned model. */
-const RETIRED: Record<string, Selector> = { 'llm-then-rules': 'llm-then-model', rules: 'model' };
+const RETIRED: Record<string, Selector> = { 'llm-then-rules': 'both', rules: 'model' };
 function selectorFrom(value: string): Selector {
+  if (value === 'llm-then-model') return 'both'; // its name until 24 December 2026, when the judge's answer always won
   if ((SELECTORS as string[]).includes(value)) return value as Selector;
   if (RETIRED[value]) {
     console.warn(`POC_SELECTOR=${value}: the word rules are no longer used; using ${RETIRED[value]}, the fine-tuned model instead.`);
     return RETIRED[value];
   }
-  console.warn(`POC_SELECTOR=${value} is not one of ${SELECTORS.join(', ')}; using llm-then-model.`);
-  return 'llm-then-model';
+  console.warn(`POC_SELECTOR=${value} is not one of ${SELECTORS.join(', ')}; using both.`);
+  return 'both';
 }
 
 /** Server-side refusal fallback exists for Opus, Sonnet, Fable and Mythos; Haiku has none (sending it would be refused). */

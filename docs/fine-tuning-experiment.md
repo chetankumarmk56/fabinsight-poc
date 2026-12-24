@@ -232,6 +232,8 @@ The retrained model is better on tricky wording and overall, and it picks too sm
 
 Question by question against the word rules, it wins on tricky wording (34 to 3) and overall (55 to 15). Both splits have under a 0.01% chance of being luck. On everyday questions it leads 21 to 12, which is likely better but not proven (16%). On typos the rules lead 5 to 3, which could easily be luck (73%).
 
+> **Changed on 24 December 2026.** The judge and the model now both pick, and the app asks when they differ (`POC_SELECTOR=both`); the admin page is gone. See [fine-tuned-model-explained.md](fine-tuned-model-explained.md#with-the-judge). The rest of this section describes how it was until then.
+
 **How Auto uses it.** This is the default, `POC_SELECTOR=llm-then-model`:
 1. **The AI judge decides whenever it answers.** The fine-tuned model scores every question too, and the model line's tooltip says whether it agrees.
 2. **When the judge is down or out of quota,** the fine-tuned model decides, for the next minute.

@@ -107,16 +107,6 @@ export function loadTunedModel(dir = paths.tunedModelDir): Promise<TunedModel> {
   return entry.model;
 }
 
-/** Whether the model works on this server, for the admin page: it sizes up "hello" (and loads first if it hasn't yet). */
-export async function tunedModelStatus(): Promise<{ ready: boolean; error?: string }> {
-  try {
-    await predictTuned('hello');
-    return { ready: true };
-  } catch (err) {
-    return { ready: false, error: (err as Error).message };
-  }
-}
-
 /** What the model reads: the question, after up to three earlier ones, which is what the judge reads (as in training). */
 export const tunedText = (question: string, earlier: string[]) => [...earlier.slice(-3), question].join(' | ');
 

@@ -118,9 +118,8 @@ Steps:
 2. **Settings → Environment Variables:**
    - `ANTHROPIC_BASE_URL` = `https://<llmgate address>` and `ANTHROPIC_API_KEY` = your llmgate key: required, so the deployment's calls go through llmgate too. Set both together: llmgate refuses an Anthropic key, and Anthropic refuses an llmgate key.
    - `APP_PASSWORD`: required. The team password: people enter it on the sign-in page (`/login`) and stay signed in on that browser for 7 days (an HttpOnly cookie; Sign out is at the foot of the sidebar). Changing it signs everyone out. Until it is set, the deployment answers only "locked", so a fresh deployment is never open to anyone with the link (`APP_PUBLIC=1` opens it without a password). Scripts sign in the same way: `POST /api/login` with `{"password": …}`, then send the cookie it sets.
-   - `ADMIN_PASSWORD`: needed for the admin page (`/admin`). Without it, the admin page stays locked on a deployment.
    - Optional: the `POC_*` model and budget settings from `.env.example`. Set `FUNCTION_MAX_DURATION=800` on a Pro plan to let one answer run up to 800 s (Hobby allows 300).
-3. **Storage → Create → Neon (Postgres) → connect it to the project.** This adds `DATABASE_URL`. The app creates its tables (`fabinsight_conversations`, `fabinsight_artifacts`, `fabinsight_settings`) on first use.
+3. **Storage → Create → Neon (Postgres) → connect it to the project.** This adds `DATABASE_URL`. The app creates its tables (`fabinsight_conversations`, `fabinsight_artifacts`) on first use.
 4. **Deploy** (or redeploy after steps 2–3), then open the URL. `/api/status` shows `"storage": "postgres"` and the 12 tools.
 
 To check a build locally: `npm run build`, then look in `.vercel/output` (the function in
@@ -150,9 +149,9 @@ The app answers questions about the fab, MES and manufacturing, everyday work he
 - **When it is sure (a chance of 85% or more),** that is the end of it: the reply has no way past.
 - **When it is less sure (70 to 85%),** the app asks "Is this about work?". The button under it, **This is work-related**, sends the same question on without the check (typing "work-related" does the same). It is in the chat only once. The answering model still follows its own rule, so it may decline something clearly unrelated.
 - **When:** while the question is sized up, so before the "which model?" card, the budget and any answer. Picking a model in the menu makes no difference. A question that got through is not checked again when it is retried in the same chat.
-- **AI judge on:** a second small Haiku call beside the scoring call (about $0.0001; both run at once, so it adds little or no wait). The judge's own instructions are untouched, so its scores don't move. On test messages it had never seen, it caught 357 of 360 off-topic ones (99.2%).
-- **Sure or not, with the judge on:** Haiku gives no percentage, so its "no" is final only when the fine-tuned model is at 85% or more too. Otherwise the app asks.
-- **AI judge off or down:** the fine-tuned model decides, with no model call. It caught 144 of 157 new, mostly short ones (91.7%).
+- **The AI judge decides:** a second small Haiku call beside the scoring call (about $0.0001; both run at once, so it adds little or no wait). The judge's own instructions are untouched, so its scores don't move. On test messages it had never seen, it caught 357 of 360 off-topic ones (99.2%).
+- **Sure or not:** Haiku gives no percentage, so its "no" is final only when the fine-tuned model is at 85% or more too. Otherwise the app asks.
+- **While the judge is down (or off, `POC_SELECTOR=model`):** the fine-tuned model decides, with no model call. It caught 144 of 157 new, mostly short ones (91.7%).
 - **Real questions wrongly turned away:** the fine-tuned model, 8 of the 1,981 held-out ones (0.4%). Haiku, 10 of the 1,713 it was tried on (0.6%; the rest were left out to stay within the judge's spending limit). Of the 808 MES questions, Haiku turned away none and the fine-tuned model one ("can you make coffee lol"). Several of those few really are off topic ("who won the euros in 2024"). Five of the fine-tuned model's 8 are at 85% or more, so they get no button; the person has to reword the question.
 - **What gets past it:** the answering model has the same rule in its instructions. Of the 29 questions the fine-tuned model let through, it declined 28. A message that mixes work with something else gets its work part answered.
 - **If the check can't run,** the question goes through. `POC_TOPIC_CHECK=off` switches the check off; the rule in the instructions stays.
@@ -161,7 +160,7 @@ The code is in [src/agent/topic.ts](src/agent/topic.ts); [docs/fine-tuned-model-
 
 ## Which model answers (per question)
 
-Before each answer, one small Haiku 5.5 call reads the question, plus the last 3 questions so it understands follow-ups, and picks a tier. That whole answer then runs on the tier's model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
+Before each answer, two methods read the question, plus the last 3 questions so they understand follow-ups, and each picks a tier: one small Haiku 5.5 call (the "AI judge") and a fine-tuned model inside the app. **If they pick the same tier, its model answers. If they differ, the app asks you which of the two to use.** The whole answer then runs on that model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
 
 | Tier | Model and effort | Typical questions |
 |---|---|---|
@@ -171,23 +170,17 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
 | Fable (`fable`) | Fable 5.2, high | Only when you pick it: Auto never does. Anthropic's most capable model, at about twice Opus 5.5's price |
 
 - The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section). Fable is the exception: picking it sets the budget from what the question costs on Fable, because against a budget sized for Fast, Balanced or Deep it would nearly always be blocked.
-- If the choosing call fails or takes longer than 8 seconds, the fine-tuned model chooses instead (next point). With `POC_SELECTOR=llm`, the default model answers instead (`POC_MODEL` / `POC_EFFORT`).
-- **A fine-tuned model as backup (the default, `POC_SELECTOR=llm-then-model`):**
-  - **Both score every question; the judge decides.** The two are the Haiku call (the "AI judge") and a fine-tuned model. The model is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. Like the judge, it reads the last 3 questions too. It runs inside the app with no model call, in about 80–100 ms.
-  - **When the judge can't answer, the fine-tuned model decides.** That means the judge timed out, is unavailable, is rate-limited, its budget or credit is used up, or its key was refused. The model keeps deciding for the next minute, then the judge is asked again. If the model can't load or run either, the default model answers.
-  - **When the model isn't sure, the app asks.** If the model picks and gives another tier at least a 10% chance (`POC_ASK_FROM`), nothing is sent: a card in the chat asks which of the two models to use, and the answer runs on your pick. You can also type the name ("Balanced", "Sonnet"). It asks about 1 MES question in 7. It never asks while the judge decides, or when you picked a model yourself.
-  - **Meanwhile, Fast picks become Balanced,** because the judge and Fast both run on Haiku 5.5, so Haiku is probably down too.
+- **Two methods, every question (the default, `POC_SELECTOR=both`, since 24 December 2026):**
+  - **The AI judge** is the Haiku call, about $0.00015 a question. **The fine-tuned model** is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. It runs inside the app with no model call, in about 80–100 ms. Both run at once.
+  - **They agree:** that model answers. The model line says "(AI judge and fine-tuned model agree)", and the budget comes from the judge's scores.
+  - **They differ:** nothing is sent. A card in the chat asks which of the two to use and says whose pick each one is; the judge's is highlighted, as it is right more often. The answer runs on your pick, with its budget priced on it. You can also type the name ("Balanced", "Sonnet"). This happens on about 1 MES question in 9 and 1 general one in 5.
+  - **It never asks** when you picked a model yourself, or on a retry with a budget you set (then the judge's pick stands).
+  - **How often it is right:** when both agree, their pick matches the judge's majority answer (three runs) on 99% of 1,125 test questions. A separate file of 1,700 prompts, labelled by someone else, is the harder test: 89.4% right when both agree, and 91.4% overall if people pick the right one on the card, against 83.9% for the judge alone and 80.1% for the fine-tuned model alone.
+  - **Only one answers:** it decides alone. The judge is out when it timed out (8 seconds), is unavailable or rate-limited, its budget or credit is used up, or its key was refused; the fine-tuned model then decides for the next minute, before the judge is asked again. The model is out when it can't load or run, or takes over 8 seconds (a fresh server needs a few seconds to load it). If neither can answer, the default model does (`POC_MODEL` / `POC_EFFORT`).
+  - **The fine-tuned model alone also asks when it isn't sure:** when it gives another tier at least a 10% chance (`POC_ASK_FROM`), on about 1 MES question in 6. Its Fast picks become Balanced while the judge is down, because the judge and Fast both run on Haiku 5.5, so Haiku is probably down too.
   - **One retry.** A brief outage (server error, overloaded) gets one retry; a rate limit or a spent budget doesn't.
-  - **The model line** says which decided: "Auto picked Fast (AI judge): …" or "(fine-tuned model)". Its tooltip says whether the model agreed with the judge.
   - **Other settings:** `POC_SELECTOR=llm` is the judge alone (on failure, the default model answers). `POC_SELECTOR=model` is the fine-tuned model alone.
-  - **The word rules are retired.** Until 10 December 2026 a set of word rules was the backup; the fine-tuned model replaced them. `POC_SELECTOR=llm-then-rules` and `rules` now mean `llm-then-model` and `model`, with a warning in the log.
-- **The admin page (`/admin`) has an AI judge switch.** Use it to turn the judge on or off while the app runs; there's an "Admin" link under Model in the sidebar.
-  - **On:** the judge, with the fine-tuned model as backup.
-  - **Off:** the fine-tuned model alone, with no model call.
-  - **The page also says** whether the fine-tuned model works on the server it's running on.
-  - **When it applies:** from the next question, with no restart.
-  - **Where it's saved:** in `data/settings.json` locally, or in Postgres when deployed. Once set, it overrides `POC_SELECTOR`.
-  - **Who can use it:** the page asks for `ADMIN_PASSWORD`, on top of the team sign-in, and stays signed in for 12 hours. Without that password set, it is open on a local run and locked on a deployment.
+  - **Retired:** until 24 December 2026 the judge's pick always won, and an admin page (`/admin`) could switch the judge off; both are gone, and `ADMIN_PASSWORD` is no longer used. `POC_SELECTOR=llm-then-model`, the old name, now means `both`. The word rules, the backup until 10 December 2026, are gone too: `llm-then-rules` and `rules` mean `both` and `model`, with a warning in the log.
 - **How well the model matches the judge:** on questions it had never trained on, it picked the same tier as the judge's majority answer (three runs) on 89% of 808 MES questions, 81% of 317 general ones, and 90% of 856 questions from earlier rounds. The judge agrees with itself 96–98% of the time, so that is the ceiling. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
 - **Background:** the retired rules are explained in [docs/word-rules-explained.md](docs/word-rules-explained.md) and tested in [docs/auto-without-judge.md](docs/auto-without-judge.md). An embeddings experiment that didn't beat them is in [docs/embeddings-experiment.md](docs/embeddings-experiment.md). Other ways to choose the model are compared in [docs/auto-methods-compared.md](docs/auto-methods-compared.md), and LiteLLM's own Auto Router is compared with the AI judge in [docs/litellm-smart-router.md](docs/litellm-smart-router.md).
 - In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, the choosing call carries `purpose:model-select`, and the topic check `purpose:topic-check`. Spend per tier is visible there.
@@ -197,7 +190,7 @@ Before each answer, one small Haiku 5.5 call reads the question, plus the last 3
 
 Every question gets a dollar budget before the first model call ([src/agent/budget.ts](src/agent/budget.ts)). The budget comes from the **prompt only**: its complexity, the chat's size and the kind of request. The model in the picker never changes it.
 
-**Five dimensions.** The same Haiku call that picks the model (or its backup) scores four of them from 1 to 5. The app measures the fifth.
+**Five dimensions.** The same Haiku call that picks the model (or the fine-tuned model, when it decides alone) scores four of them from 1 to 5. The app measures the fifth.
 
 | Dimension | How | Weight |
 |---|---|---|
@@ -280,8 +273,8 @@ rewrite the curated SQL for the Opcenter schema.
 | `data/conversations/` | One JSON file per chat: what the model sees (`messages`, thinking blocks kept) and what the page drew (`turns`). A reload, a click away to a dashboard, or a server restart brings the chat back; the chat id is in the URL (`?c=…`) |
 | `src/artifacts/` | Spec schemas and data resolver; renderers for the dashboard (Chart.js, inlined), PPTX (pptxgenjs, native charts) and XLSX (exceljs); artifact store (files or Postgres) and refresh |
 | `public/` | Chat page |
-| `test/`, `scripts/auto-eval*.ts` | `npm test`: the fine-tuned model, the "which model?" question, the `POC_SELECTOR` switch and the retired word rules. `npm run auto-eval:tuned`: the fine-tuned model on 386 test questions, beside the retired rules. `npm run auto-eval`: the rules compared with the Haiku call's saved scores on 597 fab questions (`test/auto-eval/`). `npm run auto-eval:embed`: the embeddings experiment |
-| `models/fine-tuned-bge-base/` | The fine-tuned model Auto uses as its backup (111 MB, in two parts because GitHub takes files up to 100 MB), run by `src/agent/model-select-tuned.ts` |
+| `test/`, `scripts/auto-eval*.ts` | `npm test`: the fine-tuned model, the "which model?" question, the `POC_SELECTOR` setting and the retired word rules. `npm run auto-eval:tuned`: the fine-tuned model on 386 test questions, beside the retired rules. `npm run auto-eval`: the rules compared with the Haiku call's saved scores on 597 fab questions (`test/auto-eval/`). `npm run auto-eval:embed`: the embeddings experiment |
+| `models/fine-tuned-bge-base/` | The fine-tuned model Auto uses beside the AI judge (111 MB, in two parts because GitHub takes files up to 100 MB), run by `src/agent/model-select-tuned.ts` |
 | `output/<id>/` | Each artifact: the file, `spec.json` (to rebuild it) and `meta.json` (the MCP calls it used) |
 
 ## Not in this POC (yet)
