@@ -328,15 +328,19 @@ function assistantView(live) {
       place(card);
       toBottom(true); // all at once, and tall: without this its lower half can stay out of sight
     },
-    /** Nothing to do with the fab or with work: the app's own reply, a way past it, and examples that fill the message box. */
+    /** Nothing to do with the fab or with work: the app's own reply, a way past it unless that is final, and examples that fill the message box. */
     offTopic(ev, question) {
       const box = el('div', 'off-topic');
-      const actions = el('div', 'error-actions');
-      const work = el('button', 'work', 'This is work-related');
-      work.type = 'button';
-      work.dataset.names = 'this is work-related|this is work related|work-related|work related';
-      work.addEventListener('click', () => ask(question, { workRelated: true, view: row === messages.lastElementChild ? this : undefined }));
-      actions.append(work);
+      box.append(el('p', '', ev.text));
+      if (!ev.final) {
+        const actions = el('div', 'error-actions');
+        const work = el('button', 'work', 'This is work-related');
+        work.type = 'button';
+        work.dataset.names = 'this is work-related|this is work related|work-related|work related';
+        work.addEventListener('click', () => ask(question, { workRelated: true, view: row === messages.lastElementChild ? this : undefined }));
+        actions.append(work);
+        box.append(actions);
+      }
       const chips = el('div', 'chips');
       for (const q of ev.examples) {
         const b = el('button', 'chip ask', q);
@@ -344,7 +348,7 @@ function assistantView(live) {
         b.addEventListener('click', () => { input.value = q; autosize(); input.focus(); });
         chips.append(b);
       }
-      box.append(el('p', '', ev.text), actions, el('p', '', 'Or try one of these:'), chips);
+      box.append(el('p', '', ev.final ? 'Try one of these:' : 'Or try one of these:'), chips);
       openCard = box;
       place(box);
       toBottom(true);

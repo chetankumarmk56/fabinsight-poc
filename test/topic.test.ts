@@ -59,7 +59,8 @@ function fakeLlm(selector: Selector, topic: () => unknown = never, scores: () =>
 }
 const fab = { url: 'test', kind: 'builtin', tools: [], serverName: 'test', instructions: '', status: 'connected', error: null, connect: async () => {} } as unknown as FabSource;
 const turn = (user: string, events: AgentEvent[] = []): TurnRecord => ({ user, at: new Date().toISOString(), events });
-const OFF_EVENT: AgentEvent = { type: 'off_topic', by: 'model', text: '', examples: [] };
+const OFF_EVENT: AgentEvent = { type: 'off_topic', by: 'model', final: false, text: '', examples: [] };
+const FINAL_EVENT: AgentEvent = { ...OFF_EVENT, final: true };
 
 /** What a question leads to, stopping before any answering call: "off_topic", "model" or "model_choice". */
 async function outcome(llm: LlmConfig, question: string, o: { mode?: ModelMode; budget?: number; picked?: boolean; workRelated?: boolean; before?: TurnRecord[]; events?: AgentEvent[] } = {}) {
@@ -83,6 +84,8 @@ const ALLOWED: Record<string, [string, string[]?][]> = {
   mixed: [['How many lots are on hold, and who won the football last night?']],
 };
 const OFF = ['who won the football match last night', 'Plan me a 5 day holiday in Italy with my family', 'write a poem about the moon', 'best recipe for chocolate cake'];
+/** The fine-tuned model gives these a 70 to 85% chance of being off topic. */
+const NOT_SURE = ['i would like to buy a used CNC machine for our small shop', 'my back hurts from standing all day', 'what can you do for the solar line?'];
 
 test('judge off: the fine-tuned model lets work through and turns away the rest, with no model call', async () => {
   for (const [kind, cases] of Object.entries(ALLOWED)) {
@@ -94,6 +97,26 @@ test('judge off: the fine-tuned model lets work through and turns away the rest,
     assert.ok(evs[0]!.type === 'off_topic' && evs[0]!.by === 'model' && evs[0]!.examples.length >= 2);
     assert.ok(evs[1]!.type === 'done' && evs[1]!.spent === 0);
   }
+});
+
+test('from 85% the answer is no; from 70 to 85% the app asks whether it is work', async () => {
+  const said = async (llm: LlmConfig, q: string) => {
+    const [ev] = await outcome(llm, q);
+    assert.ok(ev!.type === 'off_topic', q);
+    assert.equal(/This is work-related/.test(ev.text), !ev.final, 'the reply names the button only when it is there');
+    return ev.final;
+  };
+  for (const q of OFF) assert.equal(await said(fakeLlm('model').llm, q), true, q);
+  for (const q of NOT_SURE) {
+    const { chance } = (await predictTuned(q)).offTopic!;
+    assert.ok(chance >= 0.7 && chance < 0.85, `${q}: ${chance}`);
+    assert.equal(await said(fakeLlm('model').llm, q), false, q);
+  }
+  // Judge on: it gives no chance, so its "no" is final only when the fine-tuned model is sure too.
+  assert.equal(await said(fakeLlm('llm-then-model', says('no')).llm, OFF[0]!), true);
+  assert.equal(await said(fakeLlm('llm-then-model', says('no')).llm, NOT_SURE[0]!), false);
+  assert.equal(await said(fakeLlm('llm-then-model', says('no')).llm, 'How many lots are on hold right now?'), false);
+  assert.equal(await said(fakeLlm('llm', says('no')).llm, OFF[0]!), false); // no fine-tuned model beside it
 });
 
 test('a change of subject after work questions is still turned away', async () => {
@@ -174,6 +197,8 @@ test('"This is work-related" sends the question on without the check, judge on o
     assert.equal(await first(llm, OFF[1]!, { mode: 'standard', workRelated: true }), 'off_topic');
     assert.equal(await first(llm, OFF[1]!, { mode: 'standard', workRelated: true, before: [turn(OFF[2]!, [OFF_EVENT])] }), 'off_topic');
     assert.equal(await first(llm, OFF[1]!, { mode: 'standard', before: [turn(OFF[1]!, [OFF_EVENT])] }), 'off_topic');
+    // Not when the answer was final: there was no button.
+    assert.equal(await first(llm, OFF[1]!, { mode: 'standard', workRelated: true, events: [FINAL_EVENT] }), 'off_topic');
   }
 });
 
@@ -211,8 +236,10 @@ test('in the app: the reply is saved with the chat, and the next question is ans
   const small = { mode: 'standard', budget: 0.000001 };
   assert.deepEqual((await chat('How many lots are on hold right now?', small))[1], ['model', 'model_over_budget', 'done']);
   // "This is work-related" goes on in the same turn: the question is in the chat once.
-  assert.deepEqual((await chat(OFF[2]!)).slice(2), [['off_topic', 'done']]);
-  assert.deepEqual((await chat(OFF[2]!, { ...small, workRelated: true })).slice(2), [['off_topic', 'model', 'model_over_budget', 'done']]);
+  assert.deepEqual((await chat(NOT_SURE[0]!)).slice(2), [['off_topic', 'done']]);
+  assert.deepEqual((await chat(NOT_SURE[0]!, { ...small, workRelated: true })).slice(2), [['off_topic', 'model', 'model_over_budget', 'done']]);
+  // A final no can't be sent on, even by a page that asks for it.
+  assert.deepEqual((await chat(OFF[0]!, { ...small, workRelated: true })).slice(3), [['off_topic', 'done']]);
 });
 
 test('the agent\'s own instructions carry the rule too, and stay the same from call to call', () => {

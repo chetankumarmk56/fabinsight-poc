@@ -6,8 +6,10 @@
 //   AI judge off or down:   the fine-tuned model's "topic" head (topic.json, model-select-tuned.ts), no model call.
 //
 // In doubt the question goes through, and so it does when neither gives an answer: refusing a real question is worse
-// than answering a stray one, and the agent's own instructions (prompt.ts) still turn away what gets past. The button
-// under the reply, "This is work-related", sends the question on without this check (agent.ts).
+// than answering a stray one, and the agent's own instructions (prompt.ts) still turn away what gets past.
+//
+// Turned away, there are two replies (agent.ts). From FINAL_FROM the fine-tuned model is sure: that is the end of it.
+// Below that the app asks, and the button "This is work-related" sends the question on without this check.
 
 import { z } from 'zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
@@ -15,6 +17,12 @@ import type { LlmConfig } from './llm.ts';
 
 /** POC_TOPIC_CHECK=off answers everything, as before 23 December 2026. */
 export const topicCheckOn = () => process.env.POC_TOPIC_CHECK !== 'off';
+
+/**
+ * The fine-tuned model's chance of off topic from which a question it (or the judge) turns away can't be sent on. The
+ * judge gives no chance of its own, so with the judge on both must say so; without the model's chance, the app asks.
+ */
+export const FINAL_FROM = 0.85;
 
 const Topic = z.object({ any_part_for_this_chat: z.enum(['yes', 'unsure', 'no']) });
 export type Topic = 'work' | 'unsure' | 'unrelated';
@@ -63,7 +71,8 @@ export async function askTopic(llm: LlmConfig, question: string, earlier: string
   }
 }
 
-/** What the app says instead of an answer. */
-export const OFF_TOPIC_REPLY =
-  'I answer questions about FAB-7, its MES data and the work around it. This doesn’t look like one, so I stopped here. If I got that wrong, press “This is work-related” and it goes through.';
+/** What the app says instead of an answer: when it is sure, and when it asks. */
+export const OFF_TOPIC_REPLY = 'I only answer questions about FAB-7, its MES data and the work around it, so I can’t help with this one.';
+export const OFF_TOPIC_ASK =
+  'Is this about work? I answer questions about FAB-7, its MES data and the work around it, and this doesn’t look like one. If it is, press “This is work-related” and it goes through.';
 export const OFF_TOPIC_EXAMPLES = ['How many lots are on hold right now?', 'Which tools are down, and for how long?', 'Explain OEE with a small example'];

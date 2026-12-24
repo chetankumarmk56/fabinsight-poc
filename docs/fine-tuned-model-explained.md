@@ -250,6 +250,7 @@ Added on 23 December 2026. The app only answers questions about the fab, manufac
 - **Retrained the same evening.** The first version let short everyday questions through ("how's the weather?", "will it rain tomorrow?"): one word carries the subject, the rest reads like small talk, and two such questions had been left marked as work. About 1,190 short examples were added, with private and work subjects in the same sentence shapes ("how's the weather", "how's the yield").
 - **It reads the new question by itself.** After a few work questions, a change of subject reads like more work. A bare "why?" says nothing about its subject, so it goes through.
 - **It turns a question away from a 70% chance.** Lower catches more and turns away more real work.
+- **From 85% there is no way past; from 70 to 85% the app asks** "Is this about work?", with a button that sends the question on (`FINAL_FROM` in `src/agent/topic.ts`). Most blocks are sure ones: of the 144 caught below, 132 are at 85% or more and 12 get the button.
 
 | On messages it had never seen | Result |
 |---|---|
@@ -258,7 +259,7 @@ Added on 23 December 2026. The app only answers questions about the fab, manufac
 | Short work messages, office help, small talk and follow-ups, wrongly turned away | 1 of 128 (0.8%): "is Ravi in today?" |
 
 - **What it misses** is mostly school sums ("area of a circle radius 5"), festivals, and talk about the weather that never names it ("why is it so humid lately"). The answering model's instructions carry the same rule: it declined 28 of the 29 that got past the first version.
-- **What it wrongly turns away** is mostly work in everyday words ("what temperature is the oven for soft bake"). The button under the reply, **This is work-related**, sends the question on without the check.
+- **What it wrongly turns away** is mostly work in everyday words ("what temperature is the oven for soft bake"). Some of these are at 85% or more too (5 of the 8 real questions in the table, and "is Ravi in today?"), so they have no button and must be reworded.
 - **The AI judge does this better** when it is on: 357 of 360 caught (99.2%) on a similar test, with no MES question turned away.
 - **How often each test was looked at.** The table's messages were looked at once, with everything already fixed. They were written by a helper that saw no training examples; 115 of its 400 were left out because the training examples had the same or nearly the same words. Two earlier tests became practice after they were used, so they aren't counted here. The judge's 360 are from the first of those, which its instructions were never adjusted to.
 - **If another model replaces this one, fit the topic head again** and measure it again. The head only fits the middle layer it was trained on, and `model.onnx.part-02` names that layer.

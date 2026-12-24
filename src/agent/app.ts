@@ -9,7 +9,7 @@ import { adminAccess, adminLogin, adminLogout, authEnabled, gate, isAdmin, login
 import { getSettings, selectorFor, setJudge, settingsStorage } from './settings.ts';
 import { tunedModelStatus } from './model-select-tuned.ts';
 import { createLlm, modelName, type LlmConfig } from './llm.ts';
-import { awaitingPick, runTurn, turnedAway, type AgentEvent, type ModelMode, type TurnRecord } from './agent.ts';
+import { awaitingPick, canSendOn, runTurn, type AgentEvent, type ModelMode, type TurnRecord } from './agent.ts';
 import { createFabSource, type FabSource } from './fab-source.ts';
 import {
   CONVERSATION_ID, beginTurn, getConversation, getOrCreateConversation, listConversations, recordEvent, saveConversation, stopTurn, storageKind,
@@ -85,7 +85,7 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
   const picked = body.picked === true && mode !== 'auto';
   const workRelated = body.workRelated === true;
   const asked = conv.turns.at(-1);
-  const resumes = asked !== undefined && asked.user === message && ((picked && awaitingPick(asked)) || (workRelated && turnedAway(asked)));
+  const resumes = asked !== undefined && asked.user === message && ((picked && awaitingPick(asked)) || (workRelated && canSendOn(asked)));
   const turn: TurnRecord = resumes ? asked : { user: message, at: new Date().toISOString(), events: [] };
   if (resumes) turn.events = turn.events.filter((e) => e.type !== 'done' && e.type !== 'error');
   else conv.turns.push(turn);
@@ -112,7 +112,7 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
         const model = p ? `; model ${p.agree ? 'agrees' : `would pick ${p.label} (${p.score})`}` : '';
         chosen = `${ev.model} ${ev.effort}, score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto by ${by}: ${ev.reason}, ${ev.ms} ms${model})` : ` (${ev.reason})`}`;
       }
-      if (ev.type === 'off_topic') console.log(`turn ${conversationId.slice(0, 8)}: off topic (${ev.by === 'llm' ? 'judge' : 'fine-tuned model'}), nothing sent`);
+      if (ev.type === 'off_topic') console.log(`turn ${conversationId.slice(0, 8)}: off topic (${ev.by === 'llm' ? 'judge' : 'fine-tuned model'}), ${ev.final ? 'nothing sent' : 'asked if it is work'}`);
       if (ev.type === 'model_choice') {
         console.log(`turn ${conversationId.slice(0, 8)}: asked which model, ${ev.options.map((o) => `${o.label}${o.suggested ? ' (suggested)' : ''}`).join(' or ')}, score ${ev.score}`);
       }

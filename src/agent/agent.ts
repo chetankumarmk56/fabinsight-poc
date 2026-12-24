@@ -7,7 +7,7 @@ import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion, judgeIsResting } from './model-select.ts';
-import { askTopic, OFF_TOPIC_EXAMPLES, OFF_TOPIC_REPLY, topicCheckOn } from './topic.ts';
+import { askTopic, FINAL_FROM, OFF_TOPIC_ASK, OFF_TOPIC_EXAMPLES, OFF_TOPIC_REPLY, topicCheckOn } from './topic.ts';
 import { getSettings, selectorFor } from './settings.ts';
 import {
   budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
@@ -55,8 +55,11 @@ export type AgentEvent =
       options: { tier: AutoTier; label: string; model: string; expected: number; suggested: boolean }[];
     }
   | {
-      /** Nothing to do with the fab or with work: nothing was sent, and this is the app's own reply. `by`: who said so. */
-      type: 'off_topic'; by: 'llm' | 'model'; text: string; examples: string[];
+      /**
+       * Nothing to do with the fab or with work: nothing was sent, and this is the app's own reply. `by`: who said so.
+       * `final`: the check is sure, so "This is work-related" isn't offered (chats saved before this have no `final`).
+       */
+      type: 'off_topic'; by: 'llm' | 'model'; final?: boolean; text: string; examples: string[];
     }
   | { type: 'text'; delta: string }
   | { type: 'status'; text: string }
@@ -85,6 +88,9 @@ const letThrough = (turn: TurnRecord) => turn.events.some((e) => e.type === 'mod
 
 /** Whether a turn was turned away as off topic, and not sent on since with "This is work-related". */
 export const turnedAway = (turn: TurnRecord) => turn.events.some((e) => e.type === 'off_topic') && !letThrough(turn);
+
+/** Whether "This is work-related" was offered for a turn that was turned away. */
+export const canSendOn = (turn: TurnRecord) => turnedAway(turn) && !turn.events.some((e) => e.type === 'off_topic' && e.final);
 
 export class Conversation {
   readonly id: string;
@@ -201,8 +207,8 @@ interface AnswerPlan {
   budgetOn: ModelChoice & { tier: Tier };
   /** Too close to call between two tiers: what to offer the person, cheapest first. */
   offer?: Extract<AgentEvent, { type: 'model_choice' }>['options'];
-  /** Nothing to do with the fab or with work, and who said so: the judge's model or the fine-tuned model. */
-  offTopic?: 'llm' | 'model';
+  /** Nothing to do with the fab or with work: who said so (the judge's model or the fine-tuned model), and whether that is final. */
+  offTopic?: { by: 'llm' | 'model'; final: boolean };
 }
 
 /**
@@ -223,15 +229,17 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   // The admin page's AI judge switch, read now, so a change applies from the next question.
   const selector = selectorFor(await getSettings(), llm.selector);
   // Is it for this app at all (topic.ts)? Whatever the model picked in the menu. Not again for the same question once it
-  // got through in this chat (a model picked, a retry with more budget), or when the person says it is work after all.
-  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === userText && (letThrough(t) || (workRelated && turnedAway(t))));
+  // got through in this chat (a model picked, a retry with more budget), or when the app asked and it is work after all.
+  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === userText && (letThrough(t) || (workRelated && canSendOn(t))));
   const [a, topic] = await Promise.all([
     assessQuestion(llm, userText, earlier, conv.id, selector),
     checkTopic && selector !== 'model' && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
   ]);
-  const offTopic = !checkTopic ? undefined
+  const modelSays = a.offTopic ?? a.model?.offTopic;
+  const saidBy = !checkTopic ? undefined
     : topic ? (topic === 'unrelated' ? 'llm' as const : undefined)
-      : (a.offTopic ?? a.model?.offTopic)?.blocks ? 'model' as const : undefined;
+      : modelSays?.blocks ? 'model' as const : undefined;
+  const offTopic = saidBy && { by: saidBy, final: (modelSays?.chance ?? 0) >= FINAL_FROM };
   const score = weightedScore(a.dims);
   // The judge is down and the fine-tuned model decided. The judge's model (Haiku 5.5) is also Fast's, so it is
   // probably down too: answer on the next tier up whose model is a different one.
@@ -308,7 +316,7 @@ export async function* runTurn(
   const scenarioLabel = SCENARIOS[plan.scenario].label;
   // Nothing to do with the fab or with work: the app answers this itself, and no model is asked.
   if (plan.offTopic) {
-    yield { type: 'off_topic', by: plan.offTopic, text: OFF_TOPIC_REPLY, examples: OFF_TOPIC_EXAMPLES };
+    yield { type: 'off_topic', ...plan.offTopic, text: plan.offTopic.final ? OFF_TOPIC_REPLY : OFF_TOPIC_ASK, examples: OFF_TOPIC_EXAMPLES };
     yield { type: 'done', steps: 0, usage, spent: 0 };
     return;
   }
