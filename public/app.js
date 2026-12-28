@@ -329,10 +329,19 @@ function assistantView(live) {
       place(card);
       toBottom(true); // all at once, and tall: without this its lower half can stay out of sight
     },
-    /** Nothing to do with the fab or with work: the app's own reply, a way past it unless that is final, and examples that fill the message box. */
+    /** Nothing to do with the fab or with work: the app's own reply, its score, and a way past it unless that is final. */
     offTopic(ev, question) {
       const box = el('div', 'off-topic');
       box.append(el('p', '', ev.text));
+      if (ev.score != null) { // not in older chats, nor when the judge decided
+        const score = el('div', 'topic-score');
+        const bar = el('span', 'topic-bar');
+        bar.setAttribute('aria-hidden', 'true'); // the text says the same
+        bar.style.setProperty('--score', `${ev.score * 10}%`);
+        bar.style.setProperty('--limit', `${ev.rejectFrom * 10}%`);
+        score.append(el('span', '', 'Off-topic score'), bar, el('strong', '', `${ev.score.toFixed(1)}/10`), el('span', '', `(rejected from ${ev.rejectFrom.toFixed(1)})`));
+        box.append(score);
+      }
       if (!ev.final) {
         const actions = el('div', 'error-actions');
         const work = el('button', 'work', 'This is work-related');
@@ -342,14 +351,6 @@ function assistantView(live) {
         actions.append(work);
         box.append(actions);
       }
-      const chips = el('div', 'chips');
-      for (const q of ev.examples) {
-        const b = el('button', 'chip ask', q);
-        b.type = 'button';
-        b.addEventListener('click', () => { input.value = q; autosize(); input.focus(); });
-        chips.append(b);
-      }
-      box.append(el('p', '', ev.final ? 'Try one of these:' : 'Or try one of these:'), chips);
       openCard = box;
       place(box);
       toBottom(true);

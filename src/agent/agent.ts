@@ -7,7 +7,7 @@ import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion, judgeIsResting } from './model-select.ts';
-import { askTopic, FINAL_FROM, OFF_TOPIC_ASK, OFF_TOPIC_EXAMPLES, OFF_TOPIC_REPLY, topicCheckOn } from './topic.ts';
+import { askTopic, FINAL_FROM, OFF_TOPIC_ASK, OFF_TOPIC_REPLY, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
 import {
   ASK_WHEN_AGREED_FROM, AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type AutoTier, type Dimensions, type Scenario, type Workload,
@@ -62,8 +62,9 @@ export type AgentEvent =
       /**
        * Nothing to do with the fab or with work: nothing was sent, and this is the app's own reply. `by`: who said so.
        * `final`: the check is sure, so "This is work-related" isn't offered (chats saved before this have no `final`).
+       * `score`: how off topic the fine-tuned model finds it, out of 10; from `rejectFrom` it is final. Not when the judge said so: it gives no chance.
        */
-      type: 'off_topic'; by: 'llm' | 'model'; final?: boolean; text: string; examples: string[];
+      type: 'off_topic'; by: 'llm' | 'model'; final?: boolean; score?: number; rejectFrom?: number; text: string;
     }
   | { type: 'text'; delta: string }
   | { type: 'status'; text: string }
@@ -212,7 +213,7 @@ interface AnswerPlan {
   /** Two tiers to choose between (the judge and the model differ, or it is too close to call): what to offer the person, cheapest first. */
   offer?: Extract<AgentEvent, { type: 'model_choice' }>['options'];
   /** Nothing to do with the fab or with work: who said so (the judge's model or the fine-tuned model), and whether that is final. */
-  offTopic?: { by: 'llm' | 'model'; final: boolean };
+  offTopic?: { by: 'llm' | 'model'; final: boolean; score?: number; rejectFrom?: number };
 }
 
 /**
@@ -235,13 +236,16 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === userText && (letThrough(t) || (workRelated && canSendOn(t))));
   const [a, topic] = await Promise.all([
     assessQuestion(llm, userText, earlier, conv.id),
-    checkTopic && llm.selector !== 'model' && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
+    checkTopic && (llm.selector === 'llm' || (llm.selector === 'both' && topicByJudge())) && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
   ]);
   const modelSays = a.offTopic ?? a.model?.offTopic;
   const saidBy = !checkTopic ? undefined
     : topic ? (topic === 'unrelated' ? 'llm' as const : undefined)
       : modelSays?.blocks ? 'model' as const : undefined;
-  const offTopic = saidBy && { by: saidBy, final: (modelSays?.chance ?? 0) >= FINAL_FROM };
+  const offTopic = saidBy && {
+    by: saidBy, final: (modelSays?.chance ?? 0) >= FINAL_FROM,
+    ...(saidBy === 'model' && modelSays ? { score: topicScore(modelSays.chance), rejectFrom: topicScore(FINAL_FROM) } : {}),
+  };
   const score = weightedScore(a.dims);
   // The judge is down and the fine-tuned model decided. The judge's model (Haiku 5.5) is also Fast's, so it is
   // probably down too: answer on the next tier up whose model is a different one.
@@ -323,7 +327,7 @@ export async function* runTurn(
   const scenarioLabel = SCENARIOS[plan.scenario].label;
   // Nothing to do with the fab or with work: the app answers this itself, and no model is asked.
   if (plan.offTopic) {
-    yield { type: 'off_topic', ...plan.offTopic, text: plan.offTopic.final ? OFF_TOPIC_REPLY : OFF_TOPIC_ASK, examples: OFF_TOPIC_EXAMPLES };
+    yield { type: 'off_topic', ...plan.offTopic, text: plan.offTopic.final ? OFF_TOPIC_REPLY : OFF_TOPIC_ASK };
     yield { type: 'done', steps: 0, usage, spent: 0 };
     return;
   }

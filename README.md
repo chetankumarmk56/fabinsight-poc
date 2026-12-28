@@ -144,16 +144,16 @@ qualification.
 
 ## What it answers
 
-The app answers questions about the fab, MES and manufacturing, everyday work help that is only lightly related (an email about late lots, an Excel formula, a unit conversion), and greetings. A message that clearly has nothing to do with the fab or with work gets a fixed reply with three example questions, and **no answering model is called**. In doubt, the question goes through.
+The app answers questions about the fab, MES and manufacturing, everyday work help that is only lightly related (an email about late lots, an Excel formula, a unit conversion), and greetings. A message that clearly has nothing to do with the fab or with work gets a short fixed reply with its off-topic score out of 10, and **no answering model is called**. In doubt, the question goes through.
 
-- **When it is sure (a chance of 85% or more),** that is the end of it: the reply has no way past.
-- **When it is less sure (70 to 85%),** the app asks "Is this about work?". The button under it, **This is work-related**, sends the same question on without the check (typing "work-related" does the same). It is in the chat only once. The answering model still follows its own rule, so it may decline something clearly unrelated.
+- **When it is sure (a chance of 85% or more, a score of 8.5),** that is the end of it: the reply has no way past.
+- **When it is less sure (70 to 85%),** the app says it is not sure the message is about work. The button under it, **This is work-related**, sends the same question on without the check (typing "work-related" does the same). It is in the chat only once. The answering model still follows its own rule, so it may decline something clearly unrelated.
 - **When:** while the question is sized up, so before the "which model?" card, the budget and any answer. Picking a model in the menu makes no difference. A question that got through is not checked again when it is retried in the same chat.
-- **The AI judge decides:** a second small Haiku call beside the scoring call (about $0.0001; both run at once, so it adds little or no wait). The judge's own instructions are untouched, so its scores don't move. On test messages it had never seen, it caught 357 of 360 off-topic ones (99.2%).
-- **Sure or not:** Haiku gives no percentage, so its "no" is final only when the fine-tuned model is at 85% or more too. Otherwise the app asks.
-- **While the judge is down (or off, `POC_SELECTOR=model`):** the fine-tuned model decides, with no model call. It caught 144 of 157 new, mostly short ones (91.7%).
-- **Real questions wrongly turned away:** the fine-tuned model, 8 of the 1,981 held-out ones (0.4%). Haiku, 10 of the 1,713 it was tried on (0.6%; the rest were left out to stay within the judge's spending limit). Of the 808 MES questions, Haiku turned away none and the fine-tuned model one ("can you make coffee lol"). Several of those few really are off topic ("who won the euros in 2024"). Five of the fine-tuned model's 8 are at 85% or more, so they get no button; the person has to reword the question.
-- **What gets past it:** the answering model has the same rule in its instructions. Of the 29 questions the fine-tuned model let through, it declined 28. A message that mixes work with something else gets its work part answered.
+- **The fine-tuned model decides,** with no model call, whether the AI judge is on or not. On 450 new messages, many of them very short (28 December 2026), it turned away 187 of 200 unrelated ones, 8 of them with the button, and 7 of 250 work ones, 1 with the button. Those are mostly short follow-ups and greetings in Hindi and other languages ("samajh nahi aaya").
+- **`POC_TOPIC_CHECK=judge`** has Haiku decide instead while the judge is on, as from 23 to 24 December 2026: a second small call beside the scoring call (about $0.0001). On an earlier 400 messages, half of them tricky, it turned away 178 of 200 unrelated ones, 42 of them with the button, and 6 of 200 work ones. `POC_SELECTOR=llm` always uses it, as the fine-tuned model doesn't run there.
+- **Sure or not, with Haiku:** it gives no percentage, so its "no" is final only when the fine-tuned model is at 85% or more too. Otherwise the app asks.
+- **Jokes and small personal chat** ("tell me a joke", "are you single") and insults count as unrelated. Greetings and thanks don't.
+- **What gets past it:** the answering model has the same rule in its instructions. A message that mixes work with something else gets its work part answered.
 - **If the check can't run,** the question goes through. `POC_TOPIC_CHECK=off` switches the check off; the rule in the instructions stays.
 
 The code is in [src/agent/topic.ts](src/agent/topic.ts); [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md#is-it-about-work-at-all) explains the fine-tuned model's part.

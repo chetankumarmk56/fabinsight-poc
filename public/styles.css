@@ -279,11 +279,15 @@ details[open]::details-content { block-size: auto; }
 }
 .error-actions button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
 .error-actions button:hover { border-color: var(--ink); }
-/* Turned away as off topic: the app's own reply, a button that sends the question on, and example questions */
+/* Turned away as off topic: the app's own reply, its score, and a button that sends the question on */
 .off-topic { margin: 2px 0 8px; }
-.off-topic p { margin: 0 0 12px; max-width: 62ch; line-height: 1.55; }
+.off-topic p { margin: 0 0 12px; max-width: 72ch; line-height: 1.55; }
+/* how off topic the question is, out of 10; the mark on the bar is where questions start to be turned away */
+.topic-score { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 14px; font-size: var(--t-12); color: var(--ink-2); }
+.topic-score strong { color: var(--ink); }
+.topic-bar { position: relative; width: 72px; height: 4px; border-radius: 2px; background: linear-gradient(var(--amber) 0 0) 0 / var(--score) 100% no-repeat var(--die-blank); }
+.topic-bar::after { content: ""; position: absolute; left: var(--limit); top: -2px; width: 2px; height: 8px; background: var(--ink); }
 .off-topic .error-actions { margin: 0 0 16px; }
-.off-topic .chips { max-width: 460px; }
 /* the judge and the fine-tuned model differ, or it is too close to call: the person picks one */
 .choice-card { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 14px 16px; margin: 8px 0; font-size: var(--t-14); }
 .choice-card p { margin: 0 0 12px; max-width: 72ch; line-height: 1.5; }

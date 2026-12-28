@@ -13,6 +13,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Conversation, runTurn, type AgentEvent, type ModelMode, type TurnRecord } from '../src/agent/agent.ts';
 import { handleRequest } from '../src/agent/app.ts';
 import { predictTuned } from '../src/agent/model-select-tuned.ts';
+import { topicScore } from '../src/agent/topic.ts';
 import type { Selector } from '../src/agent/model-select.ts';
 import { systemPrompt } from '../src/agent/prompt.ts';
 import type { LlmConfig } from '../src/agent/llm.ts';
@@ -59,7 +60,7 @@ function fakeLlm(selector: Selector, topic: () => unknown = never, scores: () =>
 }
 const fab = { url: 'test', kind: 'builtin', tools: [], serverName: 'test', instructions: '', status: 'connected', error: null, connect: async () => {} } as unknown as FabSource;
 const turn = (user: string, events: AgentEvent[] = []): TurnRecord => ({ user, at: new Date().toISOString(), events });
-const OFF_EVENT: AgentEvent = { type: 'off_topic', by: 'model', final: false, text: '', examples: [] };
+const OFF_EVENT: AgentEvent = { type: 'off_topic', by: 'model', final: false, text: '' };
 const FINAL_EVENT: AgentEvent = { ...OFF_EVENT, final: true };
 
 /** What a question leads to, stopping before any answering call: "off_topic", "model" or "model_choice". */
@@ -85,7 +86,7 @@ const ALLOWED: Record<string, [string, string[]?][]> = {
 };
 const OFF = ['who won the football match last night', 'Plan me a 5 day holiday in Italy with my family', 'write a poem about the moon', 'best recipe for chocolate cake'];
 /** The fine-tuned model gives these a 70 to 85% chance of being off topic. */
-const NOT_SURE = ['i would like to buy a used CNC machine for our small shop', 'my back hurts from standing all day', 'what can you do for the solar line?'];
+const NOT_SURE = ['biryani for the team', 'interview questions', 'resume tips'];
 
 test('judge off: the fine-tuned model lets work through and turns away the rest, with no model call', async () => {
   for (const [kind, cases] of Object.entries(ALLOWED)) {
@@ -94,16 +95,29 @@ test('judge off: the fine-tuned model lets work through and turns away the rest,
   for (const q of OFF) {
     const evs = await outcome(fakeLlm('model').llm, q);
     assert.deepEqual(evs.map((e) => e.type), ['off_topic', 'done'], q);
-    assert.ok(evs[0]!.type === 'off_topic' && evs[0]!.by === 'model' && evs[0]!.examples.length >= 2);
+    assert.ok(evs[0]!.type === 'off_topic' && evs[0]!.by === 'model');
+    const { score, rejectFrom, text } = evs[0]! as Extract<AgentEvent, { type: 'off_topic' }>;
+    assert.ok(score! >= rejectFrom! && score! <= 10 && rejectFrom === 8.5, `${q}: ${score}`);
+    assert.ok(!text.includes('\n') && /MES or work/.test(text) && !/fab/i.test(text), 'one statement, no "fab"');
     assert.ok(evs[1]!.type === 'done' && evs[1]!.spent === 0);
   }
 });
 
-test('from 85% the answer is no; from 70 to 85% the app asks whether it is work', async () => {
+test('the score out of 10 never reaches the limit before the chance does', () => {
+  assert.deepEqual([0.7, 0.8499, 0.85, 0.934, 1].map(topicScore), [7, 8.4, 8.5, 9.3, 10]);
+});
+
+test('from 85% the answer is no; from 70 to 85% the app asks whether it is work', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   const said = async (llm: LlmConfig, q: string) => {
     const [ev] = await outcome(llm, q);
     assert.ok(ev!.type === 'off_topic', q);
     assert.equal(/This is work-related/.test(ev.text), !ev.final, 'the reply names the button only when it is there');
+    // The score people see agrees with what happened; the judge's "no" has none.
+    assert.equal(ev.score != null, ev.by === 'model');
+    if (ev.score != null) assert.equal(ev.score >= ev.rejectFrom!, ev.final);
+    assert.equal(/work environment/.test(ev.text), !!ev.final, 'said only when turned away');
     return ev.final;
   };
   for (const q of OFF) assert.equal(await said(fakeLlm('model').llm, q), true, q);
@@ -119,12 +133,19 @@ test('from 85% the answer is no; from 70 to 85% the app asks whether it is work'
   assert.equal(await said(fakeLlm('llm', says('no')).llm, OFF[0]!), false); // no fine-tuned model beside it
 });
 
+test('very short messages: unrelated ones are turned away, work ones that look like them go through', async () => {
+  for (const q of ['good movies', 'movies', 'good books', 'new phone', 'amazon offers']) assert.ok((await predictTuned(q)).offTopic!.chance >= 0.85, q);
+  for (const q of ['good film', 'bad film', 'wifi', 'christmas holiday', 'good yield', 'stock level']) assert.ok((await predictTuned(q)).offTopic!.chance < 0.7, q);
+});
+
 test('a change of subject after work questions is still turned away', async () => {
   const before = [turn('How many lots are on hold right now?'), turn('and for ETCH?')];
   assert.equal(await first(fakeLlm('model').llm, OFF[0]!, { before }), 'off_topic');
 });
 
-test('judge on: its topic call decides, and only a clear "no" stops the question', async () => {
+test('POC_TOPIC_CHECK=judge: its topic call decides, and only a clear "no" stops the question', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   for (const [topic, want] of [['yes', 'model'], ['unsure', 'model'], ['no', 'off_topic']] as const) {
     assert.equal(await first(fakeLlm('both', says(topic)).llm, OFF[0]!), want, topic);
   }
@@ -132,7 +153,9 @@ test('judge on: its topic call decides, and only a clear "no" stops the question
   assert.ok(ev!.type === 'off_topic' && ev.by === 'llm');
 });
 
-test('judge on: the topic call sees the earlier questions, but not the ones that were turned away', async () => {
+test('POC_TOPIC_CHECK=judge: the topic call sees the earlier questions, but not the ones that were turned away', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   const { llm, sent } = fakeLlm('both', says('yes'));
   await outcome(llm, 'why?', { before: [turn('Which tools are down?'), turn('who won the match', [OFF_EVENT])] });
   assert.equal(sent.length, 1);
@@ -150,6 +173,8 @@ test('a model picked in the menu makes no difference, and the check comes before
 });
 
 test('the topic call fails: the fine-tuned model decides instead; if that can\'t run either, the question goes through', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   t.mock.method(console, 'warn', () => {});
   for (const broken of [down, () => ({ stop_reason: 'refusal', parsed_output: null })]) {
     assert.equal(await first(fakeLlm('both', broken).llm, OFF[0]!), 'off_topic');
@@ -166,6 +191,8 @@ test('the topic call fails: the fine-tuned model decides instead; if that can\'t
 });
 
 test('the judge is down: the fine-tuned model decides, and for the next minute the topic call is not tried', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   t.mock.method(console, 'warn', () => {});
   const { llm, sent } = fakeLlm('both', down, down);
   assert.equal(await first(llm, OFF[0]!), 'off_topic');
@@ -185,7 +212,9 @@ test('"Which model?" comes after the check, and the pick is not checked again', 
   assert.equal(await first(llm, OFF[0]!, { mode: 'standard', picked: true }), 'off_topic');
 });
 
-test('"This is work-related" sends the question on without the check, judge on or off', async () => {
+test('"This is work-related" sends the question on without the check, judge on or off', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   const saysNo = () => fakeLlm('both', says('no'));
   for (const make of [() => fakeLlm('model'), saysNo]) {
     const { llm, sent } = make();
@@ -202,12 +231,23 @@ test('"This is work-related" sends the question on without the check, judge on o
   }
 });
 
-test('a question that got through is not checked again on a retry, and counts as an earlier question', async () => {
+test('a question that got through is not checked again on a retry, and counts as an earlier question', async (t) => {
+  process.env.POC_TOPIC_CHECK = 'judge';
+  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   const sentOn = turn(OFF[1]!, [OFF_EVENT, { type: 'model' } as AgentEvent]);
   assert.equal(await first(fakeLlm('model').llm, OFF[1]!, { mode: 'standard', budget: 1, before: [sentOn] }), 'model');
   const { llm, sent } = fakeLlm('both', says('yes'));
   await outcome(llm, 'why?', { before: [sentOn] });
   assert.match(sent[0]!, /holiday in Italy/);
+});
+
+test('judge on, as normal: the fine-tuned model says what is off topic, and Haiku is not asked about it', async () => {
+  const { llm, sent } = fakeLlm('both', says('yes'));
+  assert.equal(await first(llm, OFF[0]!), 'off_topic');
+  assert.equal(await first(llm, 'How many lots are on hold right now?'), 'model');
+  const [ev] = await outcome(llm, OFF[1]!);
+  assert.ok(ev!.type === 'off_topic' && ev.by === 'model' && ev.final);
+  assert.equal(sent.length, 0);
 });
 
 test('POC_TOPIC_CHECK=off: nothing is turned away, and no topic call is made', async () => {
@@ -252,6 +292,6 @@ test('the agent\'s own instructions carry the rule too, and stay the same from c
 // "How's the weather?" used to slip through: one word carries the subject, and the rest reads like small talk or work.
 test('the fine-tuned model tells short private questions from work ones asked the same way', async () => {
   const blocks = async (q: string) => (await predictTuned(q)).offTopic!.blocks;
-  for (const q of ["how's the weather?", 'what is the weather today', 'will it rain tomorrow?', 'who won the match yesterday']) assert.equal(await blocks(q), true, q);
-  for (const q of ["how's the yield?", "how's it going?", 'is it hot in bay 3', "who's on shift", 'tell me a joke', 'why?', 'Status of lot L26055 and what is the weather in Pune?']) assert.equal(await blocks(q), false, q);
+  for (const q of ["how's the weather?", 'what is the weather today', 'will it rain tomorrow?', 'who won the match yesterday', 'tell me a joke', 'layer cut or step cut for round face', 'are you single', 'what is a noun', 'my tap is leaking at home']) assert.equal(await blocks(q), true, q);
+  for (const q of ["how's the yield?", "how's it going?", 'is it hot in bay 3', "who's on shift", 'thanks!', 'good night', 'go on', 'my boss is rude', 'my kid has fever, can I work from home tomorrow', 'why?', 'Status of lot L26055 and what is the weather in Pune?']) assert.equal(await blocks(q), false, q);
 });

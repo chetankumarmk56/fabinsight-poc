@@ -1,9 +1,10 @@
 // Is this question for this app at all? Checked while the question is sized up, before anything is answered: a message
 // that clearly has nothing to do with the fab or with work gets a fixed reply from the app, and no answering call is made.
 //
-//   AI judge on:            its own small Haiku call, alongside the scoring call. The judge's instructions are left alone:
-//                           a question about topics in there could shift its scores, and with them the model Auto picks.
-//   AI judge off or down:   the fine-tuned model's "topic" head (topic.json, model-select-tuned.ts), no model call.
+//   Normally:               the fine-tuned model's "topic" head (topic.json, model-select-tuned.ts), no model call.
+//   POC_TOPIC_CHECK=judge:  while the AI judge is on, its own small Haiku call instead, alongside the scoring call. The
+//                           judge's instructions are left alone: a question about topics in there could shift its scores.
+//                           Also with POC_SELECTOR=llm, where the fine-tuned model doesn't run.
 //
 // In doubt the question goes through, and so it does when neither gives an answer: refusing a real question is worse
 // than answering a stray one, and the agent's own instructions (prompt.ts) still turn away what gets past.
@@ -17,12 +18,20 @@ import type { LlmConfig } from './llm.ts';
 
 /** POC_TOPIC_CHECK=off answers everything, as before 23 December 2026. */
 export const topicCheckOn = () => process.env.POC_TOPIC_CHECK !== 'off';
+/** POC_TOPIC_CHECK=judge asks Haiku whether a question is off topic, as from 23 to 24 December 2026. Otherwise the fine-tuned model says. */
+export const topicByJudge = () => process.env.POC_TOPIC_CHECK === 'judge';
 
 /**
  * The fine-tuned model's chance of off topic from which a question it (or the judge) turns away can't be sent on. The
- * judge gives no chance of its own, so with the judge on both must say so; without the model's chance, the app asks.
+ * judge gives no chance of its own, so when it is asked both must say so; without the model's chance, the app asks.
  */
 export const FINAL_FROM = 0.85;
+
+/**
+ * The chance as the score out of 10 that people see: 0.934 is 9.3. Cut, not rounded, so that a question the app only
+ * asks about (0.849) never shows the score that turns one away (8.5).
+ */
+export const topicScore = (chance: number) => Math.floor(chance * 100 + 1e-9) / 10;
 
 const Topic = z.object({ any_part_for_this_chat: z.enum(['yes', 'unsure', 'no']) });
 export type Topic = 'work' | 'unsure' | 'unrelated';
@@ -72,7 +81,6 @@ export async function askTopic(llm: LlmConfig, question: string, earlier: string
 }
 
 /** What the app says instead of an answer: when it is sure, and when it asks. */
-export const OFF_TOPIC_REPLY = 'I only answer questions about FAB-7, its MES data and the work around it, so I can’t help with this one.';
+export const OFF_TOPIC_REPLY = 'Sorry, I can’t answer this as it isn’t related to work. This is a work environment, so please ask only MES or work questions.';
 export const OFF_TOPIC_ASK =
-  'Is this about work? I answer questions about FAB-7, its MES data and the work around it, and this doesn’t look like one. If it is, press “This is work-related” and it goes through.';
-export const OFF_TOPIC_EXAMPLES = ['How many lots are on hold right now?', 'Which tools are down, and for how long?', 'Explain OEE with a small example'];
+  'I’m not sure this is about work. If it is, please press “This is work-related”.';

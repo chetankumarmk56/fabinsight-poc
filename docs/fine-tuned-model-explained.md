@@ -279,7 +279,7 @@ The rest of this section was measured on 24 December, with that day's rules.
 - **Measured** through the app's own code with the judge's saved answers. In the live app the judge can answer slightly differently each time: it agrees with itself on 95–97% of questions.
 ### Is it about work at all?
 
-Added on 23 December 2026. The app only answers questions about the fab, manufacturing and work. While the judge is down or off, this model decides that too, with one more small head, the **topic head** (`topic.json`).
+Added on 23 December 2026. The app only answers questions about the fab, manufacturing and work. This model decides that too (since 24 December also while the AI judge is on), with one more small head, the **topic head** (`topic.json`).
 
 - **It reads the middle of the model, not the end.** The five heads read the 768 numbers that come out at the end. Training bent those towards how hard a question is, and what it is about got lost: a topic head on them caught only about 80% of off-topic messages. Halfway through (after layer 6 of 12) the subject is still there.
 - **The model itself didn't change.** The head was trained on its own, and the model's files are the same byte for byte; a 145-byte extra part makes the middle layer readable. On 1,578 test questions, every score is the same as before, so the tier picks are too.
@@ -287,7 +287,10 @@ Added on 23 December 2026. The app only answers questions about the fab, manufac
 - **Retrained the same evening.** The first version let short everyday questions through ("how's the weather?", "will it rain tomorrow?"): one word carries the subject, the rest reads like small talk, and two such questions had been left marked as work. About 1,190 short examples were added, with private and work subjects in the same sentence shapes ("how's the weather", "how's the yield").
 - **It reads the new question by itself.** After a few work questions, a change of subject reads like more work. A bare "why?" says nothing about its subject, so it goes through.
 - **It turns a question away from a 70% chance.** Lower catches more and turns away more real work.
-- **From 85% there is no way past; from 70 to 85% the app asks** "Is this about work?", with a button that sends the question on (`FINAL_FROM` in `src/agent/topic.ts`). Most blocks are sure ones: of the 144 caught below, 132 are at 85% or more and 12 get the button.
+- **From 85% there is no way past; from 70 to 85% the app asks** whether it is about work, with a button that sends the question on (`FINAL_FROM` in `src/agent/topic.ts`). Most blocks are sure ones: of the 144 caught below, 132 are at 85% or more and 12 get the button.
+
+- **Retrained on 24 December 2026,** from where it was, on about 10,400 examples: some 8,300 new ones, among them about 1,700 pairs that share words but not their answer ("my wife had a baby, how many days leave do I get" and "my wife had a baby, suggest a nice name"), and about 2,100 older work questions. Jokes, insults and personal chat with the app now count as off topic. On 450 new messages, off-topic ones getting through fell from 45 of 200 to 11, and work ones turned away from 26 of 250 to 12. It is weakest on short Hindi follow-ups, as the model underneath is an English one.
+- **Retrained on 28 December 2026** with about 850 more examples of one to five words, half work and half not, as very short messages were its weak spot ("good movies" got the button, "good books" went through). On 216 new short messages, off-topic ones getting through fell from 16 of 102 to 5, and work ones turned away from 9 of 114 to 2. The 450 messages above stayed about level: 13 of 200 get through and 7 of 250 are turned away. The table and notes below are for the version before it.
 
 | On messages it had never seen | Result |
 |---|---|
