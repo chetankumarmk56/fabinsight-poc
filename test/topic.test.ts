@@ -13,7 +13,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Conversation, runTurn, type AgentEvent, type ModelMode, type TurnRecord } from '../src/agent/agent.ts';
 import { handleRequest } from '../src/agent/app.ts';
 import { predictTuned } from '../src/agent/model-select-tuned.ts';
-import { topicScore } from '../src/agent/topic.ts';
+import { keyPart, offTopicAsk, offTopicReply, topicScore } from '../src/agent/topic.ts';
 import type { Selector } from '../src/agent/model-select.ts';
 import { systemPrompt } from '../src/agent/prompt.ts';
 import type { LlmConfig } from '../src/agent/llm.ts';
@@ -103,6 +103,17 @@ test('judge off: the fine-tuned model lets work through and turns away the rest,
   }
 });
 
+test('the reply names the subject in the message\'s own words, or says "this"', () => {
+  for (const [q, want] of [
+    ['tell me a joke', 'joke'], ['book me a biryani', 'biryani'], ["how’s the weather?", 'weather'], ['where can I buy a new phone', 'phone'],
+    ['who won the football match last night', 'football match'], ['best recipe for chocolate cake', 'recipe for chocolate cake'], ['Gift for my manager!', 'Gift for my manager'],
+    ['resume tips', 'resume tips'], ['good movies', 'movies'], ['who are you', null], ['?', null], ['plan me a 5 day holiday in Italy with my whole family', null], ['x'.repeat(80), null],
+  ] as const) assert.equal(keyPart(q), want, q);
+  assert.match(offTopicReply('tell me a joke'), /can’t help with “joke”, as it isn’t related to MES or work/);
+  assert.match(offTopicReply('who are you'), /can’t help with this, as/);
+  assert.match(offTopicAsk('resume tips'), /not sure “resume tips” is related to MES or work/);
+});
+
 test('the score out of 10 never reaches the limit before the chance does', () => {
   assert.deepEqual([0.7, 0.8499, 0.85, 0.934, 1].map(topicScore), [7, 8.4, 8.5, 9.3, 10]);
 });
@@ -117,7 +128,7 @@ test('from 85% the answer is no; from 70 to 85% the app asks whether it is work'
     // The score people see agrees with what happened; the judge's "no" has none.
     assert.equal(ev.score != null, ev.by === 'model');
     if (ev.score != null) assert.equal(ev.score >= ev.rejectFrom!, ev.final);
-    assert.equal(/work environment/.test(ev.text), !!ev.final, 'said only when turned away');
+    assert.equal(/^Sorry/.test(ev.text), !!ev.final, 'said only when turned away');
     return ev.final;
   };
   for (const q of OFF) assert.equal(await said(fakeLlm('model').llm, q), true, q);

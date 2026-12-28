@@ -144,7 +144,7 @@ qualification.
 
 ## What it answers
 
-The app answers questions about the fab, MES and manufacturing, everyday work help that is only lightly related (an email about late lots, an Excel formula, a unit conversion), and greetings. A message that clearly has nothing to do with the fab or with work gets a short fixed reply with its off-topic score out of 10, and **no answering model is called**. In doubt, the question goes through.
+The app answers questions about the fab, MES and manufacturing, everyday work help that is only lightly related (an email about late lots, an Excel formula, a unit conversion), and greetings. A message that clearly has nothing to do with the fab or with work gets a short reply from the app, which repeats the key part of the message ("joke" for "tell me a joke") and shows its off-topic score out of 10, and **no answering model is called**. In doubt, the question goes through.
 
 - **When it is sure (a chance of 85% or more, a score of 8.5),** that is the end of it: the reply has no way past.
 - **When it is less sure (70 to 85%),** the app says it is not sure the message is about work. The button under it, **This is work-related**, sends the same question on without the check (typing "work-related" does the same). It is in the chat only once. The answering model still follows its own rule, so it may decline something clearly unrelated.

@@ -80,7 +80,33 @@ export async function askTopic(llm: LlmConfig, question: string, earlier: string
   }
 }
 
-/** What the app says instead of an answer: when it is sure, and when it asks. */
-export const OFF_TOPIC_REPLY = 'Sorry, I can’t answer this as it isn’t related to work. This is a work environment, so please ask only MES or work questions.';
-export const OFF_TOPIC_ASK =
-  'I’m not sure this is about work. If it is, please press “This is work-related”.';
+/** Words that say nothing about a message's subject: dropped from its start and its end, never from the middle. */
+const FILLER = new Set((
+  "a an the this that these those it its it's me my i i'm i've we us our you your he she they is are was were am be been do does did have has had can could will would shall should may might " +
+  "please pls plz hi hello hey tell give show get find make write book order buy suggest recommend want need know say explain plan help let let's play sing " +
+  "what what's whats who who's where where's when which why how how's hows to for of in on at with from by about and or some any " +
+  "good best nice great new going go like won today tonight tomorrow yesterday now last night"
+).split(' '));
+
+/**
+ * The part of a message that names its subject, in its own words: "tell me a joke" gives "joke". Null when nothing is
+ * left, or more than fits in a short reply.
+ */
+export function keyPart(question: string): string | null {
+  const words = question.trim().split(/\s+/).map((w) => w.replace(/^["'“”‘(]+|["'“”’).,!?;:]+$/g, '')).filter(Boolean);
+  const filler = (w: string) => FILLER.has(w.toLowerCase().replace(/’/g, "'"));
+  while (words.length && filler(words[0]!)) words.shift();
+  while (words.length && filler(words.at(-1)!)) words.pop();
+  const part = words.join(' ');
+  return part && words.length <= 6 && part.length <= 60 ? part : null;
+}
+
+/** What the app says instead of an answer, naming the message's subject: when it is sure, and when it asks. */
+export const offTopicReply = (question: string) =>
+  `Sorry, I can’t help with ${named(question)}, as it isn’t related to MES or work. I’m happy to help with lots, tools, holds, yield or other work questions.`;
+export const offTopicAsk = (question: string) =>
+  `I’m not sure ${named(question)} is related to MES or work. If it is, please press “This is work-related”.`;
+const named = (question: string) => {
+  const part = keyPart(question);
+  return part ? `“${part}”` : 'this';
+};

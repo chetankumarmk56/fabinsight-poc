@@ -336,10 +336,10 @@ function assistantView(live) {
       if (ev.score != null) { // not in older chats, nor when the judge decided
         const score = el('div', 'topic-score');
         const bar = el('span', 'topic-bar');
-        bar.setAttribute('aria-hidden', 'true'); // the text says the same
+        bar.setAttribute('aria-hidden', 'true'); // the number beside it says the same; the mark is where a question is turned away
         bar.style.setProperty('--score', `${ev.score * 10}%`);
         bar.style.setProperty('--limit', `${ev.rejectFrom * 10}%`);
-        score.append(el('span', '', 'Off-topic score'), bar, el('strong', '', `${ev.score.toFixed(1)}/10`), el('span', '', `(rejected from ${ev.rejectFrom.toFixed(1)})`));
+        score.append(el('span', '', 'Off-topic score'), bar, el('strong', '', `${ev.score.toFixed(1)}/10`));
         box.append(score);
       }
       if (!ev.final) {

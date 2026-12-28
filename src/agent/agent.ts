@@ -7,7 +7,7 @@ import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { assessQuestion, judgeIsResting } from './model-select.ts';
-import { askTopic, FINAL_FROM, OFF_TOPIC_ASK, OFF_TOPIC_REPLY, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
+import { askTopic, FINAL_FROM, offTopicAsk, offTopicReply, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
 import {
   ASK_WHEN_AGREED_FROM, AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type AutoTier, type Dimensions, type Scenario, type Workload,
@@ -327,7 +327,7 @@ export async function* runTurn(
   const scenarioLabel = SCENARIOS[plan.scenario].label;
   // Nothing to do with the fab or with work: the app answers this itself, and no model is asked.
   if (plan.offTopic) {
-    yield { type: 'off_topic', ...plan.offTopic, text: plan.offTopic.final ? OFF_TOPIC_REPLY : OFF_TOPIC_ASK };
+    yield { type: 'off_topic', ...plan.offTopic, text: plan.offTopic.final ? offTopicReply(userText) : offTopicAsk(userText) };
     yield { type: 'done', steps: 0, usage, spent: 0 };
     return;
   }
