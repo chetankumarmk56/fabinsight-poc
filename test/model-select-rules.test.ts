@@ -30,7 +30,7 @@ const CASES: Case[] = [
   { q: 'Break down defects by step and defect type for SENSOR-90', scenario: 'lookup', tier: 'lookup', scores: [2, 2, 2, 1] },
   // Analysis, root cause, and the three kinds of file.
   { q: 'Where is the bottleneck in the line right now?', scenario: 'analysis', tier: 'standard' },
-  { q: 'Which lots are at risk of missing their due date, and which should we expedite?', scenario: 'analysis', tier: 'standard' },
+  { q: 'Which lots are at risk of missing their due date, and which should we expedite?', scenario: 'analysis', tier: 'deep' },
   { q: 'Why did probe yield dip last week?', scenario: 'root_cause', tier: 'deep' },
   { q: 'PMIC-180 yield has been below target for two weeks. Find the root cause: check defects, the tools the low-yield lots ran on, and any holds.', scenario: 'root_cause', tier: 'deep', scores: [5, 4, 3, 1] },
   { q: 'Export all open holds to Excel', scenario: 'export', tier: 'standard', scores: [2, 2, 4, 1] },
@@ -64,7 +64,7 @@ const CASES: Case[] = [
   { q: 'how many lots are past due by more than 2 days', scenario: 'lookup', tier: 'lookup', scores: [1, 1, 1, 1] }, // a threshold, not a comparison
   { q: 'Is cycle time trending up?', scenario: 'analysis', tier: 'standard' },
   { q: 'Are we going to hit our wafer out target this week?', scenario: 'analysis', tier: 'standard', scores: [3, 3, 2, 1] },
-  { q: 'Where should maintenance focus next week?', scenario: 'analysis', tier: 'standard', scores: [4, 4, 3, 1] },
+  { q: 'Where should maintenance focus next week?', scenario: 'analysis', tier: 'deep', scores: [4, 4, 3, 1] },
   { q: 'Should we stop running RF-65 on ETC03 for now?', scenario: 'analysis', tier: 'standard', scores: [4, 3, 3, 1] },
   { q: 'Give me a page I can refresh to see equipment health', scenario: 'dashboard', tier: 'standard' },
   { q: 'Can you make me a file with the scanner downtime events?', scenario: 'export', tier: 'standard' },

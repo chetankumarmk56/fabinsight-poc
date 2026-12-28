@@ -21,7 +21,7 @@ flowchart TD
   S --> T
   T --> F["Fast (Haiku): below 1.8"]
   T --> B["Balanced (Sonnet): in between"]
-  T --> D["Deep (Opus): 3.1 and above, or root cause from 2.6"]
+  T --> D["Deep (Opus): 3.0 and above"]
 ```
 
 ## In short
@@ -33,7 +33,7 @@ flowchart TD
 - **What the fine-tuned model learned:** to fill in the same sheet the judge would. The same formula then picks the model.
 
 So "classifying" a question is really five small classifications plus one formula:
-1. **Scenario:** one of 7 kinds.
+1. **Scenario:** one of 7 kinds. (Since 28 December 2026 the judge can name three more, which this model hasn't learned.)
 2. **Reasoning:** 1–5.
 3. **Subtasks:** 1–5.
 4. **Output:** 1–5.
@@ -55,14 +55,16 @@ Input size is the one part that isn't learned: it's measured from the question's
 
 **The formula** ([src/agent/budget.ts](../src/agent/budget.ts)): weighted score = 0.3 × reasoning + 0.25 × subtasks + 0.2 × output + 0.15 × context + 0.1 × input.
 - **Below 1.8:** Fast (Haiku).
-- **3.1 and above:** Deep (Opus). A **root-cause** question is already Deep from 2.6.
+- **3.0 and above:** Deep (Opus). When the judge says the work is on a **long document**, or a **rollout** (building something and putting it live), it is already Deep from 2.2.
 - **In between:** Balanced (Sonnet).
 
 Until 15 December 2026, Deep started at 3.0 for every question. Many questions scored right beside that line, so one point on one score changed the tier. It then moved to 3.4, where fewer questions fall, with root-cause questions kept on the strongest model from 2.6. On 23 December it came down to 3.1: on an outside set of 1,700 MES prompts with their own labels, 3.4 sent most of the planning and review work labelled Opus to Balanced. The model matches 80.1% of those labels at 3.1, against 68.4% at 3.4, and agrees with the judge about 1 point less often on our own test questions (87.1%, from 88.1%).
 
+On 28 December it went back to 3.0, and root-cause questions lost their own line at 2.6, which had sent simple "which step is slowest?" questions to Opus. Questions close to the line are now less of a problem than in early December, because the app asks when it isn't sure.
+
 **Context counts only for a real follow-up** (a score of 4 or 5). After unrelated questions in the same chat, the judge gives 1, 2 or 3 more or less at random, so those all count as 1. A question therefore gets about the same tier late in a chat as in a new one.
 
-**Scenario** affects the tier only for root-cause questions. It mostly shapes the dollar budget, through the expected number of data rounds and the answer's length. It's one of: greeting, lookup, analysis, root cause, export, dashboard, deck.
+**Scenario** affects the tier only for document and rollout work, which only the judge names. It mostly shapes the dollar budget, through the expected number of data rounds and the answer's length. From this model it's one of: greeting, lookup, analysis, root cause, export, dashboard, deck. The judge can also say document, config or rollout.
 
 **Input size** is worked out, not learned. Tokens are estimated as characters ÷ 3.6, then:
 
@@ -183,7 +185,7 @@ These are the actual chances from the model in the app (round 9).
 | Context | 1 = 92.6% | 1 |
 | Input | 10 tokens (measured) | 1 |
 
-Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cause question and scores above 2.6, so it's **Deep (Opus)**. Asked three times, the real judge said 4-3-3 every time: 2.8, which is also Deep, so they agree. Under the old rule (Deep from 3.0 for everything) this was a miss, because the model's one different point, subtasks 4 instead of 3, crossed the line. Most misses look like that: one point on one score, right beside a cut-off.
+Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. That is above 3.0, so it's **Deep (Opus)**. Asked three times on 28 December, the real judge gave the same scores twice, and once gave subtasks 3 instead of 4. That makes 2.8, which is Balanced, so that time the app would show the card. Most differences look like that: one point on one score, right beside a cut-off.
 
 **"and for ETCH?"** after "How many lots are on hold right now?"
 - **What it reads:** the word pieces are `how many lots are on hold right now ? | and for etc ##h ?`.
@@ -200,6 +202,7 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 
 - **Judge and model pick the same tier:** that tier's model answers.
 - **They pick different tiers:** the app asks you which of the two to use. See "With the judge" below.
+- **They pick the same tier, but this model gives another at least a 30% chance:** the app asks too (since 28 December 2026).
 - **Judge down:** the model decides for the next minute. Fast picks step up to Balanced, because Haiku is probably down too.
 - **Judge off** (`POC_SELECTOR=model`): the model decides alone.
 - **Model can't run:** the judge decides alone. If the judge is down too, the default model answers.
@@ -215,7 +218,8 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 | Both together | 1,125 | 87.1% | 96.1% |
 | Rounds 1 and 2 | 856 | 90.4% | 97.7% |
 
-- **These are with Deep from 3.1.** With 3.4, the line until 23 December 2026, they were 90.2%, 90.7%, 82.6%, 88.1% and 91.5%; older documents and reports quote those.
+- **These are with the lines used from 23 to 28 December 2026** (Deep from 3.1, root cause from 2.6). With today's lines they are 87.6% for MES, 81.4% for general, 85.9% for both and 88.7% for rounds 1 and 2. (The second row wasn't measured again.) The judge's saved answers are from before it knew the three new kinds.
+- **Earlier still:** with 3.4, the line until 23 December 2026, they were 90.2%, 90.7%, 82.6%, 88.1% and 91.5%; older documents and reports quote those.
 - **How sure these numbers are:** the same training from another random start scored 1.7 points lower on MES (88.5% against 90.2%, with the line at 3.4), so expect about 87–90% on your own questions, not exactly 89.4%.
 - **Before 15 December** the app's model scored 71.9% on the same MES questions. Better training data, the new Deep rule and the chat rule each closed part of the gap.
 - **Wrong by two tiers** (Fast instead of Deep, or the other way round) almost never happens.
@@ -224,7 +228,9 @@ Score = 0.3×4 + 0.25×4 + 0.2×3 + 0.15×1 + 0.1×1 = **3.05**. It's a root-cau
 
 ### When it asks you
 
-Added on 23 December 2026, for when the model decides alone. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.1, or 2.6 for a root cause), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
+Added on 23 December 2026, for when the model decides alone. A score right by a line can fall either way, so a guess there is often wrong. The app now works out how likely each tier is: every mix of scores the model thinks possible goes through the same scoring and the same lines (1.8 and 3.0), and the chances are added up. **If another tier has at least a 10% chance, the app asks** which of the two models to use, sends nothing until you pick, and prices the budget on your pick.
+
+Measured with the lines used until 28 December 2026 (Deep from 3.1, root cause from 2.6):
 
 | On the test questions | MES (808) | General (317) |
 |---|---|---|
@@ -242,7 +248,22 @@ Added on 23 December 2026, for when the model decides alone. A score right by a 
 
 ### With the judge
 
-Since 24 December 2026 the judge and this model both pick, and the app asks when they differ.
+Since 24 December 2026 the judge and this model both pick, and the app asks when they differ. Since 28 December it also asks when they agree but this model gives another tier at least a 30% chance (`POC_ASK_WHEN_AGREED_FROM`).
+
+**How often it is right, if the person picks the right one on the card.** How often the card shows is in brackets.
+
+| Prompts | Rules of 24 December | Rules of 28 December |
+|---|---|---|
+| **300 new ones, run once** | **83.3%** (16%) | **89.7%** (28%) |
+| 200 written earlier the same day | 90.5% (14%) | 98.5% (21%) |
+| 1,700 from a separate file, labelled by someone else | 91.4% (19%) | 98.5% (28%) |
+
+- **Trust the first row.** The new rules were made after studying the 200, and tuned on part of the 1,700.
+- **Of the 31 wrong ones in the 300,** 25 went to a bigger model than needed and 6 to a smaller one.
+- **The right answers for the 300 and the 200 come from AI labellers,** and nobody has checked them yet. Where both labellers were sure (169 of the 300), it was right on 97.6%.
+- **Someone who always takes the highlighted model** gets 80.7% on the 300, against 77.0% with the old rules.
+
+The rest of this section was measured on 24 December, with that day's rules.
 
 | | MES (808) | General (317) | A separate file, labelled by someone else (1,700) |
 |---|---|---|---|

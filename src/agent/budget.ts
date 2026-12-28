@@ -47,12 +47,15 @@ export interface Dimensions {
 }
 export const WEIGHTS: Dimensions = { reasoning: 0.3, subtasks: 0.25, output: 0.2, context: 0.15, input: 0.1 };
 /**
- * Weighted score below 1.8 -> Fast, 3.1 or more -> Deep, else Balanced. A root-cause question is Deep from 2.6: it needs
- * the strongest model most, and a simple "why is it on hold?" scores lower. Until 15 December 2026 everything was Deep
- * from 3.0, where many questions sat right on the line (data/experiments/finetune-2026-12-14/README.md, round 5); then
- * Deep was from 3.4 until 23 December, which sent too much planning and review work to Balanced.
+ * Weighted score below 1.8 -> Fast, 3.0 or more -> Deep, else Balanced. Work on a long document, and building something
+ * and putting it live, are Deep from 2.2: they need the strongest model but score low, as they read little fab data. Deep was
+ * from 3.4 between 15 and 23 December 2026 and from 3.1 until 28 December, which both sent too much planning and review
+ * work to Balanced. A root-cause question was Deep from 2.6 until 28 December, which sent simple "which step is slowest?"
+ * questions to Deep.
  */
-export const TIER_CUTS = { standard: 1.8, deep: 3.1, rootCauseDeep: 2.6 };
+export const TIER_CUTS = { standard: 1.8, deep: 3, rootCauseDeep: 3, bigJobDeep: 2.2 };
+/** Kinds of work that are Deep from `bigJobDeep`. Only the AI judge names them: the fine-tuned model never learned them. */
+const BIG_JOBS: ReadonlySet<Scenario> = new Set<Scenario>(['document', 'rollout']);
 
 export const clampScore = (n: unknown) => Math.min(5, Math.max(1, Math.round(Number(n) || 3)));
 export const estimateTokens = (text: string) => Math.ceil(text.length / 3.6);
@@ -74,7 +77,7 @@ export function weightedScore(d: Dimensions): number {
 }
 
 export function tierFor(score: number, scenario: Scenario): Tier {
-  const deep = scenario === 'root_cause' ? TIER_CUTS.rootCauseDeep : TIER_CUTS.deep;
+  const deep = BIG_JOBS.has(scenario) ? TIER_CUTS.bigJobDeep : scenario === 'root_cause' ? TIER_CUTS.rootCauseDeep : TIER_CUTS.deep;
   return score >= deep ? 'deep' : score >= TIER_CUTS.standard ? 'standard' : 'lookup';
 }
 
@@ -90,6 +93,13 @@ export type AutoTier = (typeof AUTO_TIERS)[number];
  */
 export const ASK_FROM = Number(process.env.POC_ASK_FROM ?? 0.1);
 
+/**
+ * The same, when the judge and the fine-tuned model pick the same tier: the app still asks when the model gives another
+ * tier at least this chance. Higher than ASK_FROM, because two methods agreeing is a better sign than one alone. At 0.3
+ * the card shows on 28% of the 300 fresh test prompts (data/experiments/test200-2026-12-28).
+ */
+export const ASK_WHEN_AGREED_FROM = Number(process.env.POC_ASK_WHEN_AGREED_FROM ?? 0.3);
+
 /** Two tiers it is too close to call between (cheapest first), or null when the pick is clear enough. */
 export function closeCall(picked: AutoTier, chances: Record<AutoTier, number>, askFrom = ASK_FROM): [AutoTier, AutoTier] | null {
   const [other] = AUTO_TIERS.filter((t) => t !== picked).sort((a, b) => chances[b] - chances[a]);
@@ -99,7 +109,7 @@ export function closeCall(picked: AutoTier, chances: Record<AutoTier, number>, a
 
 // ── the work a prompt needs (no model involved) ─────────────────────────────
 /** What kind of request it is. Sets the usual number of data rounds and the answer's size. */
-export type Scenario = 'greeting' | 'lookup' | 'analysis' | 'root_cause' | 'export' | 'dashboard' | 'deck';
+export type Scenario = 'greeting' | 'lookup' | 'analysis' | 'root_cause' | 'export' | 'dashboard' | 'deck' | 'document' | 'config' | 'rollout';
 export const SCENARIOS: Record<Scenario, { label: string; rounds: number; answer: number }> = {
   greeting: { label: 'a greeting or small talk', rounds: 0, answer: 250 },
   lookup: { label: 'a data lookup', rounds: 1, answer: 400 },
@@ -108,6 +118,9 @@ export const SCENARIOS: Record<Scenario, { label: string; rounds: number; answer
   export: { label: 'an Excel export', rounds: 2, answer: 1400 },
   dashboard: { label: 'a dashboard', rounds: 3, answer: 3600 },
   deck: { label: 'a slide deck', rounds: 4, answer: 6000 },
+  document: { label: 'work on a long document', rounds: 1, answer: 6000 },
+  config: { label: 'setting up or checking a configuration', rounds: 2, answer: 1500 },
+  rollout: { label: 'a build-and-load job in several stages', rounds: 4, answer: 2500 },
 };
 const TOOL_ROUNDS = [0, 1, 2, 3, 5, 7]; // by subtask score: data rounds before the answer
 const ANSWER_TOKENS = [0, 300, 700, 1500, 4000, 7000]; // by output score

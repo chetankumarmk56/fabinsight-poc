@@ -198,5 +198,5 @@ export async function assessByModel(question: string, earlier: string[], dir?: s
 
 const scenarioWords: Record<Scenario, string> = {
   greeting: 'a greeting', lookup: 'a lookup', analysis: 'a comparison or explanation', root_cause: 'a root-cause question',
-  export: 'an Excel export', dashboard: 'a dashboard', deck: 'a slide deck',
+  export: 'an Excel export', dashboard: 'a dashboard', deck: 'a slide deck', document: 'work on a long document', config: 'a configuration job', rollout: 'a build-and-load job',
 };

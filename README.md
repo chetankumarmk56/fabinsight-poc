@@ -160,28 +160,29 @@ The code is in [src/agent/topic.ts](src/agent/topic.ts); [docs/fine-tuned-model-
 
 ## Which model answers (per question)
 
-Before each answer, two methods read the question, plus the last 3 questions so they understand follow-ups, and each picks a tier: one small Haiku 5.5 call (the "AI judge") and a fine-tuned model inside the app. **If they pick the same tier, its model answers. If they differ, the app asks you which of the two to use.** The whole answer then runs on that model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
+Before each answer, two methods read the question, plus the last 3 questions so they understand follow-ups, and each picks a tier: one small Haiku 5.5 call (the "AI judge") and a fine-tuned model inside the app. **If they pick the same tier, its model answers. If they differ, or the fine-tuned model isn't sure, the app asks you which of two to use.** The whole answer then runs on that model. The model never changes partway through an answer, which would drop its earlier reasoning and restart the prompt cache.
 
 | Tier | Model and effort | Typical questions |
 |---|---|---|
 | Fast (`lookup`) | Haiku 5.5, medium | One fact or a short list: "how many lots are on hold", "which tools are down" |
 | Balanced (`standard`) | Sonnet 5.5, medium | Comparisons, a few tools combined, the bottleneck, an Excel export, most dashboards and decks |
-| Deep (`deep`) | Opus 5.5, high | Why / root cause, and the biggest jobs (long decks, many-part investigations) |
+| Deep (`deep`) | Opus 5.5, high | Most why / root-cause questions, work on long documents, building something and putting it live, and the biggest jobs (long decks, many-part investigations) |
 | Fable (`fable`) | Fable 5.2, high | Only when you pick it: Auto never does. Anthropic's most capable model, at about twice Opus 5.5's price |
 
 - The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section). Fable is the exception: picking it sets the budget from what the question costs on Fable, because against a budget sized for Fast, Balanced or Deep it would nearly always be blocked.
 - **Two methods, every question (the default, `POC_SELECTOR=both`, since 24 December 2026):**
   - **The AI judge** is the Haiku call, about $0.00015 a question. **The fine-tuned model** is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. It runs inside the app with no model call, in about 80–100 ms. Both run at once.
   - **They agree:** that model answers. The model line says "(AI judge and fine-tuned model agree)", and the budget comes from the judge's scores.
-  - **They differ:** nothing is sent. A card in the chat asks which of the two to use and says whose pick each one is; the judge's is highlighted, as it is right more often. The answer runs on your pick, with its budget priced on it. You can also type the name ("Balanced", "Sonnet"). This happens on about 1 MES question in 9 and 1 general one in 5.
+  - **They agree, but the fine-tuned model isn't sure** (since 28 December 2026): when it gives another tier at least a 30% chance (`POC_ASK_WHEN_AGREED_FROM`), the card asks here too. Two methods can agree on the same wrong model, and this catches some of those.
+  - **They differ:** nothing is sent. A card in the chat asks which of the two to use and says whose pick each one is; the judge's is highlighted, as it is right more often. The answer runs on your pick, with its budget priced on it. You can also type the name ("Balanced", "Sonnet"). Counting both kinds of card, the app asked on 28% of 300 new MES prompts.
   - **It never asks** when you picked a model yourself, or on a retry with a budget you set (then the judge's pick stands).
-  - **How often it is right:** when both agree, their pick matches the judge's majority answer (three runs) on 99% of 1,125 test questions. A separate file of 1,700 prompts, labelled by someone else, is the harder test: 89.4% right when both agree, and 91.4% overall if people pick the right one on the card, against 83.9% for the judge alone and 80.1% for the fine-tuned model alone.
+  - **How often it is right:** 89.7% on 300 new MES prompts, if people pick the right one on the card (83.3% with the rules before 28 December 2026). On a separate file of 1,700 prompts, labelled by someone else, it is 98.5% (91.4% before), but the rules were tuned on part of that file, so expect the lower figure. Most of what is wrong goes to a bigger model than needed. AI labellers decided the right answers for the 300, and nobody has checked them yet.
   - **Only one answers:** it decides alone. The judge is out when it timed out (8 seconds), is unavailable or rate-limited, its budget or credit is used up, or its key was refused; the fine-tuned model then decides for the next minute, before the judge is asked again. The model is out when it can't load or run, or takes over 8 seconds (a fresh server needs a few seconds to load it). If neither can answer, the default model does (`POC_MODEL` / `POC_EFFORT`).
   - **The fine-tuned model alone also asks when it isn't sure:** when it gives another tier at least a 10% chance (`POC_ASK_FROM`), on about 1 MES question in 6. Its Fast picks become Balanced while the judge is down, because the judge and Fast both run on Haiku 5.5, so Haiku is probably down too.
   - **One retry.** A brief outage (server error, overloaded) gets one retry; a rate limit or a spent budget doesn't.
   - **Other settings:** `POC_SELECTOR=llm` is the judge alone (on failure, the default model answers). `POC_SELECTOR=model` is the fine-tuned model alone.
   - **Retired:** until 24 December 2026 the judge's pick always won, and an admin page (`/admin`) could switch the judge off; both are gone, and `ADMIN_PASSWORD` is no longer used. `POC_SELECTOR=llm-then-model`, the old name, now means `both`. The word rules, the backup until 10 December 2026, are gone too: `llm-then-rules` and `rules` mean `both` and `model`, with a warning in the log.
-- **How well the model matches the judge:** on questions it had never trained on, it picked the same tier as the judge's majority answer (three runs) on 89% of 808 MES questions, 81% of 317 general ones, and 90% of 856 questions from earlier rounds. The judge agrees with itself 96–98% of the time, so that is the ceiling. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
+- **How well the model matches the judge:** on questions it had never trained on, it picked the same tier as the judge's majority answer (three runs) on 88% of 808 MES questions, 81% of 317 general ones, and 89% of 856 questions from earlier rounds. The judge agrees with itself 96–98% of the time, so that is the ceiling. [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md) explains how the model works and was trained; [docs/fine-tuning-experiment.md](docs/fine-tuning-experiment.md) has the experiment and its numbers; `npm run auto-eval:tuned` checks it again.
 - **Background:** the retired rules are explained in [docs/word-rules-explained.md](docs/word-rules-explained.md) and tested in [docs/auto-without-judge.md](docs/auto-without-judge.md). An embeddings experiment that didn't beat them is in [docs/embeddings-experiment.md](docs/embeddings-experiment.md). Other ways to choose the model are compared in [docs/auto-methods-compared.md](docs/auto-methods-compared.md), and LiteLLM's own Auto Router is compared with the AI judge in [docs/litellm-smart-router.md](docs/litellm-smart-router.md).
 - In LiteLLM's Logs, every answer call carries the tag `tier:lookup|standard|deep|fable`, the choosing call carries `purpose:model-select`, and the topic check `purpose:topic-check`. Spend per tier is visible there.
 - Settings: `POC_AUTO_MODEL=off` disables automatic choice. `POC_MODEL_LOOKUP|STANDARD|DEEP|FABLE` and `POC_EFFORT_LOOKUP|STANDARD|DEEP|FABLE` change a tier. `POC_SELECTOR_MODEL` changes the model that chooses.
@@ -200,7 +201,7 @@ Every question gets a dollar budget before the first model call ([src/agent/budg
 | Context dependency (relies on earlier answers) | judged; counts only for a real follow-up (4 or 5), otherwise as 1 | 0.15 |
 | Input size | measured (question tokens) | 0.10 |
 
-The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.1 or more is Deep, and anything between is Balanced. A root-cause question is Deep from 2.6, because it gains most from the strongest model. On Auto, that tier also answers. (Until 15 December 2026, Deep started at 3.0 for everything. Many questions scored right beside that line, so one point on one score changed the tier. From then until 23 December it started at 3.4, which sent too much planning and review work to Balanced.)
+The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.0 or more is Deep, and anything between is Balanced. Two kinds of work are Deep from 2.2: work on a long document, and building something and putting it live. They need the strongest model but score low, because they read little fab data. On Auto, that tier also answers. (Deep started at 3.4 from 15 December 2026 and at 3.1 from 23 to 28 December. Both sent too much planning and review work to Balanced. Until 28 December a root-cause question was Deep from 2.6, which sent simple "which step is slowest?" questions to Deep.)
 
 **Scenario.** The Haiku call also names the kind of request. It sets the least work the answer can take; higher subtask or output scores raise it.
 
@@ -213,6 +214,11 @@ The weighted score names the tier the question **needs**: below 1.8 is Fast, 3.1
 | dashboard | 3 | 3,600 |
 | root_cause | 4 | 1,800 |
 | deck | 4 | 6,000 |
+| document (read, compare or write a long document) | 1 | 6,000 |
+| config (set up or check one configuration, without putting it live) | 2 | 1,500 |
+| rollout (build or change something and also put it live) | 4 | 2,500 |
+
+Only the AI judge names the last three. The fine-tuned model was trained before they existed, so it uses the other seven.
 
 **From the prompt to a budget.**
 1. The workload: model calls (data rounds + 1), thinking per call (from reasoning), the answer's length, and the chat's real size in tokens, growing with each round.

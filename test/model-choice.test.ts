@@ -1,5 +1,5 @@
 // "Which model should answer this?": when the AI judge and the fine-tuned model pick different tiers, or the fine-tuned
-// model alone can't tell two apart, the app asks instead of guessing. Drives the real agent loop and the real request handler with the real fine-tuned model; no model that
+// model can't tell two apart (alone, or when both picked the same one), the app asks instead of guessing. Drives the real agent loop and the real request handler with the real fine-tuned model; no model that
 // answers is ever called. Run: npm test
 
 import { test, before, after } from 'node:test';
@@ -62,7 +62,9 @@ const model = (evs: AgentEvent[]) => evs.find((e) => e.type === 'model');
 
 /** Too close to call between Fast and Balanced, and between Balanced and Deep. */
 const FAST_OR_BALANCED = 'what is a campaign run and when is it better than mixing recipes';
-const BALANCED_OR_DEEP = 'Why would an operator be unable to e-sign a batch step even with the right role?';
+const BALANCED_OR_DEEP = 'Compare all etch tools on downtime, throughput and yield, and tell me which to fix first';
+/** Balanced, with Deep at about 28%: enough to ask when the fine-tuned model decides alone, not when the judge agrees. */
+const MOSTLY_BALANCED = 'Where should maintenance focus next week?';
 const rateLimited = () => { throw new Anthropic.RateLimitError(429, undefined, 'rate limit exceeded', new Headers()); };
 
 test('closeCall: only when another tier has a real chance; the two come back cheapest first', () => {
@@ -86,7 +88,7 @@ test('a clear question is answered without asking', async () => {
 });
 
 test('a close call asks, and sends nothing', async () => {
-  for (const [q, want] of [[FAST_OR_BALANCED, ['lookup', 'standard']], [BALANCED_OR_DEEP, ['standard', 'deep']]] as const) {
+  for (const [q, want] of [[FAST_OR_BALANCED, ['lookup', 'standard']], [BALANCED_OR_DEEP, ['standard', 'deep']], [MOSTLY_BALANCED, ['standard', 'deep']]] as const) {
     const evs = await events(fakeLlm('model'), q);
     assert.deepEqual(evs.map((e) => e.type), ['model_choice', 'done'], q);
     const options = choice(evs)!.options;
@@ -114,10 +116,22 @@ const judgeSays = (tier: 'lookup' | 'standard' | 'deep') => () => {
 const CLEARLY_FAST = 'How many lots are on hold right now?';
 const CLEARLY_DEEP = 'PMIC-180 yield has been below target for two weeks. Find the root cause: check defects, the tools the low-yield lots ran on, and any holds.';
 
+/** The tier the fine-tuned model picks by itself. */
+const own = async (q: string) => { const a = await assessByModel(q, []); return tierFor(weightedScore(a.dims), a.scenario) as 'lookup' | 'standard' | 'deep'; };
+
+test('judge and fine-tuned model agree, but the model gives another tier a fair chance: asks, and names nobody', async () => {
+  for (const [q, want] of [[FAST_OR_BALANCED, ['lookup', 'standard']], [BALANCED_OR_DEEP, ['standard', 'deep']]] as const) {
+    const tier = await own(q);
+    const evs = await events(fakeLlm('both', judgeSays(tier)), q);
+    assert.deepEqual(evs.map((e) => e.type), ['model_choice', 'done'], q);
+    const options = choice(evs)!.options;
+    assert.deepEqual([options.map((o) => o.tier), options.filter((o) => o.suggested).map((o) => o.tier), options.map((o) => o.by)], [want, [tier], [undefined, undefined]]);
+  }
+});
+
 test('judge and fine-tuned model agree: that model answers, without asking', async () => {
-  // Also when the fine-tuned model by itself would have found it too close to call (the last two).
-  const own = async (q: string) => { const a = await assessByModel(q, []); return tierFor(weightedScore(a.dims), a.scenario) as 'lookup' | 'standard' | 'deep'; };
-  for (const q of [CLEARLY_FAST, CLEARLY_DEEP, FAST_OR_BALANCED, BALANCED_OR_DEEP]) {
+  // Also when the fine-tuned model by itself would have found it too close to call (the last one).
+  for (const q of [CLEARLY_FAST, CLEARLY_DEEP, MOSTLY_BALANCED]) {
     const tier = await own(q);
     const evs = await events(fakeLlm('both', judgeSays(tier)), q);
     assert.deepEqual([choice(evs), model(evs)?.tier, model(evs)?.method, model(evs)?.modelPick?.agree], [undefined, tier, 'llm', true], q);

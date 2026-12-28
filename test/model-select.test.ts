@@ -166,8 +166,10 @@ test('the context score counts only for a real follow-up (4 or 5)', () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(score), [1.75, 1.75, 1.75, 2.2, 2.35]);
 });
 
-test('the tier rule: Fast below 1.8, Deep from 3.1, and a root-cause question Deep from 2.6', () => {
+test('the tier rule: Fast below 1.8, Deep from 3.0, and work on a document or a rollout Deep from 2.2', () => {
   assert.deepEqual([tierFor(1.75, 'lookup'), tierFor(1.8, 'lookup')], ['lookup', 'standard']);
-  assert.deepEqual([tierFor(3.05, 'analysis'), tierFor(3.1, 'analysis'), tierFor(3.05, 'deck')], ['standard', 'deep', 'standard']);
-  assert.deepEqual([tierFor(1.7, 'root_cause'), tierFor(2.5, 'root_cause'), tierFor(2.6, 'root_cause')], ['lookup', 'standard', 'deep']);
+  assert.deepEqual([tierFor(2.95, 'analysis'), tierFor(3, 'analysis'), tierFor(2.95, 'deck')], ['standard', 'deep', 'standard']);
+  assert.deepEqual([tierFor(1.7, 'root_cause'), tierFor(2.95, 'root_cause'), tierFor(3, 'root_cause')], ['lookup', 'standard', 'deep']);
+  for (const big of ['document', 'rollout'] as const) assert.deepEqual([tierFor(1.7, big), tierFor(2.15, big), tierFor(2.2, big)], ['lookup', 'standard', 'deep'], big);
+  assert.deepEqual([tierFor(2.95, 'config'), tierFor(3, 'config')], ['standard', 'deep']); // setting something up without putting it live
 });

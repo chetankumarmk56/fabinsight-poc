@@ -9,7 +9,7 @@ import { modelName, supportsServerFallback, type Effort, type LlmConfig, type Mo
 import { assessQuestion, judgeIsResting } from './model-select.ts';
 import { askTopic, FINAL_FROM, OFF_TOPIC_ASK, OFF_TOPIC_EXAMPLES, OFF_TOPIC_REPLY, topicCheckOn } from './topic.ts';
 import {
-  AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
+  ASK_WHEN_AGREED_FROM, AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type AutoTier, type Dimensions, type Scenario, type Workload,
 } from './budget.ts';
 import { systemPrompt } from './prompt.ts';
@@ -51,8 +51,9 @@ export type AgentEvent =
     }
   | {
       /**
-       * The judge and the fine-tuned model picked different tiers, or the fine-tuned model, deciding alone, can't tell two
-       * apart: nothing was sent, and the person picks one in the chat. `by`: whose pick an option is, when the two differ.
+       * The judge and the fine-tuned model picked different tiers, or the fine-tuned model can't tell two apart (alone, or
+       * when both picked the same one): nothing was sent, and the person picks one in the chat. `by`: whose pick an option
+       * is, when the two differ.
        */
       type: 'model_choice'; score: number; scenarioLabel: string;
       options: { tier: AutoTier; label: string; model: string; expected: number; suggested: boolean; by?: 'llm' | 'model' }[];
@@ -276,12 +277,14 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
   const modelPick = a.model
     ? { tier: modelTier, label: llm.tiers[modelTier].label, score: modelScore, scenario: a.model.scenario, agree: modelTier === sizedTier }
     : undefined;
-  // The two picked different tiers: ask which one to use. The fine-tuned model deciding alone asks when it is too close to
-  // call, but not when one of the two is the model that is down. Never on a retry with a budget the person already set.
+  // The two picked different tiers: ask which one to use. They picked the same one, but the fine-tuned model gives another
+  // a fair chance: ask too. The fine-tuned model deciding alone asks when it is too close to call, but not when one of the
+  // two is the model that is down. Never on a retry with a budget the person already set.
   const clash = modelPick && !modelPick.agree;
   const between = mode !== 'auto' || !auto || a.failed || budgetSet ? null
     : clash ? AUTO_TIERS.filter((t) => t === scoredTier || t === modelTier)
-      : a.tierChances ? closeCall(scoredTier as AutoTier, a.tierChances) : null;
+      : a.model?.tierChances ? closeCall(scoredTier as AutoTier, a.model.tierChances, ASK_WHEN_AGREED_FROM)
+        : a.tierChances ? closeCall(scoredTier as AutoTier, a.tierChances) : null;
   const offer = between && between.every((t) => llm.tiers[t].model !== avoid)
     ? between.map((t) => {
         const o = llm.tiers[t];

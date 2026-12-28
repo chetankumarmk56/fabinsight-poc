@@ -306,7 +306,7 @@ function assistantView(live) {
       card.setAttribute('role', 'group');
       card.setAttribute('aria-labelledby', title.id);
       const lean = ev.options.find((o) => o.suggested);
-      // The judge and the fine-tuned model picked different ones; or (no `by`) the fine-tuned model alone wasn't sure.
+      // The judge and the fine-tuned model picked different ones; or (no `by`) the fine-tuned model wasn't sure, alone or with the judge agreeing.
       const [judged, tuned] = ['llm', 'model'].map((by) => ev.options.find((o) => o.by === by));
       card.append(title, el('p', '', `${judged ? `The AI judge picked ${judged.label}, but the fine-tuned model picked ${tuned.label}.`
         : `Auto can’t tell whether this needs ${ev.options.map((o) => o.label).join(' or ')}. It leans towards ${lean.label}.`} Pick one, or type its name, and the answer starts.`));
