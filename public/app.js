@@ -329,26 +329,37 @@ function assistantView(live) {
       place(card);
       toBottom(true); // all at once, and tall: without this its lower half can stay out of sight
     },
-    /** Nothing to do with the fab or with work: the app's own reply, its score, and a way past it unless that is final. */
+    /** Not about the fab or work, or only partly: the app's own reply, its score, and a way on unless that is final. */
     offTopic(ev, question) {
       const box = el('div', 'off-topic');
       box.append(el('p', '', ev.text));
-      if (ev.score != null) { // not in older chats, nor when the judge decided
+      if (ev.score != null) { // not in older chats, nor when only a part of the message is unrelated
         const score = el('div', 'topic-score');
         const bar = el('span', 'topic-bar');
         bar.setAttribute('aria-hidden', 'true'); // the number beside it says the same; the mark is where a question is turned away
         bar.style.setProperty('--score', `${ev.score * 10}%`);
         bar.style.setProperty('--limit', `${ev.rejectFrom * 10}%`);
         score.append(el('span', '', 'Off-topic score'), bar, el('strong', '', `${ev.score.toFixed(1)}/10`));
+        if (ev.by === 'llm' && ev.final && ev.score < ev.rejectFrom) score.append(el('span', '', 'Too close to call, so Haiku checked it too'));
         box.append(score);
       }
       if (!ev.final) {
         const actions = el('div', 'error-actions');
-        const work = el('button', 'work', 'This is work-related');
-        work.type = 'button';
-        work.dataset.names = 'this is work-related|this is work related|work-related|work related';
-        work.addEventListener('click', () => ask(question, { workRelated: true, view: row === messages.lastElementChild ? this : undefined }));
-        actions.append(work);
+        const button = (label, names, onClick) => {
+          const b = el('button', '', label);
+          b.type = 'button';
+          b.dataset.names = names;
+          b.addEventListener('click', onClick);
+          actions.append(b);
+        };
+        const sendOn = () => ask(question, { workRelated: true, view: row === messages.lastElementChild ? this : undefined });
+        if (ev.mixed) {
+          button('Yes', 'yes|yes please|yes, please|yeah|yep|sure|ok|okay|y', sendOn);
+          button('No', 'no|no thanks|no, thanks|nope|n', () => {
+            actions.replaceWith(el('p', '', 'Okay, I won’t answer it. Ask me something else whenever you like.'));
+            input.focus();
+          });
+        } else button('This is work-related', 'this is work-related|this is work related|work-related|work related', sendOn);
         box.append(actions);
       }
       openCard = box;
@@ -631,9 +642,10 @@ $('#composer').addEventListener('submit', (e) => {
   const text = input.value;
   input.value = '';
   autosize();
-  // "Balanced" or "Sonnet" typed under a "Which model?" card answers it, and so does "work-related" under an off-topic reply.
+  // "Balanced" or "Sonnet" typed under a "Which model?" card answers it, and so do "work-related", "yes" and "no" under
+  // an off-topic reply.
   const name = text.trim().toLowerCase().replace(/[.!]$/, '');
-  const pick = [...(messages.lastElementChild?.querySelectorAll('.choice-options button, .off-topic .work') ?? [])].find((b) => b.dataset.names.split('|').includes(name));
+  const pick = [...(messages.lastElementChild?.querySelectorAll('.choice-options button, .off-topic button') ?? [])].find((b) => b.dataset.names.split('|').includes(name));
   if (pick) pick.click();
   else ask(text);
 });

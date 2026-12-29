@@ -146,14 +146,25 @@ qualification.
 
 The app answers questions about the fab, MES and manufacturing, everyday work help that is only lightly related (an email about late lots, an Excel formula, a unit conversion), and greetings. A message that clearly has nothing to do with the fab or with work gets a short reply from the app, which repeats the key part of the message ("joke" for "tell me a joke") and shows its off-topic score out of 10, and **no answering model is called**. In doubt, the question goes through.
 
-- **When it is sure (a chance of 85% or more, a score of 8.5),** that is the end of it: the reply has no way past.
-- **When it is less sure (70 to 85%),** the app says it is not sure the message is about work. The button under it, **This is work-related**, sends the same question on without the check (typing "work-related" does the same). It is in the chat only once. The answering model still follows its own rule, so it may decline something clearly unrelated.
-- **When:** while the question is sized up, so before the "which model?" card, the budget and any answer. Picking a model in the menu makes no difference. A question that got through is not checked again when it is retried in the same chat.
-- **The fine-tuned model decides,** with no model call, whether the AI judge is on or not. On 450 new messages, many of them very short (28 December 2026), it turned away 187 of 200 unrelated ones, 8 of them with the button, and 7 of 250 work ones, 1 with the button. Those are mostly short follow-ups and greetings in Hindi and other languages ("samajh nahi aaya").
-- **`POC_TOPIC_CHECK=judge`** has Haiku decide instead while the judge is on, as from 23 to 24 December 2026: a second small call beside the scoring call (about $0.0001). On an earlier 400 messages, half of them tricky, it turned away 178 of 200 unrelated ones, 42 of them with the button, and 6 of 200 work ones. `POC_SELECTOR=llm` always uses it, as the fine-tuned model doesn't run there.
-- **Sure or not, with Haiku:** it gives no percentage, so its "no" is final only when the fine-tuned model is at 85% or more too. Otherwise the app asks.
+The check comes first, before a model is picked (as below since 29 December 2026). The fine-tuned model scores how off topic the message is, out of 10, inside the app and with no LLM. A message with several requests also has each part scored by itself.
+
+| Off-topic score | What happens |
+|---|---|
+| **Below 7** | On to picking a model, then the answer. |
+| **7 to 9**, or the parts disagree (one is work, another isn't) | A small Haiku call takes a closer look (about $0.00012, usually under a second and a half). |
+| **9 or more**, with no part that reads like work | Turned away with the score. No LLM is called. |
+
+- **What Haiku can say:**
+  - **It is work, or can't tell:** the question goes on.
+  - **It has nothing to do with work:** turned away, with the score and a note that Haiku checked it too. If the fine-tuned model scored it below 7, the reply has a button, **This is work-related**, that sends it on.
+  - **Half and half:** "what's the WIP status and give me a movie suggestion" gets a reply that names the part it can't help with and offers to answer the rest, with **Yes** and **No** (typing them works too). After Yes, only the work part goes on: to the model choice, to the answer and to later follow-ups. The parts must be the message's own words, or the question goes on whole.
+- **Why the parts are scored too:** the whole message hides them. That example gets 6.7, but its halves get 0.2 and 9.7. Of 150 half-and-half test messages, 58 score 7 or more as a whole, and 32 of those score 9 or more, so the work in them would be lost. With the parts, 136 get the closer look, 10 go straight on and 4 are turned away. Of 1,139 real MES questions, 1,127 go straight on, 10 get the closer look and 2 are turned away.
+- **When Haiku gives no answer** (or the AI judge is off, `POC_SELECTOR=model`), a message at 7 or more that isn't turned away gets the **This is work-related** button instead.
+- **The AI judge** is called only for what gets through, once. Picking a model in the menu makes no difference to the check. A question that got through is not checked again when it is retried in the same chat.
+- **`POC_TOPIC_CHECK=judge`** asks Haiku about every message instead. `POC_SELECTOR=llm` always does, as the fine-tuned model doesn't run there.
+- **Not measured yet:** how often Haiku is right with these instructions, which now also ask for the two parts. An earlier version, on 400 messages, turned away 178 of 200 unrelated ones and 6 of 200 work ones. The fine-tuned model alone, on 450 new messages, turned away or asked about 187 of 200 unrelated ones and 7 of 250 work ones.
 - **Jokes and small personal chat** ("tell me a joke", "are you single") and insults count as unrelated. Greetings and thanks don't.
-- **What gets past it:** the answering model has the same rule in its instructions. A message that mixes work with something else gets its work part answered.
+- **What gets past it:** the answering model has the same rule in its instructions. It answers the work part of a message that mixes the two.
 - **If the check can't run,** the question goes through. `POC_TOPIC_CHECK=off` switches the check off; the rule in the instructions stays.
 
 The code is in [src/agent/topic.ts](src/agent/topic.ts); [docs/fine-tuned-model-explained.md](docs/fine-tuned-model-explained.md#is-it-about-work-at-all) explains the fine-tuned model's part.
@@ -171,7 +182,7 @@ Before each answer, two methods read the question, plus the last 3 questions so 
 
 - The picker next to Send says **Auto**, or fixes a tier for the next questions. Each answer starts with a line naming its model, its effort and why it was chosen. A fixed tier that would cost more than the question's budget is blocked before anything is sent (see the next section). Fable is the exception: picking it sets the budget from what the question costs on Fable, because against a budget sized for Fast, Balanced or Deep it would nearly always be blocked.
 - **Two methods, every question (the default, `POC_SELECTOR=both`, since 24 December 2026):**
-  - **The AI judge** is the Haiku call, about $0.00015 a question. **The fine-tuned model** is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. It runs inside the app with no model call, in about 80–100 ms. Both run at once.
+  - **The AI judge** is the Haiku call, about $0.00015 a question. **The fine-tuned model** is small next to an LLM (bge-base, 111 MB), trained on about 22,200 questions with the judge's own scores: FAB-7, other sites' MES, MES developers' questions, and general ones only lightly related to MES. It runs inside the app with no model call, in about 80–100 ms. It goes first, as it also says whether the question is about work ([above](#what-it-answers)); the judge is called only if the question gets through.
   - **They agree:** that model answers. The model line says "(AI judge and fine-tuned model agree)", and the budget comes from the judge's scores.
   - **They agree, but the fine-tuned model isn't sure** (since 28 December 2026): when it gives another tier at least a 30% chance (`POC_ASK_WHEN_AGREED_FROM`), the card asks here too. Two methods can agree on the same wrong model, and this catches some of those.
   - **They differ:** nothing is sent. A card in the chat asks which of the two to use and says whose pick each one is; the judge's is highlighted, as it is right more often. The answer runs on your pick, with its budget priced on it. You can also type the name ("Balanced", "Sonnet"). Counting both kinds of card, the app asked on 28% of 300 new MES prompts.

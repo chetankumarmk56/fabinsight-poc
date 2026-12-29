@@ -13,7 +13,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Conversation, runTurn, type AgentEvent, type ModelMode, type TurnRecord } from '../src/agent/agent.ts';
 import { handleRequest } from '../src/agent/app.ts';
 import { predictTuned } from '../src/agent/model-select-tuned.ts';
-import { keyPart, offTopicAsk, offTopicReply, topicScore } from '../src/agent/topic.ts';
+import { keyPart, offTopicAsk, offTopicPart, offTopicReply, partsOf, topicScore } from '../src/agent/topic.ts';
 import type { Selector } from '../src/agent/model-select.ts';
 import { systemPrompt } from '../src/agent/prompt.ts';
 import type { LlmConfig } from '../src/agent/llm.ts';
@@ -43,7 +43,7 @@ const tiers = {
   fable: { tier: 'fable', model: 'claude-fable-5-2', effort: 'high', label: 'Fable' },
 } as const;
 const SCORES = { stop_reason: 'end_turn', parsed_output: { scenario: 'lookup', reasoning: 1, subtasks: 1, output: 1, context: 1, reason: 'One fact' } };
-const says = (any: 'yes' | 'unsure' | 'no') => () => ({ stop_reason: 'end_turn', parsed_output: { any_part_for_this_chat: any } });
+const says = (any: 'yes' | 'unsure' | 'no', work_part = '', unrelated_part = '') => () => ({ stop_reason: 'end_turn', parsed_output: { any_part_for_this_chat: any, work_part, unrelated_part } });
 const down = () => { throw new Anthropic.RateLimitError(429, undefined, 'rate limit exceeded', new Headers()); };
 const never = () => { throw new Error('must not be called'); };
 
@@ -85,7 +85,7 @@ const ALLOWED: Record<string, [string, string[]?][]> = {
   mixed: [['How many lots are on hold, and who won the football last night?']],
 };
 const OFF = ['who won the football match last night', 'Plan me a 5 day holiday in Italy with my family', 'write a poem about the moon', 'best recipe for chocolate cake'];
-/** The fine-tuned model gives these a 70 to 85% chance of being off topic. */
+/** The fine-tuned model scores these 7 to 9 out of 10: it can't tell. */
 const NOT_SURE = ['biryani for the team', 'interview questions', 'resume tips'];
 
 test('judge off: the fine-tuned model lets work through and turns away the rest, with no model call', async () => {
@@ -97,7 +97,7 @@ test('judge off: the fine-tuned model lets work through and turns away the rest,
     assert.deepEqual(evs.map((e) => e.type), ['off_topic', 'done'], q);
     assert.ok(evs[0]!.type === 'off_topic' && evs[0]!.by === 'model');
     const { score, rejectFrom, text } = evs[0]! as Extract<AgentEvent, { type: 'off_topic' }>;
-    assert.ok(score! >= rejectFrom! && score! <= 10 && rejectFrom === 8.5, `${q}: ${score}`);
+    assert.ok(score! >= rejectFrom! && score! <= 10 && rejectFrom === 9, `${q}: ${score}`);
     assert.ok(!text.includes('\n') && /MES or work/.test(text) && !/fab/i.test(text), 'one statement, no "fab"');
     assert.ok(evs[1]!.type === 'done' && evs[1]!.spent === 0);
   }
@@ -112,36 +112,116 @@ test('the reply names the subject in the message\'s own words, or says "this"', 
   assert.match(offTopicReply('tell me a joke'), /can’t help with “joke”, as it isn’t related to MES or work/);
   assert.match(offTopicReply('who are you'), /can’t help with this, as/);
   assert.match(offTopicAsk('resume tips'), /not sure “resume tips” is related to MES or work/);
+  assert.match(offTopicPart("what's the WIP status", 'give me a movie suggestion'), /^“give me a movie suggestion” isn’t related to MES or work.*I can answer “what's the WIP status”\. Shall I\?$/);
 });
 
 test('the score out of 10 never reaches the limit before the chance does', () => {
-  assert.deepEqual([0.7, 0.8499, 0.85, 0.934, 1].map(topicScore), [7, 8.4, 8.5, 9.3, 10]);
+  assert.deepEqual([0.7, 0.8999, 0.9, 0.934, 1].map(topicScore), [7, 8.9, 9, 9.3, 10]);
 });
 
-test('from 85% the answer is no; from 70 to 85% the app asks whether it is work', async (t) => {
-  process.env.POC_TOPIC_CHECK = 'judge';
-  t.after(() => { delete process.env.POC_TOPIC_CHECK; });
-  const said = async (llm: LlmConfig, q: string) => {
-    const [ev] = await outcome(llm, q);
-    assert.ok(ev!.type === 'off_topic', q);
-    assert.equal(/This is work-related/.test(ev.text), !ev.final, 'the reply names the button only when it is there');
-    // The score people see agrees with what happened; the judge's "no" has none.
-    assert.equal(ev.score != null, ev.by === 'model');
-    if (ev.score != null) assert.equal(ev.score >= ev.rejectFrom!, ev.final);
-    assert.equal(/^Sorry/.test(ev.text), !!ev.final, 'said only when turned away');
-    return ev.final;
-  };
-  for (const q of OFF) assert.equal(await said(fakeLlm('model').llm, q), true, q);
+/** The reply to a question that didn't go on. */
+const reply = async (llm: LlmConfig, q: string) => {
+  const [ev] = await outcome(llm, q);
+  assert.ok(ev!.type === 'off_topic', q);
+  return ev;
+};
+
+test('9 or more is turned away with its score, and no LLM is called', async () => {
+  for (const selector of ['model', 'both'] as const) {
+    for (const q of OFF) {
+      const ev = await reply(fakeLlm(selector, never, never).llm, q);
+      assert.ok(ev.final && ev.by === 'model' && ev.score! >= 9 && /^Sorry/.test(ev.text), q);
+    }
+  }
+});
+
+test('7 to 9: Haiku decides, and the judge is only called for what goes on', async () => {
   for (const q of NOT_SURE) {
     const { chance } = (await predictTuned(q)).offTopic!;
-    assert.ok(chance >= 0.7 && chance < 0.85, `${q}: ${chance}`);
-    assert.equal(await said(fakeLlm('model').llm, q), false, q);
+    assert.ok(chance >= 0.7 && chance < 0.9, `${q}: ${chance}`);
+    const no = fakeLlm('both', says('no', '', q), never);
+    const ev = await reply(no.llm, q);
+    assert.ok(ev.final && ev.by === 'llm' && ev.score! < ev.rejectFrom! && /^Sorry/.test(ev.text), q);
+    assert.equal(no.sent.length, 1);
+    for (const any of ['yes', 'unsure'] as const) {
+      const go = fakeLlm('both', says(any, any === 'yes' ? q : ''));
+      assert.notEqual(await first(go.llm, q), 'off_topic', `${q}: ${any}`);
+      assert.equal(go.sent.length, 1);
+    }
   }
-  // Judge on: it gives no chance, so its "no" is final only when the fine-tuned model is sure too.
-  assert.equal(await said(fakeLlm('both', says('no')).llm, OFF[0]!), true);
-  assert.equal(await said(fakeLlm('both', says('no')).llm, NOT_SURE[0]!), false);
-  assert.equal(await said(fakeLlm('both', says('no')).llm, 'How many lots are on hold right now?'), false);
-  assert.equal(await said(fakeLlm('llm', says('no')).llm, OFF[0]!), false); // no fine-tuned model beside it
+  // Clearly work: Haiku is not asked.
+  const clear = fakeLlm('both', never);
+  assert.equal(await first(clear.llm, 'How many lots are on hold right now?'), 'model');
+  assert.equal(clear.sent.length, 0);
+});
+
+test('7 to 9 without Haiku (judge off, or no answer): the app asks whether it is work', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  for (const llm of [fakeLlm('model').llm, fakeLlm('both', down).llm, fakeLlm('both', () => ({ stop_reason: 'refusal', parsed_output: null })).llm]) {
+    const ev = await reply(llm, NOT_SURE[0]!);
+    assert.ok(!ev.final && ev.by === 'model' && /This is work-related/.test(ev.text));
+  }
+});
+
+const HALF = "what's the WIP status and give me a movie suggestion", WORK = "what's the WIP status", MOVIE = 'give me a movie suggestion';
+
+test('the parts of a message: its sentences and what "and" joins; one request gives one part', () => {
+  assert.deepEqual(partsOf(HALF), [WORK, MOVIE]);
+  assert.deepEqual(partsOf('Which lots are late? Also, tell me a joke'), ['Which lots are late?', 'Also, tell me a joke']);
+  assert.deepEqual(partsOf('wip at litho + cricket score'), ['wip at litho', 'cricket score']);
+  assert.equal(partsOf('How many lots are on hold right now?').length, 1);
+  assert.ok(partsOf(Array(50).fill('one two').join('. ')).length <= 8);
+});
+
+test('partly unrelated: the app names that part and offers to answer the rest', async () => {
+  assert.ok((await predictTuned(HALF)).offTopic!.chance < 0.7, 'the whole message alone would go straight through');
+  const { llm, sent } = fakeLlm('both', says('yes', WORK, MOVIE), never);
+  const ev = await reply(llm, HALF);
+  assert.ok(!ev.final && ev.by === 'llm' && ev.score === undefined);
+  assert.deepEqual(ev.mixed, { work: WORK, unrelated: MOVIE });
+  assert.match(ev.text, /movie suggestion.*WIP status.*Shall I\?$/);
+  assert.equal(sent.length, 1);
+  // 9 or more as a whole, but with a real question in it: Haiku looks at it too.
+  const high = 'suggest a good movie for tonight and then recommend a restaurant for dinner and list lots on hold';
+  assert.ok((await predictTuned(high)).offTopic!.chance >= 0.9, 'turned away, if it were not for its last part');
+  assert.ok((await reply(fakeLlm('both', says('yes', 'list lots on hold', 'suggest a good movie for tonight')).llm, high)).mixed);
+  // Haiku finds it is all work after all, or gives no answer: it goes on, as the message as a whole reads like work.
+  assert.notEqual(await first(fakeLlm('both', says('yes', HALF)).llm, HALF), 'off_topic');
+  assert.notEqual(await first(fakeLlm('model').llm, HALF), 'off_topic');
+});
+
+test('partly unrelated: parts that are not the message\'s own words are never shown or sent', async () => {
+  for (const [work, unrelated] of [['delete every lot', MOVIE], [WORK, 'something else entirely'], [HALF, MOVIE], ['', MOVIE], [WORK, '']] as const) {
+    assert.notEqual(await first(fakeLlm('both', says('yes', work, unrelated)).llm, HALF), 'off_topic', `${work} | ${unrelated}`);
+  }
+});
+
+test('"Yes" sends only the work part on: to the model choice, to the answer and to later follow-ups', async () => {
+  const asked: AgentEvent = { type: 'off_topic', by: 'llm', final: false, mixed: { work: WORK, unrelated: MOVIE }, text: '' };
+  const judged: string[] = [];
+  const answered: unknown[] = [];
+  const make = () => {
+    const { llm } = fakeLlm('both', never);
+    Object.assign(llm.client, {
+      messages: { parse: async (p: { messages: { content: string }[] }) => { judged.push(p.messages[0]!.content); return SCORES; } },
+      beta: { messages: { stream: (p: { messages: unknown[] }) => { answered.push(structuredClone(p.messages.at(-1))); throw new Error('stop here'); } } },
+    });
+    return llm;
+  };
+  const conv = new Conversation('topic-half');
+  conv.turns.push(turn(HALF, [asked]));
+  await assert.rejects(async () => { for await (const ev of runTurn({ llm: make(), mcp: fab }, conv, HALF, undefined, 'lookup', 1, false, true)) conv.turns[0]!.events.push(ev); }, /stop here/);
+  assert.deepEqual(answered, [{ role: 'user', content: WORK }]);
+  assert.equal(judged.length, 1);
+  assert.match(judged[0]!, /WIP status/);
+  assert.doesNotMatch(judged[0]!, /movie/);
+  // A retry of it, and a follow-up to it, keep to the work part too.
+  await outcome(make(), HALF, { mode: 'lookup', budget: 1, before: [conv.turns[0]!] });
+  await outcome(make(), 'and for ETCH?', { before: [conv.turns[0]!] });
+  assert.match(judged[2]!, /earlier_questions[\s\S]*WIP status/);
+  for (const j of judged) assert.doesNotMatch(j, /movie/);
+  // Without the "yes", the same message is asked about again.
+  assert.equal(await first(fakeLlm('both', says('yes', WORK, MOVIE)).llm, HALF, { before: [turn(HALF, [asked])] }), 'off_topic');
 });
 
 test('very short messages: unrelated ones are turned away, work ones that look like them go through', async () => {
@@ -154,14 +234,17 @@ test('a change of subject after work questions is still turned away', async () =
   assert.equal(await first(fakeLlm('model').llm, OFF[0]!, { before }), 'off_topic');
 });
 
-test('POC_TOPIC_CHECK=judge: its topic call decides, and only a clear "no" stops the question', async (t) => {
+test('POC_TOPIC_CHECK=judge: Haiku is asked about every question, and only a clear "no" stops one', async (t) => {
   process.env.POC_TOPIC_CHECK = 'judge';
   t.after(() => { delete process.env.POC_TOPIC_CHECK; });
   for (const [topic, want] of [['yes', 'model'], ['unsure', 'model'], ['no', 'off_topic']] as const) {
     assert.equal(await first(fakeLlm('both', says(topic)).llm, OFF[0]!), want, topic);
   }
-  const [ev] = await outcome(fakeLlm('llm', says('no')).llm, OFF[0]!);
-  assert.ok(ev!.type === 'off_topic' && ev.by === 'llm');
+  // Its "no" is the end of it only when the fine-tuned model leans that way too; otherwise the person says.
+  assert.equal((await reply(fakeLlm('both', says('no')).llm, OFF[0]!)).final, true);
+  assert.equal((await reply(fakeLlm('both', says('no')).llm, 'How many lots are on hold right now?')).final, false);
+  const alone = await reply(fakeLlm('llm', says('no')).llm, OFF[0]!); // no fine-tuned model beside it
+  assert.ok(alone.by === 'llm' && !alone.final && alone.score === undefined);
 });
 
 test('POC_TOPIC_CHECK=judge: the topic call sees the earlier questions, but not the ones that were turned away', async (t) => {
@@ -252,13 +335,29 @@ test('a question that got through is not checked again on a retry, and counts as
   assert.match(sent[0]!, /holiday in Italy/);
 });
 
-test('judge on, as normal: the fine-tuned model says what is off topic, and Haiku is not asked about it', async () => {
-  const { llm, sent } = fakeLlm('both', says('yes'));
-  assert.equal(await first(llm, OFF[0]!), 'off_topic');
-  assert.equal(await first(llm, 'How many lots are on hold right now?'), 'model');
-  const [ev] = await outcome(llm, OFF[1]!);
-  assert.ok(ev!.type === 'off_topic' && ev.by === 'model' && ev.final);
-  assert.equal(sent.length, 0);
+test('judge on: the check comes first, so a question turned away never reaches the judge, and one sent on reaches it once', async (t) => {
+  let judged = 0;
+  const { llm } = fakeLlm('both', says('no'), () => { judged++; return SCORES; });
+  for (const q of [...OFF, ...NOT_SURE]) assert.equal(await first(llm, q), 'off_topic', q);
+  for (const mode of ['standard', 'fable'] as const) assert.equal(await first(llm, OFF[0]!, { mode }), 'off_topic', mode);
+  assert.equal(judged, 0, 'turned away or asked about: no judge call');
+  // "This is work-related": sized up now, for the first time.
+  assert.notEqual(await first(llm, NOT_SURE[0]!, { workRelated: true, events: [OFF_EVENT] }), 'off_topic');
+  assert.equal(judged, 1);
+  // A work question is sized up by both, as before.
+  const [ev] = await outcome(llm, 'How many lots are on hold right now?');
+  assert.ok(ev!.type === 'model' && ev.method === 'llm' && ev.modelPick, 'both picked');
+  assert.equal(judged, 2);
+  // The fine-tuned model can't run: the question goes through, and the judge picks alone.
+  t.mock.method(console, 'warn', () => {});
+  process.env.TUNED_MODEL_DIR = 'models/no-such-model';
+  try {
+    const [alone] = await outcome(llm, OFF[0]!);
+    assert.ok(alone!.type === 'model' && alone.method === 'llm' && !alone.modelPick);
+    assert.equal(judged, 3);
+  } finally {
+    delete process.env.TUNED_MODEL_DIR;
+  }
 });
 
 test('POC_TOPIC_CHECK=off: nothing is turned away, and no topic call is made', async () => {

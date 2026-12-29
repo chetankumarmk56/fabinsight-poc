@@ -5,7 +5,9 @@
 // size into a dollar budget. The WHOLE answer runs on one model.
 //
 // POC_SELECTOR chooses who scores:
-//   both   (the default) the judge and the fine-tuned model both score every question.
+//   both   (the default) the judge and the fine-tuned model both score every question. The model
+//          goes first: it also says whether the question is about work at all (topic.ts), and one
+//          that is turned away never reaches the judge (agent.ts).
 //          Same tier: that model answers. Different tiers: the app asks the person which of
 //          the two to use (agent.ts). If one of them gives no answer, the other decides alone:
 //          the model while the judge is down or exhausted (timed out, unavailable,
@@ -68,8 +70,8 @@ export interface Assessment {
   model?: Pick<Assessment, 'dims' | 'scenario' | 'reason' | 'offTopic' | 'tierChances'>;
   /** From the fine-tuned model: how likely each tier is. When two are close, the app asks the person (budget.ts, closeCall). */
   tierChances?: Record<AutoTier, number>;
-  /** From the fine-tuned model: whether the question is off topic for this app (topic.ts). */
-  offTopic?: { chance: number; blocks: boolean };
+  /** From the fine-tuned model: how off topic the question is (topic.ts), and whether some of it is work and some is not. */
+  offTopic?: { chance: number; blocks: boolean; mixed?: boolean };
 }
 
 /** Once the judge is found down or out of quota, the fine-tuned model decides alone for this long, then the judge is asked again. */
@@ -79,9 +81,10 @@ const judgeResting = new WeakMap<LlmConfig, { until: number; reason: string }>()
 export const judgeIsResting = (llm: LlmConfig) => Date.now() < (judgeResting.get(llm)?.until ?? 0);
 
 /**
- * Once the judge has answered, how long to wait for the model's answer, as the two are compared.
- * It is normally there first; on a fresh server the model takes several seconds to load. Past
- * this, the judge decides alone, and the model carries on loading for the next question.
+ * How long to wait for the model's answer: before the judge is called, as the model says whether the question is about
+ * work (agent.ts), and again once the judge has answered, as the two are compared. It normally takes a tenth of a second;
+ * on a fresh server the model takes several seconds to load. Past this, the judge is called, or decides alone, and the
+ * model carries on loading for the next question.
  */
 export const MODEL_WAIT_MS = 8000;
 
@@ -94,7 +97,7 @@ function middling(question: string, earlier: string[], method: Assessment['metho
 }
 
 /** The fine-tuned model's answer; middling scores with `failed` set when it can't load or run. */
-async function byModel(question: string, earlier: string[]): Promise<Assessment> {
+export async function byModel(question: string, earlier: string[]): Promise<Assessment> {
   const started = Date.now();
   try {
     return await assessByModel(question, earlier);
@@ -104,15 +107,18 @@ async function byModel(question: string, earlier: string[]): Promise<Assessment>
   }
 }
 
-/** Sizes up a question the way `selector` (POC_SELECTOR) says: see the top of this file. */
+/**
+ * Sizes up a question the way `selector` (POC_SELECTOR) says: see the top of this file. `byItself`: the fine-tuned model's
+ * answer, when it was asked for already.
+ */
 export async function assessQuestion(
-  llm: LlmConfig, question: string, earlier: string[], conversationId: string, selector: Selector = llm.selector,
+  llm: LlmConfig, question: string, earlier: string[], conversationId: string, selector: Selector = llm.selector, byItself?: Promise<Assessment>,
 ): Promise<Assessment> {
-  if (selector === 'model') return byModel(question, earlier);
   if (selector === 'llm') return judgeQuestion(llm, question, earlier, conversationId);
+  byItself ??= byModel(question, earlier);
+  if (selector === 'model') return byItself;
 
-  // both: the judge and the model score every question, at the same time.
-  const byItself = byModel(question, earlier);
+  // both
   const resting = judgeResting.get(llm);
   if (resting && Date.now() < resting.until) return judgeFellBack(await byItself, resting.reason, true);
   // The judge gets the same 8 seconds as with llm. It is retried once only for a brief outage:
@@ -152,6 +158,15 @@ function judgeFailure(err: unknown): { reason: string; down: boolean; retryable:
     return { reason: 'the AI judge is unavailable', down: true, retryable: true };
   }
   return { reason: "the AI judge's call failed", down: false, retryable: false };
+}
+
+/**
+ * The work check's Haiku call failed (topic.ts). If Haiku is out for a while (rate limit, credit, key), it isn't tried again
+ * for a minute, by either call. A slow answer or a brief outage says little: the scoring call finds out for itself.
+ */
+export function restIfOut(llm: LlmConfig, err: unknown): void {
+  const { reason, down, retryable } = judgeFailure(err);
+  if (down && !retryable && !(err instanceof Anthropic.APIConnectionTimeoutError)) judgeResting.set(llm, { until: Date.now() + JUDGE_REST_MS, reason });
 }
 
 /** One call to the judge model. Never throws: a failure comes back as middling scores with `failed` set. */

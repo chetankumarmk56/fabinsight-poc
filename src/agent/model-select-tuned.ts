@@ -23,7 +23,7 @@ import type { InferenceSession, Tensor } from 'onnxruntime-node';
 import type { Tokenizer } from '@huggingface/tokenizers';
 import { clampScore, estimateTokens, inputSizeScore, tierFor, weightedScore, type AutoTier, type Scenario } from './budget.ts';
 import type { Assessment } from './model-select.ts';
-import { topicCheckOn } from './topic.ts';
+import { partsOf, topicCheckOn, WORK_BELOW } from './topic.ts';
 import { paths } from '../paths.ts';
 
 /** The model reads at most this many word pieces, as in training; longer questions lose their end. */
@@ -177,13 +177,25 @@ export function tierChances(c: TunedPrediction['chances'], input: number): Recor
   return sum;
 }
 
+/**
+ * Whether one part of a message reads like work and another doesn't. The score of the whole message hides that: "what's the
+ * WIP status and give me a movie suggestion" gets 6.7 out of 10, its two halves 0.2 and 9.7.
+ */
+async function partsDisagree(question: string, dir?: string): Promise<boolean> {
+  const parts = partsOf(question);
+  if (parts.length < 2) return false;
+  const topics = await Promise.all(parts.map(async (p) => (await predictTuned(p, dir)).offTopic));
+  return topics.some((t) => t?.blocks) && topics.some((t) => t && t.chance < WORK_BELOW);
+}
+
 /** Sizes up a question with the fine-tuned model. Throws if the model can't load or run. */
 export async function assessByModel(question: string, earlier: string[], dir?: string): Promise<Assessment> {
   const started = Date.now();
   const p = await predictTuned(tunedText(question, earlier), dir);
   // The topic is read from the question by itself: after work questions, a change of subject reads like more work. A bare
   // follow-up ("why?", "make it shorter") says nothing about its subject, so it goes through.
-  const offTopic = earlier.length && p.offTopic && topicCheckOn() ? (await predictTuned(question, dir)).offTopic : p.offTopic;
+  const topic = earlier.length && p.offTopic && topicCheckOn() ? (await predictTuned(question, dir)).offTopic : p.offTopic;
+  const offTopic = topic && { ...topic, mixed: topicCheckOn() && await partsDisagree(question, dir) };
   const input = inputSizeScore(estimateTokens(question)); // measured, as with the judge
   return {
     dims: { reasoning: clampScore(p.reasoning), subtasks: clampScore(p.subtasks), output: clampScore(p.output), context: p.context, input },

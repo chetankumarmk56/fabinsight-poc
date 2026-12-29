@@ -96,7 +96,7 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
     if (!res.destroyed) res.write(`data: ${JSON.stringify(ev)}\n\n`);
   };
   const started = Date.now();
-  if (workRelated) console.log(`turn ${conversationId.slice(0, 8)}: off-topic question sent on, the person says it is work-related`);
+  if (workRelated) console.log(`turn ${conversationId.slice(0, 8)}: off-topic question sent on by the person`);
   try {
     let chosen = '';
     for await (const ev of runTurn({ llm, mcp: fab }, conv, message, conv.abort.signal, mode, budgetOverride, picked, workRelated)) {
@@ -108,7 +108,7 @@ async function handleChat(req: IncomingMessage, res: ServerResponse) {
         const model = p ? `; model ${p.agree ? 'agrees' : `would pick ${p.label} (${p.score})`}` : '';
         chosen = `${ev.model} ${ev.effort}, score ${ev.score}, budget $${ev.budget.toFixed(2)}${ev.auto ? ` (auto by ${by}: ${ev.reason}, ${ev.ms} ms${model})` : ` (${ev.reason})`}`;
       }
-      if (ev.type === 'off_topic') console.log(`turn ${conversationId.slice(0, 8)}: off topic (${ev.by === 'llm' ? 'judge' : 'fine-tuned model'}), ${ev.final ? 'nothing sent' : 'asked if it is work'}`);
+      if (ev.type === 'off_topic') console.log(`turn ${conversationId.slice(0, 8)}: ${ev.mixed ? 'partly off topic' : 'off topic'} (${ev.by === 'llm' ? 'Haiku' : 'fine-tuned model'}${ev.score != null ? `, ${ev.score}/10` : ''}), ${ev.final ? 'nothing sent' : ev.mixed ? 'asked whether to answer the work part' : 'asked if it is work'}`);
       if (ev.type === 'model_choice') {
         console.log(`turn ${conversationId.slice(0, 8)}: asked which model, ${ev.options.map((o) => `${o.label}${o.by ? ` (${o.by === 'llm' ? 'judge' : 'fine-tuned model'})` : o.suggested ? ' (suggested)' : ''}`).join(' or ')}, score ${ev.score}`);
       }

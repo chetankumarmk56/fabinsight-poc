@@ -6,8 +6,9 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
-import { assessQuestion, judgeIsResting } from './model-select.ts';
-import { askTopic, FINAL_FROM, offTopicAsk, offTopicReply, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { assessQuestion, byModel, judgeIsResting, MODEL_WAIT_MS, restIfOut, type Assessment } from './model-select.ts';
+import { askTopic, FINAL_FROM, offTopicAsk, offTopicPart, offTopicReply, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
 import {
   ASK_WHEN_AGREED_FROM, AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type AutoTier, type Dimensions, type Scenario, type Workload,
@@ -60,11 +61,14 @@ export type AgentEvent =
     }
   | {
       /**
-       * Nothing to do with the fab or with work: nothing was sent, and this is the app's own reply. `by`: who said so.
-       * `final`: the check is sure, so "This is work-related" isn't offered (chats saved before this have no `final`).
-       * `score`: how off topic the fine-tuned model finds it, out of 10; from `rejectFrom` it is final. Not when the judge said so: it gives no chance.
+       * Not about the fab or work, or not all of it: nothing was sent, and this is the app's own reply. `by`: who said so,
+       * the fine-tuned model by itself or Haiku, asked for a closer look. `final`: that is the end of it, so "This is
+       * work-related" isn't offered (chats saved before this have no `final`). `score`: how off topic the fine-tuned
+       * model finds it, out of 10; from `rejectFrom` it is turned away at once. `mixed`: only some of it is unrelated. The
+       * person is asked whether to answer the rest, and `work` is then the question.
        */
       type: 'off_topic'; by: 'llm' | 'model'; final?: boolean; score?: number; rejectFrom?: number; text: string;
+      mixed?: { work: string; unrelated: string };
     }
   | { type: 'text'; delta: string }
   | { type: 'status'; text: string }
@@ -94,8 +98,22 @@ const letThrough = (turn: TurnRecord) => turn.events.some((e) => e.type === 'mod
 /** Whether a turn was turned away as off topic, and not sent on since with "This is work-related". */
 export const turnedAway = (turn: TurnRecord) => turn.events.some((e) => e.type === 'off_topic') && !letThrough(turn);
 
-/** Whether "This is work-related" was offered for a turn that was turned away. */
+/** Whether a turn that was turned away can still be sent on: with "This is work-related", or "Yes" to answering its work part. */
 export const canSendOn = (turn: TurnRecord) => turnedAway(turn) && !turn.events.some((e) => e.type === 'off_topic' && e.final);
+
+/** What is sent on for a question that was only partly about work, once the person said yes: the work part. Otherwise null. */
+function workPart(turns: TurnRecord[], question: string, saidYes: boolean): string | null {
+  for (const t of turns) {
+    if (t.user !== question) continue;
+    const mixed = t.events.findLast((e) => e.type === 'off_topic')?.mixed;
+    if (mixed && (saidYes || letThrough(t))) return mixed.work;
+  }
+  return null;
+}
+
+/** The last questions before this one, which help with follow-ups. Not the ones turned away: nothing follows on from them. */
+const earlierQuestions = (conv: Conversation) =>
+  conv.turns.slice(0, -1).filter((t) => !turnedAway(t)).slice(-3).map((t) => workPart(conv.turns, t.user, false) ?? t.user);
 
 export class Conversation {
   readonly id: string;
@@ -212,8 +230,31 @@ interface AnswerPlan {
   budgetOn: ModelChoice & { tier: Tier };
   /** Two tiers to choose between (the judge and the model differ, or it is too close to call): what to offer the person, cheapest first. */
   offer?: Extract<AgentEvent, { type: 'model_choice' }>['options'];
-  /** Nothing to do with the fab or with work: who said so (the judge's model or the fine-tuned model), and whether that is final. */
-  offTopic?: { by: 'llm' | 'model'; final: boolean; score?: number; rejectFrom?: number };
+}
+
+/**
+ * Is the question for this app at all (topic.ts)? The reply to give instead of an answer, or null when it goes on. The
+ * fine-tuned model comes first; Haiku is asked only when it can't tell, or finds that just a part is about work.
+ */
+async function turnAway(
+  llm: LlmConfig, conv: Conversation, question: string, earlier: string[], byItself?: Promise<Assessment>,
+): Promise<Extract<AgentEvent, { type: 'off_topic' }> | null> {
+  const tuned = (await Promise.race([byItself, sleep(MODEL_WAIT_MS, undefined, { ref: false })]))?.offTopic;
+  const always = llm.selector === 'llm' || (llm.selector === 'both' && topicByJudge());
+  const score = tuned && { score: topicScore(tuned.chance), rejectFrom: topicScore(FINAL_FROM) };
+  if (!always) {
+    if (!tuned?.blocks && !tuned?.mixed) return null;
+    if (tuned.chance >= FINAL_FROM && !tuned.mixed) return { type: 'off_topic', by: 'model', final: true, ...score, text: offTopicReply(question) };
+  }
+  const topic = llm.selector === 'model' || judgeIsResting(llm) ? null : await askTopic(llm, question, earlier, conv.id, (err) => restIfOut(llm, err));
+  if (topic?.is === 'mixed') {
+    const { work, unrelated } = topic;
+    return { type: 'off_topic', by: 'llm', final: false, mixed: { work, unrelated }, text: offTopicPart(work, unrelated) };
+  }
+  // Haiku's "no" is the end of it when the fine-tuned model leans that way too. Otherwise, or without Haiku, the person says.
+  if (topic ? topic.is !== 'unrelated' : !tuned?.blocks) return null;
+  const final = topic ? !!tuned?.blocks : tuned!.chance >= FINAL_FROM && !tuned!.mixed;
+  return { type: 'off_topic', by: topic ? 'llm' : 'model', final, ...score, text: final ? offTopicReply(question) : offTopicAsk(question) };
 }
 
 /**
@@ -227,25 +268,10 @@ interface AnswerPlan {
  * so its budget is priced on Fable itself. The same goes for a model picked because
  * the app asked (`picked`).
  */
-async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, mode: ModelMode, budgetOverride?: number, picked = false, workRelated = false): Promise<AnswerPlan> {
-  // The question being answered is already the last turn; the ones before it help score follow-ups. Not the ones
-  // turned away as off topic: they were never answered, so nothing follows on from them.
-  const earlier = conv.turns.slice(0, -1).filter((t) => !turnedAway(t)).slice(-3).map((t) => t.user);
-  // Is it for this app at all (topic.ts)? Whatever the model picked in the menu. Not again for the same question once it
-  // got through in this chat (a model picked, a retry with more budget), or when the app asked and it is work after all.
-  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === userText && (letThrough(t) || (workRelated && canSendOn(t))));
-  const [a, topic] = await Promise.all([
-    assessQuestion(llm, userText, earlier, conv.id),
-    checkTopic && (llm.selector === 'llm' || (llm.selector === 'both' && topicByJudge())) && !judgeIsResting(llm) ? askTopic(llm, userText, earlier, conv.id) : null,
-  ]);
-  const modelSays = a.offTopic ?? a.model?.offTopic;
-  const saidBy = !checkTopic ? undefined
-    : topic ? (topic === 'unrelated' ? 'llm' as const : undefined)
-      : modelSays?.blocks ? 'model' as const : undefined;
-  const offTopic = saidBy && {
-    by: saidBy, final: (modelSays?.chance ?? 0) >= FINAL_FROM,
-    ...(saidBy === 'model' && modelSays ? { score: topicScore(modelSays.chance), rejectFrom: topicScore(FINAL_FROM) } : {}),
-  };
+async function planAnswer(
+  llm: LlmConfig, conv: Conversation, userText: string, earlier: string[], mode: ModelMode, budgetOverride?: number, picked = false, byItself?: Promise<Assessment>,
+): Promise<AnswerPlan> {
+  const a = await assessQuestion(llm, userText, earlier, conv.id, llm.selector, byItself);
   const score = weightedScore(a.dims);
   // The judge is down and the fine-tuned model decided. The judge's model (Haiku 5.5) is also Fast's, so it is
   // probably down too: answer on the next tier up whose model is a different one.
@@ -296,7 +322,7 @@ async function planAnswer(llm: LlmConfig, conv: Conversation, userText: string, 
       })
     : undefined;
   return {
-    offTopic, offer, modelPick, judgeOff: llm.selector === 'model',
+    offer, modelPick, judgeOff: llm.selector === 'model',
     choice, reason, auto, ms: a.ms, method: a.failed ? undefined : a.method, fellBack: a.fellBack, dims: a.dims, score, scenario: a.scenario, work, budget, budgetSet,
     warm: isWarm(choice.model), sized, sizedCost, expected, fits: expected <= budget,
     budgetOn: ownPick ? (choice as ModelChoice & { tier: Tier }) : sized,
@@ -322,15 +348,23 @@ export async function* runTurn(
   // One model for the whole answer: switching mid-answer would drop its earlier
   // reasoning (thinking blocks belong to the model that wrote them) and restart the cache.
   yield { type: 'status', text: 'Sizing up the question…' };
-  const plan = await planAnswer(llm, conv, userText, mode, budgetOverride, picked, workRelated);
-  const { choice, budget } = plan;
-  const scenarioLabel = SCENARIOS[plan.scenario].label;
-  // Nothing to do with the fab or with work: the app answers this itself, and no model is asked.
-  if (plan.offTopic) {
-    yield { type: 'off_topic', ...plan.offTopic, text: plan.offTopic.final ? offTopicReply(userText) : offTopicAsk(userText) };
+  const asked = userText;
+  userText = workPart(conv.turns, asked, workRelated) ?? asked; // partly unrelated, and the person wants the rest answered
+  const earlier = earlierQuestions(conv);
+  // The fine-tuned model scores the topic and picks a tier in one go, so it is asked once, before anything else.
+  const byItself = llm.selector === 'llm' ? undefined : byModel(userText, earlier);
+  // Is it for this app at all? Whatever the model picked in the menu. Not again for the same question once it got through
+  // in this chat (a model picked, a retry with more budget), or when the app asked and the person sent it on.
+  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === asked && (letThrough(t) || (workRelated && canSendOn(t))));
+  const away = checkTopic ? await turnAway(llm, conv, userText, earlier, byItself) : null;
+  if (away) {
+    yield away;
     yield { type: 'done', steps: 0, usage, spent: 0 };
     return;
   }
+  const plan = await planAnswer(llm, conv, userText, earlier, mode, budgetOverride, picked, byItself);
+  const { choice, budget } = plan;
+  const scenarioLabel = SCENARIOS[plan.scenario].label;
   // The two differ, or it is too close to call: send nothing and ask which model to use. The pick comes back as the same turn (app.ts).
   if (plan.offer) {
     yield { type: 'model_choice', score: plan.score, scenarioLabel, options: plan.offer };
