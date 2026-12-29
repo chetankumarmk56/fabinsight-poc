@@ -7,7 +7,7 @@
 // POC_SELECTOR chooses who scores:
 //   both   (the default) the judge and the fine-tuned model both score every question. The model
 //          goes first: it also says whether the question is about work at all (topic.ts), and one
-//          that is turned away never reaches the judge (agent.ts).
+//          that it doesn't take for work never reaches the judge unless Haiku lets it through (agent.ts).
 //          Same tier: that model answers. Different tiers: the app asks the person which of
 //          the two to use (agent.ts). If one of them gives no answer, the other decides alone:
 //          the model while the judge is down or exhausted (timed out, unavailable,

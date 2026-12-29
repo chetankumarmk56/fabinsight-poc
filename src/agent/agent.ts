@@ -62,10 +62,10 @@ export type AgentEvent =
   | {
       /**
        * Not about the fab or work, or not all of it: nothing was sent, and this is the app's own reply. `by`: who said so,
-       * the fine-tuned model by itself or Haiku, asked for a closer look. `final`: that is the end of it, so "This is
-       * work-related" isn't offered (chats saved before this have no `final`). `score`: how off topic the fine-tuned
-       * model finds it, out of 10; from `rejectFrom` it is turned away at once. `mixed`: only some of it is unrelated. The
-       * person is asked whether to answer the rest, and `work` is then the question.
+       * the fine-tuned model by itself or Haiku. `final`: that is the end of it, so "This is work-related" isn't offered
+       * (chats saved before this have no `final`). `score`: how off topic the fine-tuned model finds it, out of 10; from
+       * `rejectFrom` it is turned away at once. No score when only Haiku finds it off topic. `mixed`: only some of it is
+       * unrelated. The person is asked whether to answer the rest, and `work` is then the question.
        */
       type: 'off_topic'; by: 'llm' | 'model'; final?: boolean; score?: number; rejectFrom?: number; text: string;
       mixed?: { work: string; unrelated: string };
@@ -234,27 +234,34 @@ interface AnswerPlan {
 
 /**
  * Is the question for this app at all (topic.ts)? The reply to give instead of an answer, or null when it goes on. The
- * fine-tuned model comes first; Haiku is asked only when it can't tell, or finds that just a part is about work.
+ * fine-tuned model comes first and turns away what is clearly unrelated; Haiku checks everything else. `planAhead` is
+ * called when the question reads like work: sizing it up can start then, beside Haiku's check.
  */
 async function turnAway(
-  llm: LlmConfig, conv: Conversation, question: string, earlier: string[], byItself?: Promise<Assessment>,
+  llm: LlmConfig, conv: Conversation, question: string, earlier: string[], byItself: Promise<Assessment> | undefined, planAhead: () => void,
 ): Promise<Extract<AgentEvent, { type: 'off_topic' }> | null> {
   const tuned = (await Promise.race([byItself, sleep(MODEL_WAIT_MS, undefined, { ref: false })]))?.offTopic;
   const always = llm.selector === 'llm' || (llm.selector === 'both' && topicByJudge());
   const score = tuned && { score: topicScore(tuned.chance), rejectFrom: topicScore(FINAL_FROM) };
-  if (!always) {
-    if (!tuned?.blocks && !tuned?.mixed) return null;
-    if (tuned.chance >= FINAL_FROM && !tuned.mixed) return { type: 'off_topic', by: 'model', final: true, ...score, text: offTopicReply(question) };
+  // Not for a follow-up: the fine-tuned model scores it by itself, and "explain like I am five" alone reads unrelated.
+  const sure = !!tuned && tuned.chance >= FINAL_FROM && !tuned.mixed && !earlier.length;
+  if (!always && sure) {
+    return { type: 'off_topic', by: 'model', final: true, ...score, text: offTopicReply(question) };
   }
+  if (!tuned?.blocks && !tuned?.mixed) planAhead();
   const topic = llm.selector === 'model' || judgeIsResting(llm) ? null : await askTopic(llm, question, earlier, conv.id, (err) => restIfOut(llm, err));
   if (topic?.is === 'mixed') {
     const { work, unrelated } = topic;
     return { type: 'off_topic', by: 'llm', final: false, mixed: { work, unrelated }, text: offTopicPart(work, unrelated) };
   }
-  // Haiku's "no" is the end of it when the fine-tuned model leans that way too. Otherwise, or without Haiku, the person says.
   if (topic ? topic.is !== 'unrelated' : !tuned?.blocks) return null;
-  const final = topic ? !!tuned?.blocks : tuned!.chance >= FINAL_FROM && !tuned!.mixed;
-  return { type: 'off_topic', by: topic ? 'llm' : 'model', final, ...score, text: final ? offTopicReply(question) : offTopicAsk(question) };
+  // Haiku's "no" is the end of it when the fine-tuned model leans that way too. Otherwise, or without Haiku, the person
+  // says. A score that reads like work is not shown: it says the opposite of the reply.
+  const final = topic ? !!tuned?.blocks : sure;
+  return {
+    type: 'off_topic', by: topic ? 'llm' : 'model', final, ...(tuned?.blocks ? score : {}),
+    text: final ? offTopicReply(question) : offTopicAsk(question, !!topic),
+  };
 }
 
 /**
@@ -356,13 +363,16 @@ export async function* runTurn(
   // Is it for this app at all? Whatever the model picked in the menu. Not again for the same question once it got through
   // in this chat (a model picked, a retry with more budget), or when the app asked and the person sent it on.
   const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === asked && (letThrough(t) || (workRelated && canSendOn(t))));
-  const away = checkTopic ? await turnAway(llm, conv, userText, earlier, byItself) : null;
+  let planning: Promise<AnswerPlan> | undefined;
+  const planned = () => (planning ??= planAnswer(llm, conv, userText, earlier, mode, budgetOverride, picked, byItself));
+  // Whatever the plan says, nothing of it is shown ("which model?" included) until the check has let the question through.
+  const away = checkTopic ? await turnAway(llm, conv, userText, earlier, byItself, () => void planned().catch(() => {})) : null;
   if (away) {
     yield away;
     yield { type: 'done', steps: 0, usage, spent: 0 };
     return;
   }
-  const plan = await planAnswer(llm, conv, userText, earlier, mode, budgetOverride, picked, byItself);
+  const plan = await planned();
   const { choice, budget } = plan;
   const scenarioLabel = SCENARIOS[plan.scenario].label;
   // The two differ, or it is too close to call: send nothing and ask which model to use. The pick comes back as the same turn (app.ts).

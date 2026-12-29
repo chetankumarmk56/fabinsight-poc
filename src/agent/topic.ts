@@ -2,15 +2,21 @@
 // (topic.json, model-select-tuned.ts) scores the message out of 10 for how off topic it is, with no LLM, and the parts of
 // a message with several requests on their own:
 //
-//   9 or more:                          turned away with the score, and no LLM is called.
-//   7 to 9, or the parts disagree:      a small Haiku call takes a closer look (askTopic). All work: it goes on. Nothing
-//   (one is work, another is not)       to do with work: turned away. Half and half: the app names the part it can't
-//                                       help with and offers to answer the rest (Yes / No).
-//   Below 7:                            on to picking a model.
+//   9 or more, starting a chat:         turned away with the score, and no LLM is called. Later in a chat Haiku checks these
+//                                       too: a short follow-up ("explain like I am five") says nothing about its subject,
+//                                       and only Haiku reads it with the questions before it.
+//   Everything else:                    a small Haiku call checks it (askTopic). All work: it goes on. Nothing to do with
+//                                       work: turned away. Half and half: the app names the part it can't help with and
+//                                       offers to answer the rest (Yes / No).
 //
-// When Haiku gives no answer, or isn't used (POC_SELECTOR=model), a message in the middle gets a button instead, "This is
-// work-related", which sends it on. POC_TOPIC_CHECK=judge asks Haiku about every message; so does POC_SELECTOR=llm, where
-// the fine-tuned model doesn't run.
+// Below 7, with no part that says otherwise, a message most likely goes on, so the AI judge sizes it up at the same time
+// (agent.ts); from 7, only once Haiku has let it through. Haiku checks the low scores too since 29 December 2026: one fab
+// word can fool the fine-tuned model ("the yield sign on my street is broken, who won the match" gets 1.7).
+//
+// Haiku's "no" is final from 7. Below that the two disagree, so the reply has a button, "This is work-related", which sends
+// the message on. When Haiku gives no answer, or isn't used (POC_SELECTOR=model), a message below 7 goes on and one in the
+// middle gets the button. POC_TOPIC_CHECK=judge asks Haiku even from 9; so does POC_SELECTOR=llm, where the fine-tuned
+// model doesn't run.
 //
 // In doubt the question goes through: refusing a real question is worse than answering a stray one, and the agent's own
 // instructions (prompt.ts) still turn away what gets past.
@@ -21,17 +27,20 @@ import type { LlmConfig } from './llm.ts';
 
 /** POC_TOPIC_CHECK=off answers everything, as before 23 December 2026. */
 export const topicCheckOn = () => process.env.POC_TOPIC_CHECK !== 'off';
-/** POC_TOPIC_CHECK=judge asks Haiku about every question. Otherwise only when the fine-tuned model can't tell. */
+/** POC_TOPIC_CHECK=judge asks Haiku about every question, also what the fine-tuned model would turn away at once. */
 export const topicByJudge = () => process.env.POC_TOPIC_CHECK === 'judge';
 
-/** The fine-tuned model's chance of off topic from which a question is turned away at once, without asking Haiku. */
+/** The fine-tuned model's chance of off topic from which the first question of a chat is turned away at once, without asking Haiku. */
 export const FINAL_FROM = 0.9;
 /** A part of a message below this chance reads like work. The other end, where one doesn't, is `from` in topic.json (0.7). */
 export const WORK_BELOW = 0.5;
 
-/** A message's separate requests: its sentences, and what "and", "also" and the like join. One request gives one part. */
+/**
+ * A message's separate requests: its sentences, and what commas, "and", "also" and the like join. A comma often joins no
+ * second request, but it only matters when the parts disagree, and then Haiku reads the whole message.
+ */
 export const partsOf = (question: string) =>
-  question.split(/(?<=[.?!;])\s+|\n+|\s+[+/]\s+|,?\s+(?:and|also|then|plus|but|while|aur|und|et|y)\s+(?:(?:also|then|plus)\s+)?/i)
+  question.split(/(?<=[.?!;])\s+|\n+|\s+[+/]\s+|,?\s+(?:and|also|then|plus|but|while|aur|und|et|y)\s+(?:(?:also|then|plus)\s+)?|,\s+/i)
     .map((p) => p.trim()).filter((p) => p.split(/\s+/).length >= 2).slice(0, 8);
 
 /**
@@ -129,11 +138,12 @@ export function keyPart(question: string): string | null {
   return part && words.length <= 6 && part.length <= 60 ? part : null;
 }
 
-/** What the app says instead of an answer, naming the message's subject: when it is sure, and when it asks. */
+/** What the app says instead of an answer, naming the message's subject: when it is sure, and when the person can say otherwise. */
 export const offTopicReply = (question: string) =>
   `Sorry, I can’t help with ${named(question)}, as it isn’t related to MES or work. I’m happy to help with lots, tools, holds, yield or other work questions.`;
-export const offTopicAsk = (question: string) =>
-  `I’m not sure ${named(question)} is related to MES or work. If it is, please press “This is work-related”.`;
+/** `unrelated`: Haiku finds it is, though the fine-tuned model doesn't. */
+export const offTopicAsk = (question: string, unrelated = false) =>
+  `${unrelated ? `Sorry, I can’t help with ${named(question)}, as it doesn’t look related to MES or work.` : `I’m not sure ${named(question)} is related to MES or work.`} If it is, please press “This is work-related”.`;
 /** Half and half: names the part the app can't help with, and offers to answer the rest. */
 export const offTopicPart = (work: string, unrelated: string) =>
   `${quoted(unrelated)} isn’t related to MES or work, so I can’t help with that part. If you want, I can answer ${quoted(work)}. Shall I?`;
