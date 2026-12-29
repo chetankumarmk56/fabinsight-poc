@@ -332,7 +332,7 @@ function assistantView(live) {
     /** Not about the fab or work, or only partly: the app's own reply, its score, and a way on unless that is final. */
     offTopic(ev, question) {
       const box = el('div', 'off-topic');
-      box.append(el('p', '', ev.text));
+      box.append(el('p', '', ev.text.replace(/ If (?:it is, please|I got that wrong,) press “This is work-related”.*$/, ''))); // older chats: that button is gone
       if (ev.score != null) { // not in older chats, nor when only a part of the message is unrelated
         const score = el('div', 'topic-score');
         const bar = el('span', 'topic-bar');
@@ -340,10 +340,10 @@ function assistantView(live) {
         bar.style.setProperty('--score', `${ev.score * 10}%`);
         bar.style.setProperty('--limit', `${ev.rejectFrom * 10}%`);
         score.append(el('span', '', 'Off-topic score'), bar, el('strong', '', `${ev.score.toFixed(1)}/10`));
-        if (ev.by === 'llm' && ev.final && ev.score < ev.rejectFrom) score.append(el('span', '', 'Too close to call, so Haiku checked it too'));
+        if (ev.by === 'llm' && ev.score < ev.rejectFrom) score.append(el('span', '', 'Too close to call, so Haiku checked it too'));
         box.append(score);
       }
-      if (!ev.final) {
+      if (ev.mixed) {
         const actions = el('div', 'error-actions');
         const button = (label, names, onClick) => {
           const b = el('button', '', label);
@@ -352,14 +352,11 @@ function assistantView(live) {
           b.addEventListener('click', onClick);
           actions.append(b);
         };
-        const sendOn = () => ask(question, { workRelated: true, view: row === messages.lastElementChild ? this : undefined });
-        if (ev.mixed) {
-          button('Yes', 'yes|yes please|yes, please|yeah|yep|sure|ok|okay|y', sendOn);
-          button('No', 'no|no thanks|no, thanks|nope|n', () => {
-            actions.replaceWith(el('p', '', 'Okay, I won’t answer it. Ask me something else whenever you like.'));
-            input.focus();
-          });
-        } else button('This is work-related', 'this is work-related|this is work related|work-related|work related', sendOn);
+        button('Yes', 'yes|yes please|yes, please|yeah|yep|sure|ok|okay|y', () => ask(question, { saidYes: true, view: row === messages.lastElementChild ? this : undefined }));
+        button('No', 'no|no thanks|no, thanks|nope|n', () => {
+          actions.replaceWith(el('p', '', 'Okay, I won’t answer it. Ask me something else whenever you like.'));
+          input.focus();
+        });
         box.append(actions);
       }
       openCard = box;
@@ -564,8 +561,8 @@ function stopFollowing() {
 
 /**
  * Sends a question. `opts` can fix the tier and the budget for this one answer (an over-budget card's Retry), or say
- * the tier was picked because Auto asked, that an off-topic question is work after all, and in which reply to carry on
- * (`picked`, `workRelated`, `view`).
+ * the tier was picked because Auto asked, that the person wants just the work part of it answered, and in which reply to
+ * carry on (`picked`, `saidYes`, `view`).
  */
 async function ask(text, opts = {}) {
   if (busy || !text.trim()) return;
@@ -579,7 +576,7 @@ async function ask(text, opts = {}) {
   let finished = null;
   let streaming = false;
   try {
-    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ conversationId: id, message: text, mode: opts.mode ?? modeSelect.value, budget: opts.budget, picked: opts.picked, workRelated: opts.workRelated }) });
+    const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ conversationId: id, message: text, mode: opts.mode ?? modeSelect.value, budget: opts.budget, picked: opts.picked, saidYes: opts.saidYes }) });
     if (!res.ok || !res.body) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || `HTTP ${res.status}`);
@@ -642,8 +639,7 @@ $('#composer').addEventListener('submit', (e) => {
   const text = input.value;
   input.value = '';
   autosize();
-  // "Balanced" or "Sonnet" typed under a "Which model?" card answers it, and so do "work-related", "yes" and "no" under
-  // an off-topic reply.
+  // "Balanced" or "Sonnet" typed under a "Which model?" card answers it, and so do "yes" and "no" under "Shall I?".
   const name = text.trim().toLowerCase().replace(/[.!]$/, '');
   const pick = [...(messages.lastElementChild?.querySelectorAll('.choice-options button, .off-topic button') ?? [])].find((b) => b.dataset.names.split('|').includes(name));
   if (pick) pick.click();

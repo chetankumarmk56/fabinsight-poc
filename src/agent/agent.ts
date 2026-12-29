@@ -8,7 +8,7 @@ import type { FabSource } from './fab-source.ts';
 import { modelName, supportsServerFallback, type Effort, type LlmConfig, type ModelChoice, type Tier } from './llm.ts';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { assessQuestion, byModel, judgeIsResting, MODEL_WAIT_MS, restIfOut, type Assessment } from './model-select.ts';
-import { askTopic, FINAL_FROM, offTopicAsk, offTopicPart, offTopicReply, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
+import { askTopic, FINAL_FROM, offTopicPart, offTopicReply, topicByJudge, topicCheckOn, topicScore } from './topic.ts';
 import {
   ASK_WHEN_AGREED_FROM, AUTO_TIERS, budgetFromCost, callCost, closeCall, costOn, estimateTokens, nextCallEstimate, retryBudget, SCENARIOS, tierFor, usd, weightedScore, workloadFor,
   type AutoTier, type Dimensions, type Scenario, type Workload,
@@ -62,12 +62,12 @@ export type AgentEvent =
   | {
       /**
        * Not about the fab or work, or not all of it: nothing was sent, and this is the app's own reply. `by`: who said so,
-       * the fine-tuned model by itself or Haiku. `final`: that is the end of it, so "This is work-related" isn't offered
-       * (chats saved before this have no `final`). `score`: how off topic the fine-tuned model finds it, out of 10; from
+       * the fine-tuned model by itself or Haiku. `score`: how off topic the fine-tuned model finds it, out of 10; from
        * `rejectFrom` it is turned away at once. No score when only Haiku finds it off topic. `mixed`: only some of it is
-       * unrelated. The person is asked whether to answer the rest, and `work` is then the question.
+       * unrelated. The person is asked whether to answer the rest, and `work` is then the question. (Chats saved before
+       * 29 December 2026 may also have `final`: false where the reply had a button to send the message on.)
        */
-      type: 'off_topic'; by: 'llm' | 'model'; final?: boolean; score?: number; rejectFrom?: number; text: string;
+      type: 'off_topic'; by: 'llm' | 'model'; score?: number; rejectFrom?: number; text: string;
       mixed?: { work: string; unrelated: string };
     }
   | { type: 'text'; delta: string }
@@ -95,11 +95,11 @@ export const awaitingPick = (turn: TurnRecord) =>
 /** Whether a turn got past the topic check: a model was named, or the app asked which one to use. */
 const letThrough = (turn: TurnRecord) => turn.events.some((e) => e.type === 'model' || e.type === 'model_choice');
 
-/** Whether a turn was turned away as off topic, and not sent on since with "This is work-related". */
+/** Whether a turn was turned away as off topic, and its work part not answered since. */
 export const turnedAway = (turn: TurnRecord) => turn.events.some((e) => e.type === 'off_topic') && !letThrough(turn);
 
-/** Whether a turn that was turned away can still be sent on: with "This is work-related", or "Yes" to answering its work part. */
-export const canSendOn = (turn: TurnRecord) => turnedAway(turn) && !turn.events.some((e) => e.type === 'off_topic' && e.final);
+/** Whether a turn stopped to ask "shall I answer the rest?", and no answer has started since. */
+export const awaitingYes = (turn: TurnRecord) => turnedAway(turn) && turn.events.some((e) => e.type === 'off_topic' && e.mixed);
 
 /** What is sent on for a question that was only partly about work, once the person said yes: the work part. Otherwise null. */
 function workPart(turns: TurnRecord[], question: string, saidYes: boolean): string | null {
@@ -246,22 +246,19 @@ async function turnAway(
   // Not for a follow-up: the fine-tuned model scores it by itself, and "explain like I am five" alone reads unrelated.
   const sure = !!tuned && tuned.chance >= FINAL_FROM && !tuned.mixed && !earlier.length;
   if (!always && sure) {
-    return { type: 'off_topic', by: 'model', final: true, ...score, text: offTopicReply(question) };
+    return { type: 'off_topic', by: 'model', ...score, text: offTopicReply(question) };
   }
   if (!tuned?.blocks && !tuned?.mixed) planAhead();
   const topic = llm.selector === 'model' || judgeIsResting(llm) ? null : await askTopic(llm, question, earlier, conv.id, (err) => restIfOut(llm, err));
   if (topic?.is === 'mixed') {
     const { work, unrelated } = topic;
-    return { type: 'off_topic', by: 'llm', final: false, mixed: { work, unrelated }, text: offTopicPart(work, unrelated) };
+    return { type: 'off_topic', by: 'llm', mixed: { work, unrelated }, text: offTopicPart(work, unrelated) };
   }
-  if (topic ? topic.is !== 'unrelated' : !tuned?.blocks) return null;
-  // Haiku's "no" is the end of it when the fine-tuned model leans that way too. Otherwise, or without Haiku, the person
-  // says. A score that reads like work is not shown: it says the opposite of the reply.
-  const final = topic ? !!tuned?.blocks : sure;
-  return {
-    type: 'off_topic', by: topic ? 'llm' : 'model', final, ...(tuned?.blocks ? score : {}),
-    text: final ? offTopicReply(question) : offTopicAsk(question, !!topic),
-  };
+  // Haiku has the last word. When it gives none, only what the fine-tuned model is sure of is turned away; the answering
+  // model's own instructions (prompt.ts) turn away the rest.
+  if (topic ? topic.is !== 'unrelated' : !sure) return null;
+  // A score that reads like work is not shown: it says the opposite of the reply.
+  return { type: 'off_topic', by: topic ? 'llm' : 'model', ...(tuned?.blocks ? score : {}), text: offTopicReply(question) };
 }
 
 /**
@@ -338,7 +335,7 @@ async function planAnswer(
 
 export async function* runTurn(
   deps: AgentDeps, conv: Conversation, userText: string, signal?: AbortSignal, mode: ModelMode = 'auto', budgetOverride?: number, picked = false,
-  workRelated = false,
+  saidYes = false,
 ): AsyncGenerator<AgentEvent> {
   const { llm, mcp } = deps;
   try {
@@ -356,13 +353,13 @@ export async function* runTurn(
   // reasoning (thinking blocks belong to the model that wrote them) and restart the cache.
   yield { type: 'status', text: 'Sizing up the question…' };
   const asked = userText;
-  userText = workPart(conv.turns, asked, workRelated) ?? asked; // partly unrelated, and the person wants the rest answered
+  userText = workPart(conv.turns, asked, saidYes) ?? asked; // partly unrelated, and the person wants the rest answered
   const earlier = earlierQuestions(conv);
   // The fine-tuned model scores the topic and picks a tier in one go, so it is asked once, before anything else.
   const byItself = llm.selector === 'llm' ? undefined : byModel(userText, earlier);
   // Is it for this app at all? Whatever the model picked in the menu. Not again for the same question once it got through
-  // in this chat (a model picked, a retry with more budget), or when the app asked and the person sent it on.
-  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === asked && (letThrough(t) || (workRelated && canSendOn(t))));
+  // in this chat (a model picked, a retry with more budget), or when the person said yes to answering its work part.
+  const checkTopic = topicCheckOn() && !conv.turns.some((t) => t.user === asked && (letThrough(t) || (saidYes && awaitingYes(t))));
   let planning: Promise<AnswerPlan> | undefined;
   const planned = () => (planning ??= planAnswer(llm, conv, userText, earlier, mode, budgetOverride, picked, byItself));
   // Whatever the plan says, nothing of it is shown ("which model?" included) until the check has let the question through.
